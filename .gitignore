@@ -1,0 +1,29 @@
+# ---- Secrets (never commit these) ----
+.env
+.env.*
+*.pem
+*.key
+
+# ---- Python virtual environments (large, can be rebuilt) ----
+.venv/
+.venv*/
+venv/
+env/
+
+# ---- Python clutter ----
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ---- Frontend clutter ----
+node_modules/
+dist/
+.vite/
+
+# ---- Large dataset (keep your own copy of the original) ----
+backend/data/eligible_sales.csv
+
+# ---- Editor and OS files ----
+.vscode/
+.DS_Store
+Thumbs.db

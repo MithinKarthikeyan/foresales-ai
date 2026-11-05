@@ -1,0 +1,90 @@
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
+import { fmtNum, shortDate } from "@/lib/format";
+import type { Point } from "@/services/api";
+
+const axis = { stroke: "var(--muted-foreground)", fontSize: 11, tickLine: false, axisLine: false } as const;
+const tooltipStyle = {
+  contentStyle: { background: "var(--popover)", border: "1px solid var(--glass-border)", borderRadius: 12, fontSize: 12, color: "var(--foreground)" },
+  labelStyle: { color: "var(--muted-foreground)", marginBottom: 4 },
+  cursor: { stroke: "var(--glass-border)" },
+};
+export const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "oklch(0.75 0.12 30)", "oklch(0.6 0.1 60)"];
+
+export function TrendChart({ data, height = 280, name = "Sales" }: { data: Point[]; height?: number; name?: string }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <AreaChart data={data} margin={{ left: -10, right: 8, top: 8 }}>
+        <defs>
+          <linearGradient id="fireFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--ember)" stopOpacity={0.35} />
+            <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+          </linearGradient>
+          <linearGradient id="fireStroke" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--primary)" />
+            <stop offset="100%" stopColor="var(--ember)" />
+          </linearGradient>
+        </defs>
+        <CartesianGrid stroke="var(--border)" vertical={false} />
+        <XAxis dataKey="label" {...axis} tickFormatter={shortDate} minTickGap={28} />
+        <YAxis {...axis} tickFormatter={(v) => fmtNum(v, true)} width={56} />
+        <Tooltip {...tooltipStyle} formatter={(v: number) => [fmtNum(v), name]} />
+        <Area type="monotone" dataKey="value" name={name} stroke="url(#fireStroke)" strokeWidth={2} fill="url(#fireFill)" />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function ForecastChart({ data, height = 300 }: { data: { label: string; actual?: number | undefined; predicted?: number | undefined }[]; height?: number }) {
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <LineChart data={data} margin={{ left: -10, right: 8, top: 8 }}>
+        <CartesianGrid stroke="var(--border)" vertical={false} />
+        <XAxis dataKey="label" {...axis} tickFormatter={shortDate} minTickGap={24} />
+        <YAxis {...axis} tickFormatter={(v) => fmtNum(v, true)} width={56} />
+        <Tooltip {...tooltipStyle} formatter={(v: number, n) => [fmtNum(v), n]} />
+        <Legend wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }} />
+        <Line type="monotone" dataKey="actual" name="Historical actual" stroke="var(--muted-foreground)" strokeWidth={1.5} dot={false} connectNulls />
+        <Line type="monotone" dataKey="predicted" name="Model estimate" stroke="var(--ember)" strokeWidth={2.5} dot={{ r: 2.5, fill: "var(--primary)" }} strokeDasharray="5 3" connectNulls />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function CategoryBars({ data, height }: { data: Point[]; height?: number }) {
+  const h = height ?? Math.max(180, data.length * 34);
+  return (
+    <ResponsiveContainer width="100%" height={h}>
+      <BarChart data={data} layout="vertical" margin={{ left: 0, right: 16 }}>
+        <defs>
+          <linearGradient id="barFire" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--primary)" />
+            <stop offset="100%" stopColor="var(--ember)" />
+          </linearGradient>
+        </defs>
+        <XAxis type="number" {...axis} tickFormatter={(v) => fmtNum(v, true)} />
+        <YAxis type="category" dataKey="label" {...axis} width={110} tick={{ fill: "var(--foreground)", fontSize: 12 }} />
+        <Tooltip {...tooltipStyle} cursor={{ fill: "var(--accent)" }} formatter={(v: number) => [fmtNum(v), "Revenue"]} />
+        <Bar dataKey="value" fill="url(#barFire)" radius={[0, 6, 6, 0]} barSize={16} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function Donut({ data, height = 240 }: { data: Point[]; height?: number }) {
+  const total = data.reduce((s, d) => s + d.value, 0);
+  return (
+    <div className="relative">
+      <ResponsiveContainer width="100%" height={height}>
+        <PieChart>
+          <Pie data={data} dataKey="value" nameKey="label" innerRadius="62%" outerRadius="88%" paddingAngle={2} stroke="none">
+            {data.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
+          </Pie>
+          <Tooltip {...tooltipStyle} formatter={(v: number, n) => [`${fmtNum(v)} (${((v / total) * 100).toFixed(1)}%)`, n]} />
+        </PieChart>
+      </ResponsiveContainer>
+      <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+        <div><div className="num text-lg font-semibold">{fmtNum(total, true)}</div><div className="text-[10px] uppercase tracking-wider text-muted-foreground">Total</div></div>
+      </div>
+    </div>
+  );
+}
