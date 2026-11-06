@@ -51,6 +51,14 @@ AMBIGUOUS_CATEGORY_PATTERNS = {
 }
 
 
+WORD_NUMBERS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4}
+
+# Whole words only, so "meaning" is not "mean" and "predictable" is not "predict".
+FORECAST_WORDS = r"\b(?:forecast(?:s|ing)?|predict(?:s|ed|ion|ions)?|projections?|next week|upcoming)\b"
+AVERAGE_WORDS = r"\b(?:average|mean|per day|daily sales)\b"
+ORDER_VALUE_WORDS = r"\b(?:average order value|order value|aov)\b"
+
+
 def _has(q, *words):
     return any(word in q for word in words)
 
@@ -72,10 +80,26 @@ def find_categories(question, known_categories):
 
 
 def parse_days(question, default=14):
-    match = re.search(r"\b(\d+)\s*[- ]?\s*days?\b", question.lower())
+    """Days to forecast: "10 days", "2 weeks", "three weeks", "next month" and so on.
+
+    Lengths over 30 days are returned as asked, so the caller can say the limit.
+    """
+    q = question.lower()
+    number = "|".join([r"\d+", *WORD_NUMBERS])
+
+    match = re.search(r"\b(\d+)\s*[- ]?\s*days?\b", q)
     if match:
         return int(match.group(1))
-    if "week" in question.lower():
+
+    for unit, length in (("week", 7), ("month", 30)):
+        match = re.search(rf"\b({number})\s*[- ]?\s*{unit}s?\b", q)
+        if match:
+            count = match.group(1)
+            return length * (int(count) if count.isdigit() else WORD_NUMBERS[count])
+
+    if "month" in q:
+        return 30
+    if "week" in q:
         return 7
     return default
 
@@ -91,7 +115,7 @@ def detect_intents(question, known_categories=()):
     intents = []
     mentioned = find_categories(q, known_categories)
 
-    is_forecast = _has(q, "forecast", "predict", "projection", "next week", "upcoming")
+    is_forecast = bool(re.search(FORECAST_WORDS, q))
     if is_forecast:
         intents.append({"name": "forecast", "days": parse_days(q)})
 
@@ -102,10 +126,13 @@ def detect_intents(question, known_categories=()):
     # Day-level questions about history (forecast questions are handled above).
     if not is_forecast and not is_summary:
         asks_total = _has(q, "total sales", "total revenue", "total amount", "total orders")
+        # The total answer already includes the average order value.
+        asks_order_value = bool(re.search(ORDER_VALUE_WORDS, q))
         # "total sales of kurta" is a category question, not the overall total.
-        if not mentioned and (asks_total or (re.search(r"\btotal\b", q) and not _has(q, "categor"))):
+        if not mentioned and (asks_total or asks_order_value or (re.search(r"\btotal\b", q) and not _has(q, "categor"))):
             intents.append({"name": "total"})
-        if _has(q, "average", "mean", "per day", "daily sales"):
+        # "average order value" is not the average daily sales.
+        if re.search(AVERAGE_WORDS, re.sub(ORDER_VALUE_WORDS, " ", q)):
             intents.append({"name": "average"})
         if re.search(r"\b(best|highest|peak|top|biggest)\b.*\bday\b", q):
             intents.append({"name": "best_day"})
