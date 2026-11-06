@@ -1,0 +1,189 @@
+{
+  "generated_at": "2026-11-06 10:17 UTC",
+  "method": "Rolling backtest: 3 windows of 14 days. For each window a copy of the model (same settings) is retrained on the days before it, then forecasts the window recursively. Scores are estimates for this model recipe; see saved_model_holdout for the saved file itself.",
+  "model": {
+    "type": "RandomForestRegressor",
+    "n_estimators": 200,
+    "max_depth": 4,
+    "min_samples_leaf": 3,
+    "random_state": 42
+  },
+  "excluded_dates": [
+    {
+      "date": "2022-06-29",
+      "reason": "partial last day"
+    }
+  ],
+  "data": {
+    "first_date": "2022-03-31",
+    "last_date_used": "2022-06-28",
+    "days_used": 90
+  },
+  "horizon_days": 14,
+  "windows": [
+    {
+      "start": "2022-05-18",
+      "end": "2022-05-31",
+      "training_rows": 34,
+      "scores": {
+        "model": {
+          "mae": 41198.66034741547,
+          "rmse": 53780.613171359226,
+          "mape": 5.661891881248682
+        },
+        "same_weekday_last_week": {
+          "mae": 67543.42857142857,
+          "rmse": 77493.79748175242,
+          "mape": 9.070948711270876
+        },
+        "last_value": {
+          "mae": 56208.28571428572,
+          "rmse": 66223.86822416392,
+          "mape": 7.544916691543742
+        },
+        "average_last_7": {
+          "mae": 54225.734693877515,
+          "rmse": 64510.01415268476,
+          "mape": 7.286058228135424
+        }
+      }
+    },
+    {
+      "start": "2022-06-01",
+      "end": "2022-06-14",
+      "training_rows": 48,
+      "scores": {
+        "model": {
+          "mae": 101925.43565897025,
+          "rmse": 122445.66037299084,
+          "mape": 12.922064184528178
+        },
+        "same_weekday_last_week": {
+          "mae": 77346.14285714286,
+          "rmse": 93090.75191522978,
+          "mape": 9.177153722914513
+        },
+        "last_value": {
+          "mae": 49201.42857142857,
+          "rmse": 61797.12734077069,
+          "mape": 6.176907131727254
+        },
+        "average_last_7": {
+          "mae": 77817.34693877549,
+          "rmse": 86684.56012215454,
+          "mape": 9.268302942031822
+        }
+      }
+    },
+    {
+      "start": "2022-06-15",
+      "end": "2022-06-28",
+      "training_rows": 62,
+      "scores": {
+        "model": {
+          "mae": 170585.27850799184,
+          "rmse": 186380.29127289183,
+          "mape": 28.319627282551714
+        },
+        "same_weekday_last_week": {
+          "mae": 171237.42857142858,
+          "rmse": 188501.74381042586,
+          "mape": 28.2211363718683
+        },
+        "last_value": {
+          "mae": 173309.7142857143,
+          "rmse": 188761.02749243553,
+          "mape": 28.75967345458899
+        },
+        "average_last_7": {
+          "mae": 171237.4285714286,
+          "rmse": 186860.17600858453,
+          "mape": 28.435399161830787
+        }
+      }
+    }
+  ],
+  "summary": {
+    "model": {
+      "mae": 104569.79150479252,
+      "rmse": 132442.32338673968,
+      "mape": 15.634527782776193
+    },
+    "same_weekday_last_week": {
+      "mae": 105375.66666666667,
+      "rmse": 129362.64808650286,
+      "mape": 15.489746268684565
+    },
+    "last_value": {
+      "mae": 92906.47619047618,
+      "rmse": 120879.01826501689,
+      "mape": 14.160499092619993
+    },
+    "average_last_7": {
+      "mae": 101093.50340136055,
+      "rmse": 124622.7377160233,
+      "mape": 14.996586777332679
+    }
+  },
+  "saved_model_holdout": {
+    "what": "The saved forecast_model.joblib scored only on days it never trained on.",
+    "trained_on": {
+      "rows": 61,
+      "first_target_date": "2022-04-14",
+      "last_target_date": "2022-06-13"
+    },
+    "tested_on": {
+      "first_date": "2022-06-14",
+      "last_date": "2022-06-28",
+      "days": 15
+    },
+    "context": {
+      "average_daily_sales_tested": 661087.2666666667,
+      "average_daily_sales_previous_7_days": 829374.4285714285
+    },
+    "one_step_ahead": {
+      "saved_model": {
+        "mae": 72748.27064850909,
+        "rmse": 98104.39077662067,
+        "mape": 12.596426329122643
+      },
+      "last_value": {
+        "mae": 54521.8,
+        "rmse": 73466.27085994407,
+        "mape": 9.129555429294573
+      },
+      "same_weekday_last_week": {
+        "mae": 109902.86666666667,
+        "rmse": 129665.64531054476,
+        "mape": 17.89242385068758
+      },
+      "average_last_7": {
+        "mae": 72556.40952380952,
+        "rmse": 88113.49181577534,
+        "mape": 12.06337372610109
+      }
+    },
+    "forecast_from_last_training_day": {
+      "saved_model": {
+        "mae": 139772.42291863734,
+        "rmse": 163662.78719501392,
+        "mape": 23.469255097385346
+      },
+      "same_weekday_last_week": {
+        "mae": 171866.8,
+        "rmse": 194439.47300449738,
+        "mape": 28.294065764675956
+      },
+      "last_value": {
+        "mae": 128409.0,
+        "rmse": 149291.9040874845,
+        "mape": 21.53456089876603
+      },
+      "average_last_7": {
+        "mae": 168287.16190476192,
+        "rmse": 188178.09488820712,
+        "mape": 27.849190443324872
+      }
+    }
+  }
+}
