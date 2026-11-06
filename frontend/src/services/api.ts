@@ -60,6 +60,7 @@ export const api = {
   topCategories: () => request("/sales/top-categories"),
   trends: () => request("/sales/trends"),
   forecast: (days: number) => request(`/forecast?days=${days}`, { timeoutMs: 60000 }),
+  modelMetrics: () => request("/model/metrics"),
   chat: (question: string, signal?: AbortSignal) =>
     request(getChatPath(), { method: "POST", body: JSON.stringify({ question, message: question }), timeoutMs: 120000, signal: signal ?? null }),
 };
@@ -185,6 +186,65 @@ export function toAnswer(data: unknown): string {
     return "```json\n" + JSON.stringify(data, null, 2) + "\n```";
   }
   return String(data ?? "");
+}
+
+/* ---------------- saved-model evaluation scores ---------------- */
+
+export type Scores = { mae: number; rmse: number; mape: number };
+export type ModelMetrics = {
+  generatedAt: string | null;
+  trainedOn: { start: string; end: string; rows: number };
+  testedOn: { start: string; end: string; days: number };
+  /** Percent change in average daily sales between the 7 days before the test and the test days. */
+  salesChangePct: number | null;
+  oneStep: Record<string, Scores>;
+  forecast: Record<string, Scores>;
+};
+
+const toScores = (v: unknown): Scores | null => {
+  if (!isObj(v)) return null;
+  const mae = toNum(v["mae"]);
+  const rmse = toNum(v["rmse"]);
+  const mape = toNum(v["mape"]);
+  return mae === null || rmse === null || mape === null ? null : { mae, rmse, mape };
+};
+
+const toScoreMap = (v: unknown): Record<string, Scores> => {
+  const out: Record<string, Scores> = {};
+  if (isObj(v)) {
+    for (const [name, s] of Object.entries(v)) {
+      const scores = toScores(s);
+      if (scores) out[name] = scores;
+    }
+  }
+  return out;
+};
+
+/** Saved-model scores from /model/metrics, or null when the response is not in the expected shape. */
+export function toModelMetrics(data: unknown): ModelMetrics | null {
+  if (!isObj(data)) return null;
+  const holdout = data["saved_model_holdout"];
+  if (!isObj(holdout)) return null;
+  const trained = holdout["trained_on"];
+  const tested = holdout["tested_on"];
+  if (!isObj(trained) || !isObj(tested)) return null;
+
+  const oneStep = toScoreMap(holdout["one_step_ahead"]);
+  const forecast = toScoreMap(holdout["forecast_from_last_training_day"]);
+  if (!oneStep["saved_model"] || !forecast["saved_model"]) return null;
+
+  const context = holdout["context"];
+  const during = isObj(context) ? toNum(context["average_daily_sales_tested"]) : null;
+  const before = isObj(context) ? toNum(context["average_daily_sales_previous_7_days"]) : null;
+
+  return {
+    generatedAt: typeof data["generated_at"] === "string" ? data["generated_at"] : null,
+    trainedOn: { start: String(trained["first_target_date"] ?? ""), end: String(trained["last_target_date"] ?? ""), rows: toNum(trained["rows"]) ?? 0 },
+    testedOn: { start: String(tested["first_date"] ?? ""), end: String(tested["last_date"] ?? ""), days: toNum(tested["days"]) ?? 0 },
+    salesChangePct: during !== null && before ? (during / before - 1) * 100 : null,
+    oneStep,
+    forecast,
+  };
 }
 
 export function extractMetrics(data: unknown): [string, number][] {

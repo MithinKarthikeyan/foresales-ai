@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { Cpu, Layers, ShieldAlert } from "lucide-react";
 import { Panel, PageHeader, Loading, Glass } from "@/components/foresales/ui";
-import { api, extractMetrics } from "@/services/api";
-import { useSummary } from "@/hooks/use-foresales";
-import { fmtDate, fmtNum } from "@/lib/format";
+import type { Scores } from "@/services/api";
+import { useModelMetrics, useSummary } from "@/hooks/use-foresales";
+import { fmtDate, fmtMoney } from "@/lib/format";
 
 export const Route = createFileRoute("/model")({
   head: () => ({
@@ -18,32 +17,82 @@ export const Route = createFileRoute("/model")({
   component: Model,
 });
 
+const METHOD_LABELS: Record<string, string> = {
+  saved_model: "Saved model",
+  last_value: "Repeat last known day",
+  same_weekday_last_week: "Same weekday last week",
+  average_last_7: "Average of last 7 days",
+};
+
+const COLUMNS: { key: keyof Scores; label: string; hint: string; fmt: (n: number) => string }[] = [
+  { key: "mae", label: "MAE", hint: "Mean Absolute Error — average size of a miss per day.", fmt: (n) => fmtMoney(n) },
+  { key: "rmse", label: "RMSE", hint: "Root Mean Squared Error — penalises large misses more.", fmt: (n) => fmtMoney(n) },
+  { key: "mape", label: "MAPE", hint: "Average miss as a share of actual sales.", fmt: (n) => `${n.toFixed(1)}%` },
+];
+
+function ScoreTable({ title, scores }: { title: string; scores: Record<string, Scores> }) {
+  const best = (key: keyof Scores) => Math.min(...Object.values(scores).map((s) => s[key]));
+  return (
+    <div>
+      <div className="mb-2 text-xs font-medium text-muted-foreground">{title}</div>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-border/60 text-xs text-muted-foreground">
+            <th className="py-2 text-left font-normal">Method</th>
+            {COLUMNS.map((c) => <th key={c.key} className="py-2 text-right font-normal">{c.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(scores).map(([name, s]) => (
+            <tr key={name} className="border-b border-border/60 last:border-0">
+              <td className={`py-2 ${name === "saved_model" ? "font-medium" : ""}`}>{METHOD_LABELS[name] ?? name}</td>
+              {COLUMNS.map((c) => <td key={c.key} className={`num py-2 text-right ${s[c.key] === best(c.key) ? "font-semibold text-ember" : ""}`}>{c.fmt(s[c.key])}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Model() {
   const summary = useSummary();
-  const meta = useQuery({ queryKey: ["root-health-meta"], queryFn: async () => {
-    const [r, h] = await Promise.allSettled([api.root(), api.health()]);
-    return [r, h].flatMap((x) => (x.status === "fulfilled" ? extractMetrics(x.value) : []));
-  }, retry: 0 });
-  const metrics = [...(meta.data ?? []), ...extractMetrics(summary.data?.raw)];
-  const get = (re: RegExp) => metrics.find(([k]) => re.test(k))?.[1];
+  const metrics = useModelMetrics();
+  const m = metrics.data;
+  const forecast = m?.forecast["saved_model"];
+  const beatsGuesses = !!m && !!forecast && Object.entries(m.forecast).every(([name, s]) => name === "saved_model" || forecast.mae <= s.mae);
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Model Performance" subtitle="How the forecasting model works and how well it fitted historical data." />
-      <div className="grid gap-4 md:grid-cols-3">
+      <PageHeader title="Model Performance" subtitle="How the forecasting model works and how well it predicts days it has not seen." />
+      <div className="grid gap-4 md:grid-cols-4">
         <Glass className="p-5"><div className="text-xs text-muted-foreground">Model</div><div className="mt-2 text-lg font-semibold">Random Forest Regressor</div><div className="mt-1 text-xs text-muted-foreground">scikit-learn ensemble of decision trees</div></Glass>
-        {[["MAE", /(^|\.)mae$/i, "Mean Absolute Error — average size of a miss, in sales units."], ["RMSE", /rmse/i, "Root Mean Squared Error — penalises large misses more."]].map(([n, re, d]) => {
-          const v = get(re as RegExp);
-          return (
-            <Glass key={n as string} className="p-5">
-              <div className="text-xs text-muted-foreground">{n as string}</div>
-              {meta.isLoading ? <Loading className="min-h-0 justify-start" /> : <div className="num mt-2 text-2xl font-semibold">{v != null ? fmtNum(v) : <span className="text-base text-muted-foreground">Not provided by backend</span>}</div>}
-              <p className="mt-1 text-xs text-muted-foreground">{d as string}</p>
-            </Glass>
-          );
-        })}
+        {COLUMNS.map((c) => (
+          <Glass key={c.key} className="p-5">
+            <div className="text-xs text-muted-foreground">{c.label}</div>
+            {metrics.isLoading ? <Loading className="min-h-0 justify-start" /> : <div className="num mt-2 text-2xl font-semibold">{forecast ? c.fmt(forecast[c.key]) : <span className="text-base text-muted-foreground">Not provided by backend</span>}</div>}
+            <p className="mt-1 text-xs text-muted-foreground">{c.hint}</p>
+          </Glass>
+        ))}
       </div>
-      <p className="text-[11px] text-muted-foreground">Metrics, when shown, are from historical training evaluation — not live performance measurements.</p>
+      <p className="text-[11px] text-muted-foreground">
+        {m
+          ? `Forecast error over ${m.testedOn.days} days (${fmtDate(m.testedOn.start)} – ${fmtDate(m.testedOn.end)}) that the saved model never trained on. Scores generated ${m.generatedAt ?? "at an unknown time"}.`
+          : metrics.isLoading ? "" : "Scores unavailable. Run evaluate_model.py in the backend folder, then restart the backend."}
+      </p>
+      {m && (
+        <Panel title="How it compares with simple guesses" subtitle={`Trained on ${fmtDate(m.trainedOn.start)} – ${fmtDate(m.trainedOn.end)} (${m.trainedOn.rows} days). Lower is better; the best value in each column is highlighted.`}>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <ScoreTable title="Forecast made on the last training day, as the app does it" scores={m.forecast} />
+            <ScoreTable title="One day ahead, using the real previous days" scores={m.oneStep} />
+          </div>
+          <ul className="mt-4 list-disc space-y-1.5 pl-4 text-xs text-muted-foreground">
+            <li>This is a small test: {m.testedOn.days} days in one window, so treat the scores as rough.</li>
+            {m.salesChangePct != null && <li>Average daily sales were {Math.abs(m.salesChangePct).toFixed(0)}% {m.salesChangePct < 0 ? "lower" : "higher"} than in the 7 days before the test, a shift no method here anticipated.</li>}
+            <li>{beatsGuesses ? "The saved model had the lowest average miss in the forecast test." : "At least one simple guess had a lower average miss than the saved model in the forecast test."}</li>
+          </ul>
+        </Panel>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Feature engineering" action={<Layers className="h-4 w-4 text-ember" />}>
           <ul className="space-y-2 text-sm">
