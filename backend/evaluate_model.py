@@ -15,11 +15,10 @@ import numpy as np
 import pandas as pd
 from sklearn.base import clone
 
-from main import DAILY_FILE, MODEL_DIR, create_next_day_features, load_forecast_model
+from main import DAILY_FILE, METRICS_FILE, create_next_day_features, load_forecast_model
 
 HORIZON = 14
 WINDOWS = 3
-METRICS_FILE = MODEL_DIR / "metrics.json"
 
 # Days the data does not fully cover. They are dropped before scoring and must
 # be the final days, so the lag features of the days before them stay valid.

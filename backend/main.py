@@ -34,6 +34,7 @@ ELIGIBLE_FILE = DATA_DIR / "eligible_sales.csv"
 DAILY_FILE = DATA_DIR / "daily_sales.csv"
 MODEL_FILE = MODEL_DIR / "forecast_model.joblib"
 FEATURE_FILE = MODEL_DIR / "feature_cols.json"
+METRICS_FILE = MODEL_DIR / "metrics.json"
 
 
 def load_sales_data():
@@ -302,6 +303,20 @@ def sales_trends():
 
     except (FileNotFoundError, ValueError) as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/model/metrics")
+def model_metrics():
+    """Return the saved model evaluation scores."""
+    if not METRICS_FILE.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="metrics.json not found. Run evaluate_model.py in the backend folder.",
+        )
+
+    return json.loads(METRICS_FILE.read_text(encoding="utf-8"))
+
+
 class ChatRequest(BaseModel):
     question: str
 
