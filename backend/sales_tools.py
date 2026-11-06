@@ -22,12 +22,13 @@ def load_sales():
 
 
 def total_sales():
-    """Calculate total revenue and number of eligible records."""
+    """Calculate total revenue, unique orders and line items (rows)."""
     df = load_sales()
 
     return {
         "total_sales": round(float(df["Amount"].sum()), 2),
-        "total_orders": int(len(df))
+        "total_orders": int(df["Order ID"].nunique()),
+        "total_line_items": int(len(df)),
     }
 
 
@@ -54,7 +55,7 @@ def category_breakdown():
 
     grouped = (
         df.groupby("Category")
-        .agg(sales=("Amount", "sum"), orders=("Amount", "size"), units=("Qty", "sum"))
+        .agg(sales=("Amount", "sum"), orders=("Order ID", "nunique"), units=("Qty", "sum"))
         .sort_values("sales", ascending=False)
     )
 
