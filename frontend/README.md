@@ -22,7 +22,7 @@ The frontend reads sales data from the FastAPI backend at
 cd backend
 python -m uvicorn main:app --reload --port 8000
 
-# Terminal 2: frontend
+# Terminal 2: frontendd
 cd frontend
 npm install
 npm run dev

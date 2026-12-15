@@ -27,7 +27,7 @@ function SystemStatus({ collapsed }: { collapsed?: boolean | undefined }) {
   const h = useHealth();
   const backend = h.isLoading ? "loading" : h.isSuccess ? "ok" : "down";
   const raw = JSON.stringify(h.data ?? {}).toLowerCase();
-  const ai = h.isLoading ? "loading" : !h.isSuccess ? "down" : /(llm|qwen|agent|ai|model)[^,}]*?(true|ok|ready|loaded|available)/.test(raw) ? "ok" : "warn";
+  const ai = h.isLoading ? "loading" : !h.isSuccess ? "down" : /(llm|gemini|agent|ai|model)[^,}]*?(true|ok|ready|loaded|available)/.test(raw) ? "ok" : "warn";
   if (collapsed) return <div className="flex flex-col items-center gap-2 py-2"><StatusDot state={backend} /><StatusDot state={ai} /></div>;
   return (
     <div className="space-y-2 rounded-xl border border-sidebar-border bg-muted p-3 text-xs">

@@ -77,7 +77,7 @@ function Overview() {
           <div className="grid gap-2">
             {[
               { to: "/forecast", label: "Generate Forecast", icon: TrendingUp, d: "Random Forest estimates" },
-              { to: "/assistant", label: "Ask AI Assistant", icon: Bot, d: "Local Qwen agent" },
+              { to: "/assistant", label: "Ask AI Assistant", icon: Bot, d: "Google Gemini assistant" },
               { to: "/categories", label: "Explore Categories", icon: Boxes, d: "Revenue ranking" },
             ].map((a) => (
               <Link key={a.to} to={a.to} className="group flex items-center gap-3 rounded-xl border border-glass-border bg-muted p-3 transition-all hover:border-primary/40 hover:shadow-glow">

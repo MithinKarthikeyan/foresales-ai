@@ -80,7 +80,7 @@ class ChatIn(BaseModel):
 
 @app.post("/chat")
 def chat(body: ChatIn):
-    answer = run_qwen_agent(body.question)   # your existing Qwen2.5 agent
+    answer = run_gemini_agent(body.question)   # your existing Gemini agent
     return {"answer": answer}`}</pre>
       </Panel>
 
