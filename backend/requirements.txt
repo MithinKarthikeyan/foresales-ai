@@ -9,10 +9,8 @@ joblib==1.6.0
 # Must match the version the saved model was trained with (1.6.1).
 scikit-learn==1.6.1
 
-# Used only by the chat assistant for open questions (Qwen).
-transformers==5.20.2
+# Used only by the chat assistant for open questions (Google Gemini API).
 
-# PyTorch is installed separately because the build depends on your hardware.
-# Installed here: torch 2.14.1+xpu (Intel Arc GPU).
-#   Intel Arc GPU: pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/xpu
-#   CPU only:      pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+# Testing
+pytest==8.4.2
+httpx

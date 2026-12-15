@@ -1,7 +1,7 @@
 """ForeSales AI agent.
 
 Every answer is a list of sections. A section has a title, a source
-("analytics" for numbers computed from the data, "ai" for Qwen text) and a
+("analytics" for numbers computed from the data, "ai" for Gemini text) and a
 list of typed blocks:
 
     {"type": "metrics", "items": [{"label", "value", "format", "hint"?}]}
@@ -10,36 +10,36 @@ list of typed blocks:
 
 Formats are "money", "number", "percent", "date" or "text".
 """
+import os
+import json
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+from pathlib import Path
+
 from agent_tools import detect_intents, run_tool
 
-MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"
+
+def load_project_env():
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.exists():
+        return
+
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
+
+load_project_env()
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
+GOOGLE_MODEL = os.getenv("GOOGLE_MODEL", "gemini-3.5-flash-lite")
+# Tried in order if the main model is retired or unavailable (HTTP 404).
+GOOGLE_FALLBACK_MODELS = [
+    m.strip() for m in os.getenv("GOOGLE_FALLBACK_MODELS", "gemini-3.5-flash").split(",") if m.strip()
+]
 MAX_NEW_TOKENS = 400
-
-# Qwen is loaded on first use, so analytics questions never wait for it.
-_llm = {"model": None, "tokenizer": None, "device": None}
-
-
-def load_llm():
-    if _llm["model"] is None:
-        import torch
-        from transformers import AutoTokenizer, AutoModelForCausalLM
-
-        print("Loading ForeSales AI agent...")
-        tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-        model = AutoModelForCausalLM.from_pretrained(MODEL_NAME, dtype=torch.float32)
-
-        if torch.xpu.is_available():
-            device = "xpu"
-            print("Qwen is running on Intel Arc GPU.")
-        else:
-            device = "cpu"
-            print("Intel GPU unavailable. Using CPU.")
-
-        model = model.to(device)
-        model.eval()
-        _llm.update(model=model, tokenizer=tokenizer, device=device)
-
-    return _llm
 
 
 # ---------------------------------------------------------------- blocks
@@ -225,10 +225,10 @@ BUILDERS = {
 }
 
 
-# -------------------------------------------------------------- Qwen
+# ---------------------------------------------------------------- Gemini
 
 def build_data_context():
-    """Short plain-text facts from the data, so Qwen does not invent numbers."""
+    """Short plain-text facts from the data, so Gemini does not invent numbers."""
     try:
         summary = run_tool("sales_summary")
         categories = run_tool("category_breakdown")
@@ -252,38 +252,63 @@ def build_data_context():
 
 
 def generate_answer(question: str) -> str:
-    """Answer an open question with Qwen, grounded in the sales data."""
-    import torch
+    """Answer an open question with Gemini, grounded in the sales data."""
+    if not GOOGLE_API_KEY:
+        raise RuntimeError("GOOGLE_API_KEY is not configured.")
 
-    llm = load_llm()
-    tokenizer, model, device = llm["tokenizer"], llm["model"], llm["device"]
-
-    messages = [
-        {
-            "role": "system",
-            "content": (
-                "You are the ForeSales AI assistant for an online clothing store. "
-                "Answer using only the sales data below. Never invent figures. "
-                "If the data cannot answer the question, say so. "
-                "Be concise: a one-sentence answer, then short bullet points if useful.\n\n"
-                f"SALES DATA\n{build_data_context()}"
-            ),
+    payload = {
+        "systemInstruction": {
+            "parts": [{
+                "text": (
+                    "You are the ForeSales AI assistant for an online clothing store. "
+                    "Answer using only the sales data below. Never invent figures. "
+                    "If the data cannot answer the question, say so. "
+                    "Be concise: a one-sentence answer, then short bullet points if useful.\n\n"
+                    f"SALES DATA\n{build_data_context()}"
+                )
+            }]
         },
-        {"role": "user", "content": question},
-    ]
+        "contents": [
+            {
+                "role": "user",
+                "parts": [{"text": question}],
+            }
+        ],
+        "generationConfig": {
+            "maxOutputTokens": MAX_NEW_TOKENS,
+            "temperature": 0,
+        },
+    }
+    models = [GOOGLE_MODEL] + [m for m in GOOGLE_FALLBACK_MODELS if m != GOOGLE_MODEL]
+    result = None
 
-    inputs = tokenizer.apply_chat_template(
-        messages, tokenize=True, add_generation_prompt=True, return_tensors="pt"
-    )
-    if hasattr(inputs, "input_ids"):
-        inputs = inputs.input_ids
-    inputs = inputs.to(device)
+    for i, model in enumerate(models):
+        request = Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "x-goog-api-key": GOOGLE_API_KEY,
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=60) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            break
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            # A 404 means the model is gone: try the next one.
+            if exc.code == 404 and i < len(models) - 1:
+                continue
+            raise RuntimeError(f"Google Gemini API returned HTTP {exc.code}: {detail}") from exc
+        except URLError as exc:
+            raise RuntimeError(f"Could not connect to Google Gemini API: {exc.reason}") from exc
 
-    with torch.no_grad():
-        outputs = model.generate(input_ids=inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False)
-
-    answer = tokenizer.decode(outputs[0][inputs.shape[-1]:].to("cpu"), skip_special_tokens=True)
-    return answer.strip()
+    try:
+        return result["candidates"][0]["content"]["parts"][0]["text"].strip()
+    except (KeyError, IndexError, TypeError, AttributeError) as exc:
+        raise RuntimeError("Google Gemini API returned an unexpected response.") from exc
 
 
 # ------------------------------------------------------------ answers
@@ -343,9 +368,19 @@ def answer_sales_question(question: str) -> dict:
                 source="error",
             ))
 
-    # Use Qwen for questions not handled by an analytics tool.
+    # Use Gemini for questions not handled by an analytics tool.
     if not sections:
-        sections.append(section("ForeSales AI", text_block(generate_answer(question)), source="ai"))
+        try:
+            sections.append(section("ForeSales AI", text_block(generate_answer(question)), source="ai"))
+        except Exception:
+            sections.append(section(
+                "ForeSales AI",
+                text_block(
+                    "The AI assistant is unavailable right now. You can still ask about "
+                    "total sales, categories, trends or forecasts."
+                ),
+                source="error",
+            ))
 
     return {"answer": sections_to_text(sections), "sections": sections}
 

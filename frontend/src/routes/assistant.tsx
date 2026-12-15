@@ -13,7 +13,7 @@ export const Route = createFileRoute("/assistant")({
   head: () => ({
     meta: [
       { title: "AI Assistant — ForeSales" },
-      { name: "description", content: "Ask ForeSales AI about your sales data, powered by a local Qwen model." },
+      { name: "description", content: "Ask ForeSales AI about your sales data, powered by Google Gemini." },
       { property: "og:title", content: "ForeSales AI Assistant" },
       { property: "og:description", content: "Local AI-powered sales intelligence." },
     ],
@@ -90,7 +90,7 @@ function Assistant() {
           <div className="relative"><LogoMark className="h-11 w-11" /><span className="absolute -bottom-0.5 -right-0.5"><StatusDot state={ai} /></span></div>
           <div>
             <h1 className="text-lg font-semibold tracking-tight">ForeSales <span className="text-fire">AI</span></h1>
-            <p className="text-xs text-muted-foreground">Local AI-powered sales intelligence · Qwen2.5-0.5B-Instruct</p>
+            <p className="text-xs text-muted-foreground">AI-powered sales intelligence · Google Gemini</p>
           </div>
         </div>
         <div className="relative flex items-center gap-2">
@@ -108,7 +108,7 @@ function Assistant() {
             <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center text-center">
               <div className="grid h-14 w-14 place-items-center rounded-2xl bg-fire shadow-glow"><Bot className="h-6 w-6 text-primary-foreground" /></div>
               <h2 className="mt-4 text-xl font-semibold tracking-tight">Ask anything about your sales</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Answers come from your local Qwen agent via FastAPI. Nothing is generated here.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Open questions are answered by Google Gemini via FastAPI.</p>
               <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
                 {PROMPTS.map((p) => (
                   <button key={p} onClick={() => send(p)} className="rounded-xl border border-glass-border bg-muted px-4 py-3 text-left text-sm transition-all hover:border-primary/40 hover:shadow-glow">{p}</button>
@@ -142,7 +142,7 @@ function Assistant() {
               <div className="grid h-8 w-8 place-items-center rounded-lg bg-fire"><Bot className="h-4 w-4 text-primary-foreground" /></div>
               <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm border border-glass-border bg-surface px-4 py-3">
                 {[0, 1, 2].map((i) => <span key={i} className="animate-typing h-1.5 w-1.5 rounded-full bg-ember" style={{ animationDelay: `${i * 0.15}s` }} />)}
-                <span className="ml-2 text-xs text-muted-foreground">Local model is thinking…</span>
+                <span className="ml-2 text-xs text-muted-foreground">Thinking…</span>
               </div>
             </div>
           )}

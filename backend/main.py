@@ -2,11 +2,20 @@ from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 import json
+import os
 import joblib
 import numpy as np
 import pandas as pd
 
 from fastapi import FastAPI, HTTPException, Query
+
+# Extra allowed origins (e.g. a deployed frontend), comma-separated.
+CORS_ORIGINS = [
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+] + [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
 
 app = FastAPI(
     title="ForeSales API",
@@ -15,12 +24,7 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8080",
-        "http://127.0.0.1:8080",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -94,7 +98,16 @@ def home():
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    """Report whether the data and model files the API needs are present."""
+    checks = {
+        "daily_sales": DAILY_FILE.exists(),
+        "forecast_model": MODEL_FILE.exists(),
+        "feature_cols": FEATURE_FILE.exists(),
+    }
+    return {
+        "status": "healthy" if all(checks.values()) else "degraded",
+        "checks": checks,
+    }
 
 
 @app.get("/sales/summary")
@@ -148,7 +161,7 @@ def create_next_day_features(history, next_date):
         )
 
     return {
-        "day_of_week": next_date.dayofweek,
+        "day_of_week": next_date.day_of_week,
         "day_of_month": next_date.day,
         "month": next_date.month,
         "lag_1": history[-1],
