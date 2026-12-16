@@ -9,7 +9,10 @@ Design (kept small and standard-library only, so there is nothing extra to insta
 - Switches (environment variables):
     AUTH_REQUIRED=true        every data endpoint needs a valid token (use this when deployed)
     ALLOW_REGISTRATION=true   anyone can create an account; set false once your account exists
-    AUTH_SECRET=...           signing key; if unset one is generated once and saved next to the DB
+    AUTH_DB_PATH=/storage/auth.db   where accounts are stored (default: backend/data/auth.db).
+                              On a host, point it at a persistent volume so accounts survive redeploys.
+    AUTH_SECRET=...           signing key. Set it on any host. If unset, one is generated once and
+                              saved as "auth_secret" in the same folder as the database.
     AUTH_TOKEN_HOURS=12       how long a login lasts
     REQUIRE_APPROVAL=true     new sign-ups wait as "pending" until an admin approves them
     ADMIN_EMAIL / ADMIN_PASSWORD   the admin account, created (or promoted) when the API starts
@@ -64,14 +67,26 @@ def token_hours() -> float:
         return 12.0
 
 
+def db_path() -> Path:
+    """AUTH_DB_PATH when set (read on every call, so a host can point it at a volume), else data/auth.db."""
+    env = os.getenv("AUTH_DB_PATH", "").strip()
+    return Path(env) if env else DB_FILE
+
+
+def secret_path() -> Path:
+    """The generated key lives next to the database, so it is kept on the same volume."""
+    return db_path().parent / "auth_secret" if os.getenv("AUTH_DB_PATH", "").strip() else SECRET_FILE
+
+
 def _secret() -> bytes:
     env = os.getenv("AUTH_SECRET")
     if env:
         return env.encode()
-    if not SECRET_FILE.exists():
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
-        SECRET_FILE.write_text(secrets.token_hex(32))
-    return SECRET_FILE.read_text().strip().encode()
+    f = secret_path()
+    if not f.exists():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(secrets.token_hex(32))
+    return f.read_text().strip().encode()
 
 
 # ------------------------------------------------------------------ passwords
@@ -141,8 +156,9 @@ def require_approval() -> bool:
 
 
 def _db() -> sqlite3.Connection:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB_FILE)
+    path = db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path)
     con.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, pw TEXT NOT NULL, created REAL NOT NULL)")
     cols = {r[1] for r in con.execute("PRAGMA table_info(users)")}
     for name, ddl in (("role", "TEXT NOT NULL DEFAULT 'user'"), ("status", "TEXT NOT NULL DEFAULT 'active'"),

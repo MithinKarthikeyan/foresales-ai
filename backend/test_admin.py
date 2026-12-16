@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,7 +22,7 @@ class AdminTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         d = Path(self.tmp.name)
-        env = {"AUTH_REQUIRED": "true", "ALLOW_REGISTRATION": "true", "REQUIRE_APPROVAL": "true", "ADMIN_EMAIL": ADMIN["email"], "ADMIN_PASSWORD": ADMIN["password"]}
+        env = {"AUTH_REQUIRED": "true", "ALLOW_REGISTRATION": "true", "REQUIRE_APPROVAL": "true", "ADMIN_EMAIL": ADMIN["email"], "ADMIN_PASSWORD": ADMIN["password"], "AUTH_DB_PATH": ""}
         self.patches = [patch.object(auth, "DB_FILE", d / "auth.db"), patch.object(auth, "SECRET_FILE", d / "secret"), patch.object(auth, "DATA_DIR", d), patch.dict("os.environ", env)]
         for p in self.patches:
             p.start()
@@ -155,6 +156,34 @@ class AdminTests(unittest.TestCase):
         r = client.post("/auth/login", json=USER)                      # existing accounts stay usable
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["role"], "user")
+
+
+class StoragePathTests(unittest.TestCase):
+    def test_auth_db_path_is_used_and_its_folder_created(self):
+        with tempfile.TemporaryDirectory() as t:
+            target = Path(t) / "volume" / "nested" / "accounts.db"      # folder does not exist yet
+            default = Path(t) / "default.db"
+            env = {"AUTH_DB_PATH": str(target), "AUTH_SECRET": "", "AUTH_REQUIRED": "false", "REQUIRE_APPROVAL": "false",
+                   "ALLOW_REGISTRATION": "true", "ADMIN_EMAIL": ""}
+            with patch.object(auth, "DB_FILE", default), patch.dict("os.environ", env):
+                os.environ.pop("AUTH_SECRET", None)
+                auth.reset_rate_limits()
+                self.assertEqual(auth.db_path(), target)
+                r = client.post("/auth/register", json=USER)
+                self.assertEqual(r.status_code, 201)
+                self.assertTrue(target.exists())
+                self.assertFalse(default.exists())                        # the default file was not touched
+                self.assertTrue((target.parent / "auth_secret").exists())  # generated key sits on the same volume
+                self.assertEqual(client.post("/auth/login", json=USER).status_code, 200)
+            # without the variable the default path is back
+            with patch.object(auth, "DB_FILE", default), patch.dict("os.environ", {"AUTH_DB_PATH": ""}):
+                self.assertEqual(auth.db_path(), default)
+
+    def test_auth_secret_env_wins_over_any_file(self):
+        with patch.dict("os.environ", {"AUTH_SECRET": "x" * 64}):
+            t = auth.make_token(1, "a@b.co")
+        with patch.dict("os.environ", {"AUTH_SECRET": "y" * 64}):
+            self.assertIsNone(auth.read_token(t))                        # a different key rejects the old token
 
 
 if __name__ == "__main__":

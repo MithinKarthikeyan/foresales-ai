@@ -18,7 +18,7 @@ class AuthTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         d = Path(self.tmp.name)
         self.patches = [patch.object(auth, "DB_FILE", d / "auth.db"), patch.object(auth, "SECRET_FILE", d / "secret"), patch.object(auth, "DATA_DIR", d),
-                        patch.dict("os.environ", {"AUTH_REQUIRED": "false", "ALLOW_REGISTRATION": "true", "REQUIRE_APPROVAL": "false", "ADMIN_EMAIL": ""}, clear=False)]
+                        patch.dict("os.environ", {"AUTH_REQUIRED": "false", "ALLOW_REGISTRATION": "true", "REQUIRE_APPROVAL": "false", "ADMIN_EMAIL": "", "AUTH_DB_PATH": ""}, clear=False)]
         for p in self.patches:
             p.start()
         auth.reset_rate_limits()
