@@ -11,6 +11,7 @@ export const PAGE_COMMANDS: PageCommand[] = [
   { to: "/model", label: "Model Performance", keywords: "accuracy leaderboard mae mape" },
   { to: "/reports", label: "Reports & Export", keywords: "csv print download" },
   { to: "/settings", label: "Settings", keywords: "backend url 3d theme" },
+  { to: "/admin", label: "Admin (users)", keywords: "approve suspend delete password users" },
   { to: "/upload", label: "Upload & datasets", keywords: "csv excel your data" },
   { to: "/dashboard", label: "Dashboard (your data)", keywords: "workspace" },
   { to: "/insights", label: "AI insights", keywords: "gemini summary" },

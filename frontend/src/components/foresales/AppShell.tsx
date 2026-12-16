@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3, Bell, Bot, Boxes, ChevronsLeft, Database, FileDown, Gauge, LayoutDashboard, Menu, Search, Settings, TrendingUp, Calendar,
-  BrainCircuit, FileText, Moon, Sun, MessageSquareText, Sparkles, Table2, UploadCloud,
+  BrainCircuit, FileText, Moon, Sun, ShieldCheck, MessageSquareText, Sparkles, Table2, UploadCloud,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -11,10 +11,10 @@ import { Logo, LogoMark } from "./Logo";
 import { StatusDot } from "./ui";
 import { useHealth, useSummary, useTrends } from "@/hooks/use-foresales";
 import { useDataset } from "@/hooks/use-workspace";
-import { getToken, setToken } from "@/services/auth";
+import { adminApi, getToken, setToken } from "@/services/auth";
 import { CommandPalette } from "./CommandPalette";
 import { setPrefs, usePrefs, type DatasetKey } from "@/lib/prefs";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fmtDate } from "@/lib/format";
 
 export const NAV = [
@@ -35,6 +35,8 @@ export const NAV = [
   { to: "/reports", label: "Reports & Export", icon: FileDown, section: "Amazon demo" },
   { to: "/settings", label: "Settings", icon: Settings, section: "System" },
 ] as const;
+
+const ADMIN_NAV = { to: "/admin", label: "Admin", icon: ShieldCheck, section: "System" } as const;
 
 const isActive = (to: string, path: string) => (to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`));
 
@@ -66,11 +68,15 @@ function TopStatus() {
 
 function NavList({ collapsed, onNavigate }: { collapsed?: boolean | undefined; onNavigate?: (() => void) | undefined }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const me = useQuery({ queryKey: ["me"], queryFn: adminApi.me, retry: 0, enabled: !!getToken(), staleTime: 60_000 });
+  const items = me.data?.role === "admin"
+    ? [...NAV.filter((n) => n.section !== "System"), ADMIN_NAV, ...NAV.filter((n) => n.section === "System")]
+    : NAV;
   return (
     <nav className="flex flex-col gap-0.5">
-      {NAV.map(({ to, label, icon: Icon, section }, i) => {
+      {items.map(({ to, label, icon: Icon, section }, i) => {
         const active = isActive(to, path);
-        const heading = !collapsed && section !== NAV[i - 1]?.section;
+        const heading = !collapsed && section !== items[i - 1]?.section;
         return (
           <div key={to} className="contents">
           {heading && <div className={cn("px-3 pb-1 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground/70", i > 0 && "pt-4")}>{section}</div>}
@@ -117,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const prefs = usePrefs();
   const qc = useQueryClient();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const current = NAV.find((n) => isActive(n.to, path)) ?? NAV[0];
+  const current = [...NAV, ADMIN_NAV].find((n) => isActive(n.to, path)) ?? NAV[0];
   const ds = useDataset();
   const s = useSummary();
   const tr = useTrends();

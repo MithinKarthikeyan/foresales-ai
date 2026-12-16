@@ -18,7 +18,7 @@ class AuthTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         d = Path(self.tmp.name)
         self.patches = [patch.object(auth, "DB_FILE", d / "auth.db"), patch.object(auth, "SECRET_FILE", d / "secret"), patch.object(auth, "DATA_DIR", d),
-                        patch.dict("os.environ", {"AUTH_REQUIRED": "false", "ALLOW_REGISTRATION": "true"}, clear=False)]
+                        patch.dict("os.environ", {"AUTH_REQUIRED": "false", "ALLOW_REGISTRATION": "true", "REQUIRE_APPROVAL": "false", "ADMIN_EMAIL": ""}, clear=False)]
         for p in self.patches:
             p.start()
         auth.reset_rate_limits()
@@ -34,7 +34,7 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(r.json()["email"], "person@example.com")          # lower-cased
         token = client.post("/auth/login", json={"email": "PERSON@example.com", "password": GOOD["password"]}).json()["token"]
         me = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
-        self.assertEqual(me.json(), {"email": "person@example.com"})
+        self.assertEqual(me.json(), {"email": "person@example.com", "role": "user"})
 
     def test_password_is_stored_hashed(self):
         client.post("/auth/register", json=GOOD)

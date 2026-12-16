@@ -26,13 +26,15 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const input = "h-10 w-full rounded-lg border border-input bg-muted px-3 text-sm outline-none focus:border-primary/50";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true); setErr(null);
+    setBusy(true); setErr(null); setNotice(null);
     try {
       const r = mode === "login" ? await authApi.login(email, password) : await authApi.register(email, password);
+      if (!r.token) { setNotice(r.message ?? "Account created. An admin must approve it before you can sign in."); setMode("login"); setPassword(""); return; }
       qc.clear();
       setToken(r.token);
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
@@ -48,6 +50,7 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
             <input id="email" type="email" autoComplete="email" required className={input} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           <div><label htmlFor="password" className="mb-1.5 block text-xs text-muted-foreground">Password{mode === "register" && " (at least 10 characters)"}</label>
             <input id="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 10 : undefined} className={input} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+          {notice && <p role="status" className="rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-xs text-foreground">{notice}</p>}
           {err && <p role="alert" className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-foreground">{err}</p>}
           <FireButton type="submit" className="w-full" disabled={busy || !email || !password}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</FireButton>
         </form>

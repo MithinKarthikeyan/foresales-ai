@@ -1,0 +1,838 @@
+{
+  "diagnostics_model": "lightgbm (tuned LightGBM)",
+  "diagnostics_folds": "folds 1-4",
+  "error_by_store_type": [
+    {
+      "store_type": "C",
+      "rmsle": 0.4268,
+      "mae": 43.6179,
+      "bias": -11.4588,
+      "mean_sales": 256.2923889160156,
+      "pct_zero": 22.0486,
+      "rows": 31680
+    },
+    {
+      "store_type": "E",
+      "rmsle": 0.4176,
+      "mae": 53.0902,
+      "bias": -18.6455,
+      "mean_sales": 413.36761474609375,
+      "pct_zero": 16.3826,
+      "rows": 8448
+    },
+    {
+      "store_type": "B",
+      "rmsle": 0.41,
+      "mae": 60.5809,
+      "bias": -15.7596,
+      "mean_sales": 455.2502136230469,
+      "pct_zero": 10.9257,
+      "rows": 16896
+    },
+    {
+      "store_type": "D",
+      "rmsle": 0.369,
+      "mae": 49.5048,
+      "bias": -11.4197,
+      "mean_sales": 456.83319091796875,
+      "pct_zero": 11.9476,
+      "rows": 38016
+    },
+    {
+      "store_type": "A",
+      "rmsle": 0.3555,
+      "mae": 108.5691,
+      "bias": -49.7358,
+      "mean_sales": 977.3366088867188,
+      "pct_zero": 8.2649,
+      "rows": 19008
+    }
+  ],
+  "error_by_family": [
+    {
+      "family": "LINGERIE",
+      "rmsle": 0.6307,
+      "mae": 3.1839,
+      "bias": -1.1994,
+      "mean_sales": 6.641200065612793,
+      "pct_zero": 10.8507,
+      "rows": 3456
+    },
+    {
+      "family": "GROCERY II",
+      "rmsle": 0.6111,
+      "mae": 11.5683,
+      "bias": -7.9485,
+      "mean_sales": 31.68429946899414,
+      "pct_zero": 1.9097,
+      "rows": 3456
+    },
+    {
+      "family": "CELEBRATION",
+      "rmsle": 0.5458,
+      "mae": 5.04,
+      "bias": -1.4023,
+      "mean_sales": 13.614299774169922,
+      "pct_zero": 2.2859,
+      "rows": 3456
+    },
+    {
+      "family": "SCHOOL AND OFFICE SUPPLIES",
+      "rmsle": 0.5398,
+      "mae": 2.3528,
+      "bias": -1.373,
+      "mean_sales": 2.9693000316619873,
+      "pct_zero": 56.7419,
+      "rows": 3456
+    },
+    {
+      "family": "HARDWARE",
+      "rmsle": 0.5303,
+      "mae": 1.0581,
+      "bias": -0.3788,
+      "mean_sales": 1.4704999923706055,
+      "pct_zero": 38.9468,
+      "rows": 3456
+    },
+    {
+      "family": "AUTOMOTIVE",
+      "rmsle": 0.5074,
+      "mae": 2.7722,
+      "bias": -0.9051,
+      "mean_sales": 7.296000003814697,
+      "pct_zero": 3.0093,
+      "rows": 3456
+    },
+    {
+      "family": "MAGAZINES",
+      "rmsle": 0.4983,
+      "mae": 2.2777,
+      "bias": -0.374,
+      "mean_sales": 6.181099891662598,
+      "pct_zero": 15.4225,
+      "rows": 3456
+    },
+    {
+      "family": "SEAFOOD",
+      "rmsle": 0.4981,
+      "mae": 4.9235,
+      "bias": -0.0565,
+      "mean_sales": 20.212299346923828,
+      "pct_zero": 8.8252,
+      "rows": 3456
+    },
+    {
+      "family": "LIQUOR,WINE,BEER",
+      "rmsle": 0.4972,
+      "mae": 25.906,
+      "bias": -8.013,
+      "mean_sales": 93.62039947509766,
+      "pct_zero": 0.0289,
+      "rows": 3456
+    },
+    {
+      "family": "HOME AND KITCHEN I",
+      "rmsle": 0.4948,
+      "mae": 12.1634,
+      "bias": 0.9509,
+      "mean_sales": 32.582801818847656,
+      "pct_zero": 0.0289,
+      "rows": 3456
+    },
+    {
+      "family": "LADIESWEAR",
+      "rmsle": 0.4841,
+      "mae": 3.9054,
+      "bias": -0.8897,
+      "mean_sales": 11.979700088500977,
+      "pct_zero": 27.5752,
+      "rows": 3456
+    },
+    {
+      "family": "PLAYERS AND ELECTRONICS",
+      "rmsle": 0.4773,
+      "mae": 3.4686,
+      "bias": -0.954,
+      "mean_sales": 11.595499992370605,
+      "pct_zero": 3.6748,
+      "rows": 3456
+    },
+    {
+      "family": "BEAUTY",
+      "rmsle": 0.4681,
+      "mae": 2.033,
+      "bias": -0.2446,
+      "mean_sales": 5.601900100708008,
+      "pct_zero": 10.5035,
+      "rows": 3456
+    },
+    {
+      "family": "PET SUPPLIES",
+      "rmsle": 0.466,
+      "mae": 2.8289,
+      "bias": -0.876,
+      "mean_sales": 9.068300247192383,
+      "pct_zero": 10.5903,
+      "rows": 3456
+    },
+    {
+      "family": "HOME AND KITCHEN II",
+      "rmsle": 0.4433,
+      "mae": 9.9901,
+      "bias": -4.2325,
+      "mean_sales": 31.147300720214844,
+      "pct_zero": 0.1157,
+      "rows": 3456
+    },
+    {
+      "family": "LAWN AND GARDEN",
+      "rmsle": 0.4263,
+      "mae": 4.9634,
+      "bias": -0.9561,
+      "mean_sales": 16.633699417114258,
+      "pct_zero": 29.456,
+      "rows": 3456
+    },
+    {
+      "family": "HOME APPLIANCES",
+      "rmsle": 0.4169,
+      "mae": 0.5423,
+      "bias": -0.1521,
+      "mean_sales": 0.5284000039100647,
+      "pct_zero": 66.8113,
+      "rows": 3456
+    },
+    {
+      "family": "EGGS",
+      "rmsle": 0.3022,
+      "mae": 36.337,
+      "bias": -10.8111,
+      "mean_sales": 202.70779418945312,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "PREPARED FOODS",
+      "rmsle": 0.2973,
+      "mae": 16.0664,
+      "bias": -2.9045,
+      "mean_sales": 90.78040313720703,
+      "pct_zero": 0.0868,
+      "rows": 3456
+    },
+    {
+      "family": "BABY CARE",
+      "rmsle": 0.2807,
+      "mae": 0.2366,
+      "bias": -0.0678,
+      "mean_sales": 0.19130000472068787,
+      "pct_zero": 88.2812,
+      "rows": 3456
+    },
+    {
+      "family": "CLEANING",
+      "rmsle": 0.2775,
+      "mae": 218.3965,
+      "bias": -80.9118,
+      "mean_sales": 1293.5958251953125,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "FROZEN FOODS",
+      "rmsle": 0.2716,
+      "mae": 22.0613,
+      "bias": -4.8089,
+      "mean_sales": 134.6374053955078,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "PERSONAL CARE",
+      "rmsle": 0.2178,
+      "mae": 49.3438,
+      "bias": -19.7013,
+      "mean_sales": 319.2392883300781,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "BREAD/BAKERY",
+      "rmsle": 0.2127,
+      "mae": 61.2433,
+      "bias": -21.7345,
+      "mean_sales": 557.3696899414062,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "MEATS",
+      "rmsle": 0.2071,
+      "mae": 55.4375,
+      "bias": -11.4624,
+      "mean_sales": 382.1119079589844,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "POULTRY",
+      "rmsle": 0.2058,
+      "mae": 52.1946,
+      "bias": -26.4059,
+      "mean_sales": 401.8550109863281,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "BEVERAGES",
+      "rmsle": 0.2011,
+      "mae": 472.3435,
+      "bias": -247.9278,
+      "mean_sales": 3636.333984375,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "HOME CARE",
+      "rmsle": 0.1978,
+      "mae": 44.9735,
+      "bias": -20.6293,
+      "mean_sales": 309.7638854980469,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "DELI",
+      "rmsle": 0.1625,
+      "mae": 37.3773,
+      "bias": -10.5765,
+      "mean_sales": 321.58758544921875,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "GROCERY I",
+      "rmsle": 0.1564,
+      "mae": 500.0727,
+      "bias": -154.1498,
+      "mean_sales": 4704.31201171875,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "BOOKS",
+      "rmsle": 0.1365,
+      "mae": 0.0727,
+      "bias": 0.0166,
+      "mean_sales": 0.03240000084042549,
+      "pct_zero": 97.309,
+      "rows": 3456
+    },
+    {
+      "family": "PRODUCE",
+      "rmsle": 0.1347,
+      "mae": 219.9484,
+      "bias": -9.0194,
+      "mean_sales": 2409.705078125,
+      "pct_zero": 0.0,
+      "rows": 3456
+    },
+    {
+      "family": "DAIRY",
+      "rmsle": 0.1336,
+      "mae": 82.3812,
+      "bias": 23.2711,
+      "mean_sales": 918.9337158203125,
+      "pct_zero": 0.0,
+      "rows": 3456
+    }
+  ],
+  "weekday_residuals": {
+    "by_weekday": [
+      {
+        "weekday": "Monday",
+        "mean_resid": 0.008109048104611044,
+        "se": 0.003105104855213267,
+        "rows": 16038
+      },
+      {
+        "weekday": "Tuesday",
+        "mean_resid": 0.000509862187178932,
+        "se": 0.003120465174220046,
+        "rows": 16038
+      },
+      {
+        "weekday": "Wednesday",
+        "mean_resid": 0.002822949569431913,
+        "se": 0.003143354289859196,
+        "rows": 16038
+      },
+      {
+        "weekday": "Thursday",
+        "mean_resid": 0.004336471639684948,
+        "se": 0.0032032030583927394,
+        "rows": 16038
+      },
+      {
+        "weekday": "Friday",
+        "mean_resid": 0.01059081627770285,
+        "se": 0.0031316160420174067,
+        "rows": 16038
+      },
+      {
+        "weekday": "Saturday",
+        "mean_resid": -0.00396528256298417,
+        "se": 0.0029690085864187148,
+        "rows": 16038
+      },
+      {
+        "weekday": "Sunday",
+        "mean_resid": 0.012102851552582252,
+        "se": 0.0029167492545783182,
+        "rows": 17820
+      }
+    ],
+    "f_stat": 3.4994272062689142,
+    "p_value": 0.0018384155759036225,
+    "eta_squared": 0.0001840802709951923,
+    "overall_bias_log": 0.0050416141010383156,
+    "largest_weekday_bias_log": 0.012102851552582252,
+    "largest_weekday": "Sunday",
+    "rmsle": 0.3935262613160941,
+    "verdict": "No meaningful weekday pattern left.",
+    "mean_resid_by_horizon_day": {
+      "1": -0.0003708570123062722,
+      "2": -0.006641945139823134,
+      "3": 0.006167186337240093,
+      "4": 0.010033190391850483,
+      "5": -0.003002032536510447,
+      "6": 0.0003928976958049996,
+      "7": -0.0037744637957558167,
+      "8": 0.022267385621022748,
+      "9": -0.008481979921069398,
+      "10": 0.00912001814773073,
+      "11": 0.0004134753600474823,
+      "12": 0.003372744426255551,
+      "13": 0.007206618734642215,
+      "14": 0.025875141595441648,
+      "15": 0.015533270515811323,
+      "16": 0.002555175196230832
+    }
+  },
+  "prediction_band": {
+    "level": 0.8,
+    "per_fold_out_of_sample": [
+      {
+        "fold": 2,
+        "calibrated_on_folds": [
+          1
+        ],
+        "coverage": 0.8058361391694725
+      },
+      {
+        "fold": 3,
+        "calibrated_on_folds": [
+          1,
+          2
+        ],
+        "coverage": 0.8091329966329966
+      },
+      {
+        "fold": 4,
+        "calibrated_on_folds": [
+          1,
+          2,
+          3
+        ],
+        "coverage": 0.7933501683501684
+      }
+    ],
+    "out_of_sample_coverage": 0.8027731013842125,
+    "by_horizon_day": {
+      "1": 0.8007856341189674,
+      "2": 0.811821922933034,
+      "3": 0.8129442573887018,
+      "4": 0.8075196408529742,
+      "5": 0.801720912832024,
+      "6": 0.8060231949120839,
+      "7": 0.801720912832024,
+      "8": 0.8041526374859708,
+      "9": 0.808641975308642,
+      "10": 0.8009726898615788,
+      "11": 0.8035914702581369,
+      "12": 0.8034044145155256,
+      "13": 0.801720912832024,
+      "14": 0.7871305649083427,
+      "15": 0.7947998503554059,
+      "16": 0.7974186307519641
+    },
+    "by_family_worst5": {
+      "LINGERIE": 0.5177469135802469,
+      "HARDWARE": 0.5362654320987654,
+      "GROCERY II": 0.5729166666666666,
+      "MAGAZINES": 0.6296296296296297,
+      "CELEBRATION": 0.6423611111111112
+    },
+    "by_family_best5": {
+      "BOOKS": 0.9749228395061729,
+      "DELI": 0.9834104938271605,
+      "GROCERY I": 0.9903549382716049,
+      "DAIRY": 0.9918981481481481,
+      "PRODUCE": 0.9953703703703703
+    },
+    "mean_relative_width": 0.8668938340345059,
+    "in_sample_coverage": 0.7999438832772167,
+    "q_lo": [
+      -0.4099582697777118,
+      -0.4506328899988142,
+      -0.4134963629107988,
+      -0.4138620839684064,
+      -0.4331439088881142,
+      -0.4326981356857448,
+      -0.4321282032816631,
+      -0.40819367605725587,
+      -0.44523389164938226,
+      -0.4110384275930438,
+      -0.4339523980169291,
+      -0.41587443328592344,
+      -0.4231087588861325,
+      -0.3820176400684384,
+      -0.3966791310013121,
+      -0.4209650805779898
+    ],
+    "q_hi": [
+      0.4310087563399651,
+      0.42518921739624715,
+      0.45126628977883443,
+      0.4586998254658869,
+      0.42200566202710676,
+      0.45103848524701745,
+      0.41885631649335237,
+      0.45389725632572897,
+      0.42538556434329905,
+      0.4614879994901329,
+      0.4380402203187872,
+      0.42981047338510225,
+      0.442974892004211,
+      0.45900417959650547,
+      0.4493304056531406,
+      0.4510611857495274
+    ]
+  },
+  "stack_vs_lightgbm": {
+    "mean_lightgbm": 0.39104742165977147,
+    "mean_stack": 0.3879452561912849,
+    "mean_improvement_pct": 0.7913228885694608,
+    "folds": [
+      {
+        "fold": 2,
+        "lightgbm": 0.38873091698884343,
+        "stack": 0.38607999968899454,
+        "stack_better_by_pct": 0.6819414623316364
+      },
+      {
+        "fold": 3,
+        "lightgbm": 0.3804324895862656,
+        "stack": 0.3775266507534107,
+        "stack_better_by_pct": 0.7638250970665249
+      },
+      {
+        "fold": 4,
+        "lightgbm": 0.40397885840420533,
+        "stack": 0.4002291181314495,
+        "stack_better_by_pct": 0.928202106310221
+      }
+    ],
+    "stack_wins": 3,
+    "of": 3,
+    "note": "Selection rule needs > 1% improvement; smaller gains are treated as noise."
+  },
+  "tuning": {
+    "trials_total": 40,
+    "trials_completed": 24,
+    "trials_pruned": 16,
+    "best_trial": 14,
+    "best_params": {
+      "num_leaves": 56,
+      "learning_rate": 0.04744343249437502,
+      "min_child_samples": 157,
+      "feature_fraction": 0.9815145078809502,
+      "bagging_fraction": 0.7188366840970271,
+      "lambda_l2": 0.014282553307153648,
+      "n_estimators": 1100
+    },
+    "default_params": {
+      "num_leaves": 63,
+      "learning_rate": 0.1,
+      "min_child_samples": 200,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "lambda_l2": 1.0,
+      "n_estimators": 1500
+    },
+    "rmsle_by_fold_default": [
+      0.4040394621096243,
+      0.3912917264201808,
+      0.38129673292495475,
+      0.4040258224130752
+    ],
+    "rmsle_by_fold_tuned": [
+      0.4005148566387206,
+      0.38873091698884343,
+      0.3804324895862656,
+      0.40397885840420533
+    ],
+    "mean_rmsle_default": 0.3951634359669588,
+    "mean_rmsle_tuned": 0.39341428040450876,
+    "improved": true,
+    "folds_tuned_better": 4,
+    "objective": "mean RMSLE over 4 backtest folds; final test window never used",
+    "best_iterations": [
+      1100,
+      1100,
+      783,
+      662
+    ],
+    "top5": [
+      {
+        "trial": 14,
+        "value": 0.39341428040450876,
+        "params": {
+          "num_leaves": 56,
+          "learning_rate": 0.04744343249437502,
+          "min_child_samples": 157,
+          "feature_fraction": 0.9815145078809502,
+          "bagging_fraction": 0.7188366840970271,
+          "lambda_l2": 0.014282553307153648,
+          "n_estimators": 1100
+        }
+      },
+      {
+        "trial": 36,
+        "value": 0.3934461493652758,
+        "params": {
+          "num_leaves": 107,
+          "learning_rate": 0.04587439099382598,
+          "min_child_samples": 351,
+          "feature_fraction": 0.9541098204293608,
+          "bagging_fraction": 0.8864269201339572,
+          "lambda_l2": 0.0016130614264251465,
+          "n_estimators": 600
+        }
+      },
+      {
+        "trial": 25,
+        "value": 0.393719028918591,
+        "params": {
+          "num_leaves": 112,
+          "learning_rate": 0.05388400919421695,
+          "min_child_samples": 229,
+          "feature_fraction": 0.9617893612761618,
+          "bagging_fraction": 0.8499871772972338,
+          "lambda_l2": 0.001799036933604259,
+          "n_estimators": 500
+        }
+      },
+      {
+        "trial": 28,
+        "value": 0.39387411691711144,
+        "params": {
+          "num_leaves": 96,
+          "learning_rate": 0.05793435114321638,
+          "min_child_samples": 218,
+          "feature_fraction": 0.9502748731626143,
+          "bagging_fraction": 0.9251510494591091,
+          "lambda_l2": 0.012854172660739108,
+          "n_estimators": 900
+        }
+      },
+      {
+        "trial": 34,
+        "value": 0.3939450121648706,
+        "params": {
+          "num_leaves": 163,
+          "learning_rate": 0.053873222339748915,
+          "min_child_samples": 147,
+          "feature_fraction": 0.9198546110860297,
+          "bagging_fraction": 0.9080238065972601,
+          "lambda_l2": 0.0023281865068444704,
+          "n_estimators": 600
+        }
+      }
+    ]
+  },
+  "leaderboard_before": [
+    {
+      "model": "stack",
+      "label": "Stack (LGBM+ETS+SN)",
+      "rmsle": 0.3887846188137012,
+      "mae": 54.72663801378184,
+      "mase": 0.7343423154207166,
+      "bias": -15.831982628896894
+    },
+    {
+      "model": "lightgbm",
+      "label": "Global LightGBM",
+      "rmsle": 0.3922047605860703,
+      "mae": 56.99446722550052,
+      "mase": 0.7498965613030147,
+      "bias": -16.359232659562995
+    },
+    {
+      "model": "simple_average",
+      "label": "Simple average (LGBM+ETS+SN)",
+      "rmsle": 0.44331097682578413,
+      "mae": 60.62216073718707,
+      "mase": 0.8073952999744719,
+      "bias": -12.296221921424078
+    },
+    {
+      "model": "mean_28",
+      "label": "Mean of last 28 days",
+      "rmsle": 0.46930161118507385,
+      "mae": 113.72179667154948,
+      "mase": 1.035542408625285,
+      "bias": 12.194344798723856
+    },
+    {
+      "model": "seasonal_naive",
+      "label": "Seasonal naive (same weekday)",
+      "rmsle": 0.5207623243331909,
+      "mae": 74.45639292399089,
+      "mase": 0.9501059850056967,
+      "bias": -6.2138112386067705
+    },
+    {
+      "model": "ets",
+      "label": "ETS (top 30) + seasonal naive",
+      "rmsle": 0.5208242138226827,
+      "mae": 76.84053548177083,
+      "mase": 0.952023963133494,
+      "bias": -6.22707986831665
+    },
+    {
+      "model": "last_value",
+      "label": "Last value",
+      "rmsle": 0.5930776000022888,
+      "mae": 127.70331319173177,
+      "mase": 1.2132585048675537,
+      "bias": -50.499646504720054
+    }
+  ],
+  "leaderboard_after": [
+    {
+      "model": "stack",
+      "label": "Stack (LGBM+ETS+SN)",
+      "rmsle": 0.3879452561912849,
+      "mae": 54.26308896684029,
+      "mase": 0.7299390365415567,
+      "bias": -14.01074947741482
+    },
+    {
+      "model": "lightgbm",
+      "label": "Global LightGBM",
+      "rmsle": 0.39104742165977147,
+      "mae": 56.0583271510703,
+      "mase": 0.7428685879257753,
+      "bias": -14.162590075058565
+    },
+    {
+      "model": "simple_average",
+      "label": "Simple average (LGBM+ETS+SN)",
+      "rmsle": 0.4433646944485122,
+      "mae": 60.7899370157894,
+      "mase": 0.8074504574281355,
+      "bias": -11.49875430827396
+    },
+    {
+      "model": "mean_28",
+      "label": "Mean of last 28 days",
+      "rmsle": 0.46930161118507385,
+      "mae": 113.72179667154948,
+      "mase": 1.035542408625285,
+      "bias": 12.194344798723856
+    },
+    {
+      "model": "seasonal_naive",
+      "label": "Seasonal naive (same weekday)",
+      "rmsle": 0.5207623243331909,
+      "mae": 74.45639292399089,
+      "mase": 0.9501059850056967,
+      "bias": -6.2138112386067705
+    },
+    {
+      "model": "ets",
+      "label": "ETS (top 30) + seasonal naive",
+      "rmsle": 0.5208242138226827,
+      "mae": 76.84053548177083,
+      "mase": 0.952023963133494,
+      "bias": -6.22707986831665
+    },
+    {
+      "model": "last_value",
+      "label": "Last value",
+      "rmsle": 0.5930776000022888,
+      "mae": 127.70331319173177,
+      "mase": 1.2132585048675537,
+      "bias": -50.499646504720054
+    }
+  ],
+  "chosen_before": "lightgbm",
+  "chosen_after": "lightgbm",
+  "reason_before": "Stack (0.3888) is better than the best single model (0.3922) but by less than 1%, so the simpler option is kept. Global LightGBM has the lowest backtest RMSLE (0.3922).",
+  "reason_after": "Stack (0.3879) is better than the best single model (0.3910) but by less than 1%, so the simpler option is kept. Global LightGBM has the lowest backtest RMSLE (0.3910).",
+  "kept": "tuned",
+  "tuned_test_scores": {
+    "last_value": {
+      "rmsle": 0.6594842076301575,
+      "mae": 207.5057830810547,
+      "mase": 1.6619293689727783,
+      "bias": 163.4700927734375,
+      "bias_log": 0.1640833616256714
+    },
+    "seasonal_naive": {
+      "rmsle": 0.6170403957366943,
+      "mae": 96.53538513183594,
+      "mase": 1.1609063148498535,
+      "bias": 1.9146299362182617,
+      "bias_log": -0.03626282140612602
+    },
+    "mean_28": {
+      "rmsle": 0.5215880274772644,
+      "mae": 97.22309112548828,
+      "mase": 1.0963467359542847,
+      "bias": 6.275993347167969,
+      "bias_log": 0.0612659826874733
+    },
+    "ets": {
+      "rmsle": 0.6169543266296387,
+      "mae": 95.87885284423828,
+      "mase": 1.1609188318252563,
+      "bias": 4.22946310043335,
+      "bias_log": -0.03571248799562454
+    },
+    "lightgbm": {
+      "rmsle": 0.4007683416422021,
+      "mae": 66.0981486220623,
+      "mase": 0.8712737637180668,
+      "bias": 7.852530760241319,
+      "bias_log": 0.018037147415155122
+    },
+    "stack": {
+      "rmsle": 0.40470652508239147,
+      "mae": 66.24035932292853,
+      "mase": 0.8767442924349278,
+      "bias": 5.479013816627067,
+      "bias_log": 0.010642629119886213
+    },
+    "simple_average": {
+      "rmsle": 0.5066086697617445,
+      "mae": 78.67148401749944,
+      "mase": 1.0027594302408809,
+      "bias": 1.4900569725073165,
+      "bias_log": -0.01797938759784443
+    }
+  },
+  "tuned_chosen": "lightgbm",
+  "test_window_used_for_tuning": false
+}

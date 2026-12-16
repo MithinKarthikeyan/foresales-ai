@@ -1,7 +1,8 @@
 {
-  "created": "2026-12-16 09:18:11",
+  "created": "2026-12-16 11:48:02",
   "horizon_days": 16,
   "target": "log1p(sales)",
+  "tuned": true,
   "data": {
     "file": "favorita.parquet",
     "first_date": "2013-01-01",
@@ -40,69 +41,69 @@
       "model": "stack",
       "label": "Stack (LGBM+ETS+SN)",
       "complexity": 4,
-      "rmsle": 0.3900371257698387,
-      "mae": 54.45905639081335,
-      "mase": 0.7350046794020407,
-      "bias": -16.966715085332527,
+      "rmsle": 0.3879452561912849,
+      "mae": 54.26308896684029,
+      "mase": 0.7299390365415567,
+      "bias": -14.01074947741482,
       "rmsle_all_folds": null,
       "rmsle_by_fold": [
         null,
-        0.3875933868134896,
-        0.379732266170897,
-        0.4027857243251294
+        0.38607999968899454,
+        0.3775266507534107,
+        0.4002291181314495
       ],
       "test": {
-        "rmsle": 0.4019835429417973,
-        "mae": 66.69011302188606,
-        "mase": 0.8639917182375132,
-        "bias": 4.795171741618352,
-        "bias_log": 0.011946618108859882
+        "rmsle": 0.40470652508239147,
+        "mae": 66.24035932292853,
+        "mase": 0.8767442924349278,
+        "bias": 5.479013816627067,
+        "bias_log": 0.010642629119886213
       }
     },
     {
       "model": "lightgbm",
       "label": "Global LightGBM",
       "complexity": 3,
-      "rmsle": 0.3938462292979365,
-      "mae": 56.511002612214746,
-      "mase": 0.750515682963607,
-      "bias": -17.66690036764656,
-      "rmsle_all_folds": 0.3960171232299348,
+      "rmsle": 0.39104742165977147,
+      "mae": 56.0583271510703,
+      "mase": 0.7428685879257753,
+      "bias": -14.162590075058565,
+      "rmsle_all_folds": 0.39341428040450876,
       "rmsle_by_fold": [
-        0.4025298050259298,
-        0.3906246994209319,
-        0.3836294067396068,
-        0.40728458173327065
+        0.4005148566387206,
+        0.38873091698884343,
+        0.3804324895862656,
+        0.40397885840420533
       ],
       "test": {
-        "rmsle": 0.39995377605663335,
-        "mae": 66.5191737442388,
-        "mase": 0.8769172831743083,
-        "bias": 7.457383095241075,
-        "bias_log": 0.02032906999798303
+        "rmsle": 0.4007683416422021,
+        "mae": 66.0981486220623,
+        "mase": 0.8712737637180668,
+        "bias": 7.852530760241319,
+        "bias_log": 0.018037147415155122
       }
     },
     {
       "model": "simple_average",
       "label": "Simple average (LGBM+ETS+SN)",
       "complexity": 3.5,
-      "rmsle": 0.4435729043383416,
-      "mae": 60.698323390683164,
-      "mase": 0.8073157414431456,
-      "bias": -12.728740899313435,
+      "rmsle": 0.4433646944485122,
+      "mae": 60.7899370157894,
+      "mase": 0.8074504574281355,
+      "bias": -11.49875430827396,
       "rmsle_all_folds": null,
       "rmsle_by_fold": [
         null,
-        0.44400573541076516,
-        0.4368697831775646,
-        0.4498431944266951
+        0.4438687645314581,
+        0.4369165450232009,
+        0.44930877379087764
       ],
       "test": {
-        "rmsle": 0.5023411857733648,
-        "mae": 78.9374168404962,
-        "mase": 1.0014358348988535,
-        "bias": 1.2409452702002612,
-        "bias_log": -0.017215413403568466
+        "rmsle": 0.5066086697617445,
+        "mae": 78.67148401749944,
+        "mase": 1.0027594302408809,
+        "bias": 1.4900569725073165,
+        "bias_log": -0.01797938759784443
       }
     },
     {
@@ -200,29 +201,12 @@
   ],
   "leaderboard_note": "Backtest numbers are means over folds 2-4 (the folds the stack can be scored on). RMSLE is on log1p(sales); MAE/MASE/bias are in sales units on scored rows.",
   "chosen_model": "lightgbm",
-  "reason": "Stack (0.3900) is better than the best single model (0.3938) but by less than 1%, so the simpler option is kept. Global LightGBM has the lowest backtest RMSLE (0.3938).",
+  "reason": "Stack (0.3879) is better than the best single model (0.3910) but by less than 1%, so the simpler option is kept. Global LightGBM has the lowest backtest RMSLE (0.3910).",
   "selection_rule": "Stack only if it beats the best single model and all baselines by > 1% on mean backtest RMSLE; within 1% -> simpler.",
   "blend_weights": {
-    "lightgbm": 0.8518789213740069,
+    "lightgbm": 0.8638209458626603,
     "ets": 0.0,
-    "seasonal_naive": 0.14812107862599314
-  },
-  "blend_weights_by_fold": {
-    "fold_2": {
-      "lightgbm": 0.8258403834206783,
-      "ets": 0.0,
-      "seasonal_naive": 0.17415961657932172
-    },
-    "fold_3": {
-      "lightgbm": 0.8488890099826669,
-      "ets": 0.0,
-      "seasonal_naive": 0.1511109900173331
-    },
-    "fold_4": {
-      "lightgbm": 0.8526864919046766,
-      "ets": 0.0,
-      "seasonal_naive": 0.14731350809532343
-    }
+    "seasonal_naive": 0.13617905413733955
   },
   "test_scores": {
     "last_value": {
@@ -254,154 +238,154 @@
       "bias_log": -0.03571248799562454
     },
     "lightgbm": {
-      "rmsle": 0.39995377605663335,
-      "mae": 66.5191737442388,
-      "mase": 0.8769172831743083,
-      "bias": 7.457383095241075,
-      "bias_log": 0.02032906999798303
+      "rmsle": 0.4007683416422021,
+      "mae": 66.0981486220623,
+      "mase": 0.8712737637180668,
+      "bias": 7.852530760241319,
+      "bias_log": 0.018037147415155122
     },
     "stack": {
-      "rmsle": 0.4019835429417973,
-      "mae": 66.69011302188606,
-      "mase": 0.8639917182375132,
-      "bias": 4.795171741618352,
-      "bias_log": 0.011946618108859882
+      "rmsle": 0.40470652508239147,
+      "mae": 66.24035932292853,
+      "mase": 0.8767442924349278,
+      "bias": 5.479013816627067,
+      "bias_log": 0.010642629119886213
     },
     "simple_average": {
-      "rmsle": 0.5023411857733648,
-      "mae": 78.9374168404962,
-      "mase": 1.0014358348988535,
-      "bias": 1.2409452702002612,
-      "bias_log": -0.017215413403568466
+      "rmsle": 0.5066086697617445,
+      "mae": 78.67148401749944,
+      "mase": 1.0027594302408809,
+      "bias": 1.4900569725073165,
+      "bias_log": -0.01797938759784443
     }
   },
   "chosen_test_scores": {
-    "rmsle": 0.39995377605663335,
-    "mae": 66.5191737442388,
-    "mase": 0.8769172831743083,
-    "bias": 7.457383095241075,
-    "bias_log": 0.02032906999798303
+    "rmsle": 0.4007683416422021,
+    "mae": 66.0981486220623,
+    "mase": 0.8712737637180668,
+    "bias": 7.852530760241319,
+    "bias_log": 0.018037147415155122
   },
   "feature_importance_top20": [
     {
       "feature": "roll_mean_7",
-      "gain": 51627508.052987576,
-      "share": 0.7720677168202195
+      "gain": 95982015.62350392,
+      "share": 0.7789128606791481
     },
     {
       "feature": "roll_mean_56",
-      "gain": 6617376.220533609,
-      "share": 0.09896008431559668
+      "gain": 11663018.272955656,
+      "share": 0.09464767819396028
     },
     {
       "feature": "lag_21",
-      "gain": 2882221.6051003933,
-      "share": 0.04310241454489488
+      "gain": 4947107.10035038,
+      "share": 0.04014674331007104
     },
     {
       "feature": "family",
-      "gain": 833402.8207478523,
-      "share": 0.012463189436645495
+      "gain": 1827009.4345521927,
+      "share": 0.014826539491908309
     },
     {
       "feature": "promo_mean_7",
-      "gain": 550050.0921709538,
-      "share": 0.008225768293199742
+      "gain": 1365412.6593558788,
+      "share": 0.011080591229488344
     },
     {
       "feature": "dom",
-      "gain": 485980.53700232506,
-      "share": 0.007267634983221637
-    },
-    {
-      "feature": "oil_lag16",
-      "gain": 369899.05057144165,
-      "share": 0.005531685068656603
-    },
-    {
-      "feature": "lag_16",
-      "gain": 363704.2784218788,
-      "share": 0.005439044850871431
-    },
-    {
-      "feature": "month",
-      "gain": 363622.862817049,
-      "share": 0.005437827314668251
-    },
-    {
-      "feature": "lag_28",
-      "gain": 346280.0628423691,
-      "share": 0.0051784730191640335
-    },
-    {
-      "feature": "lag_364",
-      "gain": 336198.2943379879,
-      "share": 0.00502770440211789
+      "gain": 1061616.2968792915,
+      "share": 0.008615224231062733
     },
     {
       "feature": "lag_35",
-      "gain": 324987.048197031,
-      "share": 0.004860044921015796
+      "gain": 836457.4360535145,
+      "share": 0.0067880159644536945
+    },
+    {
+      "feature": "oil_lag16",
+      "gain": 785249.6455528736,
+      "share": 0.006372454712391955
+    },
+    {
+      "feature": "lag_364",
+      "gain": 643478.5722579956,
+      "share": 0.005221954678147776
+    },
+    {
+      "feature": "month",
+      "gain": 619911.7332763672,
+      "share": 0.005030705162818261
+    },
+    {
+      "feature": "lag_28",
+      "gain": 554099.6738026142,
+      "share": 0.004496627406908598
+    },
+    {
+      "feature": "lag_16",
+      "gain": 550071.2863163948,
+      "share": 0.004463936253254113
     },
     {
       "feature": "weekofyear",
-      "gain": 279498.60385489464,
-      "share": 0.00417978432565854
-    },
-    {
-      "feature": "promo_mean_28",
-      "gain": 248697.94884848595,
-      "share": 0.0037191734559075037
+      "gain": 429398.76415109634,
+      "share": 0.003484655094856314
     },
     {
       "feature": "roll_mean_28",
-      "gain": 234547.11816000938,
-      "share": 0.0035075537215296915
+      "gain": 412434.3329818249,
+      "share": 0.0033469854124057617
     },
     {
       "feature": "roll_std_56",
-      "gain": 194957.41701459885,
-      "share": 0.0029155063552000833
-    },
-    {
-      "feature": "roll_mean_14",
-      "gain": 144099.84021759033,
-      "share": 0.0021549526372020068
+      "gain": 299070.25377583504,
+      "share": 0.0024270137004242087
     },
     {
       "feature": "onpromotion",
-      "gain": 136256.5591518879,
-      "share": 0.002037659660392801
+      "gain": 215507.2050664425,
+      "share": 0.0017488831892603523
+    },
+    {
+      "feature": "roll_std_28",
+      "gain": 202318.15323591232,
+      "share": 0.0016418514497805229
     },
     {
       "feature": "dow",
-      "gain": 103857.26021838188,
-      "share": 0.001553141741602409
+      "gain": 165286.30391144753,
+      "share": 0.0013413307375806152
+    },
+    {
+      "feature": "roll_std_7",
+      "gain": 164549.67490625381,
+      "share": 0.0013353528488900368
     },
     {
       "feature": "cluster",
-      "gain": 102989.85708642006,
-      "share": 0.001540170091780203
+      "gain": 158210.67309832573,
+      "share": 0.0012839106073410432
     }
   ],
   "lightgbm": {
     "params": {
       "objective": "regression",
       "metric": "rmse",
-      "learning_rate": 0.1,
-      "num_leaves": 63,
-      "min_data_in_leaf": 200,
-      "feature_fraction": 0.8,
-      "bagging_fraction": 0.8,
+      "learning_rate": 0.04744343249437502,
+      "num_leaves": 56,
+      "min_data_in_leaf": 157,
+      "feature_fraction": 0.9815145078809502,
+      "bagging_fraction": 0.7188366840970271,
       "bagging_freq": 1,
-      "lambda_l2": 1.0,
+      "lambda_l2": 0.014282553307153648,
       "max_bin": 255,
       "verbose": -1,
-      "seed": 42
+      "seed": 42,
+      "feature_pre_filter": false,
+      "force_col_wise": true
     },
-    "train_rows": 2275614,
-    "val_rows": 49896,
-    "best_iteration": 262,
+    "best_iteration": 444,
     "features": [
       "dow",
       "dom",
@@ -439,13 +423,163 @@
       "cluster"
     ]
   },
-  "ets": {
-    "series": "top 30 by sales in the last 364 days before the forecast origin",
-    "history_days": 364,
-    "model": "damped additive trend, additive weekly seasonality",
-    "others": "seasonal naive"
+  "tuning": {
+    "trials_total": 40,
+    "trials_completed": 24,
+    "trials_pruned": 16,
+    "best_trial": 14,
+    "best_params": {
+      "num_leaves": 56,
+      "learning_rate": 0.04744343249437502,
+      "min_child_samples": 157,
+      "feature_fraction": 0.9815145078809502,
+      "bagging_fraction": 0.7188366840970271,
+      "lambda_l2": 0.014282553307153648,
+      "n_estimators": 1100
+    },
+    "default_params": {
+      "num_leaves": 63,
+      "learning_rate": 0.1,
+      "min_child_samples": 200,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "lambda_l2": 1.0,
+      "n_estimators": 1500
+    },
+    "rmsle_by_fold_default": [
+      0.4040394621096243,
+      0.3912917264201808,
+      0.38129673292495475,
+      0.4040258224130752
+    ],
+    "rmsle_by_fold_tuned": [
+      0.4005148566387206,
+      0.38873091698884343,
+      0.3804324895862656,
+      0.40397885840420533
+    ],
+    "mean_rmsle_default": 0.3951634359669588,
+    "mean_rmsle_tuned": 0.39341428040450876,
+    "improved": true,
+    "folds_tuned_better": 4,
+    "objective": "mean RMSLE over 4 backtest folds; final test window never used",
+    "best_iterations": [
+      1100,
+      1100,
+      783,
+      662
+    ],
+    "top5": [
+      {
+        "trial": 14,
+        "value": 0.39341428040450876,
+        "params": {
+          "num_leaves": 56,
+          "learning_rate": 0.04744343249437502,
+          "min_child_samples": 157,
+          "feature_fraction": 0.9815145078809502,
+          "bagging_fraction": 0.7188366840970271,
+          "lambda_l2": 0.014282553307153648,
+          "n_estimators": 1100
+        }
+      },
+      {
+        "trial": 36,
+        "value": 0.3934461493652758,
+        "params": {
+          "num_leaves": 107,
+          "learning_rate": 0.04587439099382598,
+          "min_child_samples": 351,
+          "feature_fraction": 0.9541098204293608,
+          "bagging_fraction": 0.8864269201339572,
+          "lambda_l2": 0.0016130614264251465,
+          "n_estimators": 600
+        }
+      },
+      {
+        "trial": 25,
+        "value": 0.393719028918591,
+        "params": {
+          "num_leaves": 112,
+          "learning_rate": 0.05388400919421695,
+          "min_child_samples": 229,
+          "feature_fraction": 0.9617893612761618,
+          "bagging_fraction": 0.8499871772972338,
+          "lambda_l2": 0.001799036933604259,
+          "n_estimators": 500
+        }
+      },
+      {
+        "trial": 28,
+        "value": 0.39387411691711144,
+        "params": {
+          "num_leaves": 96,
+          "learning_rate": 0.05793435114321638,
+          "min_child_samples": 218,
+          "feature_fraction": 0.9502748731626143,
+          "bagging_fraction": 0.9251510494591091,
+          "lambda_l2": 0.012854172660739108,
+          "n_estimators": 900
+        }
+      },
+      {
+        "trial": 34,
+        "value": 0.3939450121648706,
+        "params": {
+          "num_leaves": 163,
+          "learning_rate": 0.053873222339748915,
+          "min_child_samples": 147,
+          "feature_fraction": 0.9198546110860297,
+          "bagging_fraction": 0.9080238065972601,
+          "lambda_l2": 0.0023281865068444704,
+          "n_estimators": 600
+        }
+      }
+    ]
   },
-  "training_seconds": 175.6,
+  "prediction_band": {
+    "level": 0.8,
+    "q_lo": [
+      -0.4099582697777118,
+      -0.4506328899988142,
+      -0.4134963629107988,
+      -0.4138620839684064,
+      -0.4331439088881142,
+      -0.4326981356857448,
+      -0.4321282032816631,
+      -0.40819367605725587,
+      -0.44523389164938226,
+      -0.4110384275930438,
+      -0.4339523980169291,
+      -0.41587443328592344,
+      -0.4231087588861325,
+      -0.3820176400684384,
+      -0.3966791310013121,
+      -0.4209650805779898
+    ],
+    "q_hi": [
+      0.4310087563399651,
+      0.42518921739624715,
+      0.45126628977883443,
+      0.4586998254658869,
+      0.42200566202710676,
+      0.45103848524701745,
+      0.41885631649335237,
+      0.45389725632572897,
+      0.42538556434329905,
+      0.4614879994901329,
+      0.4380402203187872,
+      0.42981047338510225,
+      0.442974892004211,
+      0.45900417959650547,
+      0.4493304056531406,
+      0.4510611857495274
+    ],
+    "out_of_sample_coverage": 0.8027731013842125,
+    "method": "per-horizon-day empirical quantiles of backtest log errors (conformal), calibrated on all backtest folds"
+  },
+  "test_note": "The test window was scored once for the original model and once for this tuned model. It was never used for tuning or selection.",
+  "training_seconds": 8560.0,
   "library_versions": {
     "python": "3.12.10",
     "numpy": "2.5.4",

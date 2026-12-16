@@ -7,7 +7,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from auth import auth_guard, router as auth_router
+from auth import admin_router, auth_guard, router as auth_router
 from fastapi import Depends, FastAPI, HTTPException, Query
 
 # Extra allowed origins (e.g. a deployed frontend), comma-separated.
@@ -37,6 +37,7 @@ import favorita_api
 from routers_datasets import router as datasets_router
 
 app.include_router(auth_router)
+app.include_router(admin_router)
 app.include_router(datasets_router)
 
 BASE_DIR = Path(__file__).resolve().parent
