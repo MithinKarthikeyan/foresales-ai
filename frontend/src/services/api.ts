@@ -29,15 +29,24 @@ export class ApiError extends Error {
   }
 }
 
+const authHeader = (): Record<string, string> => {
+  const t = typeof window === "undefined" ? null : sessionStorage.getItem("foresales.token");
+  return t ? { Authorization: `Bearer ${t}` } : {};
+};
+
 async function request<T = unknown>(path: string, init?: RequestInit & { timeoutMs?: number | undefined }): Promise<T> {
   const url = `${getApiBaseUrl()}${path}`;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), init?.timeoutMs ?? 20000);
   try {
-    const res = await fetch(url, { ...init, signal: init?.signal ?? ctrl.signal, headers: { "Content-Type": "application/json", ...init?.headers } });
+    const res = await fetch(url, { ...init, signal: init?.signal ?? ctrl.signal, headers: { "Content-Type": "application/json", ...authHeader(), ...init?.headers } });
     const text = await res.text();
     let body: unknown = text;
     try { body = text ? JSON.parse(text) : null; } catch { /* plain text */ }
+    if (res.status === 401 && typeof window !== "undefined" && sessionStorage.getItem("foresales.token")) {
+      sessionStorage.removeItem("foresales.token");          // expired or invalid: back to the sign-in screen
+      window.dispatchEvent(new Event("foresales:auth"));
+    }
     if (!res.ok) {
       const detail = typeof body === "object" && body && "detail" in body ? JSON.stringify((body as { detail: unknown }).detail) : String(text).slice(0, 300);
       throw new ApiError(`Backend returned ${res.status} for ${path}`, res.status, detail);
@@ -52,17 +61,36 @@ async function request<T = unknown>(path: string, init?: RequestInit & { timeout
   }
 }
 
+const ds = (dataset: string | undefined, first = true) => (dataset && dataset !== "amazon" ? `${first ? "?" : "&"}dataset=${dataset}` : "");
+
 export const api = {
   root: () => request("/"),
   health: () => request("/health", { timeoutMs: 6000 }),
-  summary: () => request("/sales/summary"),
-  categories: () => request("/sales/categories"),
-  topCategories: () => request("/sales/top-categories"),
-  trends: () => request("/sales/trends"),
+  summary: (dataset?: string) => request(`/sales/summary${ds(dataset)}`),
+  categories: (dataset?: string) => request(`/sales/categories${ds(dataset)}`),
+  topCategories: (dataset?: string) => request(`/sales/top-categories${ds(dataset)}`),
+  trends: (dataset?: string) => request(`/sales/trends${ds(dataset)}`),
+  categoryWeekly: (top = 6) => request(`/sales/category-weekly?top=${top}`),
   forecast: (days: number) => request(`/forecast?days=${days}`, { timeoutMs: 60000 }),
-  modelMetrics: () => request("/model/metrics"),
+  forecastFavorita: (store: number, family: string, days: number) =>
+    request(`/forecast?dataset=favorita&store=${store}&family=${encodeURIComponent(family)}&days=${days}`, { timeoutMs: 60000 }),
+  favoritaSeries: () => request("/favorita/series"),
+  modelMetrics: (dataset?: string) => request(`/model/metrics${ds(dataset)}`),
+  leaderboard: (dataset?: string) => request(`/model/leaderboard?dataset=${dataset ?? "amazon"}`),
+  card: (dataset?: string) => request(`/model/card?dataset=${dataset ?? "amazon"}`),
   chat: (question: string, signal?: AbortSignal) =>
     request(getChatPath(), { method: "POST", body: JSON.stringify({ question, message: question }), timeoutMs: 120000, signal: signal ?? null }),
+};
+
+/* ---- typed shapes of the newer endpoints ---- */
+export type CategoryWeekly = { weeks: string[]; complete_week: boolean[]; categories: { category: string; sales: number[] }[] };
+export type LeaderRow = { model: string; label: string; chosen: boolean; mae?: number; rmse?: number; mape?: number; rmsle?: number; mase?: number; bias?: number };
+export type Leaderboard = { dataset: string; metric: string; method?: string; note?: string | null; reason?: string | null; chosen_model?: string; leaderboard: LeaderRow[] };
+export type FavoritaForecast = {
+  store: number; family: string; is_prediction: boolean; origin_date: string; forecast_days: number;
+  forecast: { date: string; predicted_sales: number; lower: number; upper: number }[];
+  band: { level: number; method: string; backtest_coverage: number | null };
+  history: { date: string; sales: number }[]; note: string;
 };
 
 /* ---------------- normalization helpers ---------------- */

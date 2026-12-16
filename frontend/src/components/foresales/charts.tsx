@@ -1,4 +1,4 @@
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
+import { Area, AreaChart, Bar, BarChart, Brush, ComposedChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from "recharts";
 import { fmtNum, shortDate } from "@/lib/format";
 import type { Point } from "@/services/api";
 
@@ -10,10 +10,11 @@ const tooltipStyle = {
 };
 export const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "oklch(0.75 0.12 30)", "oklch(0.6 0.1 60)"];
 
-export function TrendChart({ data, height = 280, name = "Sales" }: { data: Point[]; height?: number; name?: string }) {
+export function TrendChart({ data, height = 280, name = "Sales", ma, brush }: { data: Point[]; height?: number; name?: string; ma?: (number | null)[] | undefined; brush?: boolean | undefined }) {
+  const rows = data.map((d, i) => ({ ...d, ma: ma?.[i] ?? undefined }));
   return (
-    <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ left: -10, right: 8, top: 8 }}>
+    <ResponsiveContainer width="100%" height={height + (brush ? 36 : 0)}>
+      <ComposedChart data={rows} margin={{ left: -10, right: 8, top: 8 }}>
         <defs>
           <linearGradient id="fireFill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--ember)" stopOpacity={0.35} />
@@ -27,25 +28,63 @@ export function TrendChart({ data, height = 280, name = "Sales" }: { data: Point
         <CartesianGrid stroke="var(--border)" vertical={false} />
         <XAxis dataKey="label" {...axis} tickFormatter={shortDate} minTickGap={28} />
         <YAxis {...axis} tickFormatter={(v) => fmtNum(v, true)} width={56} />
-        <Tooltip {...tooltipStyle} formatter={(v: number) => [fmtNum(v), name]} />
+        <Tooltip {...tooltipStyle} formatter={(v: number, n: string) => [fmtNum(v), n]} />
         <Area type="monotone" dataKey="value" name={name} stroke="url(#fireStroke)" strokeWidth={2} fill="url(#fireFill)" />
-      </AreaChart>
+        {ma && <Line type="monotone" dataKey="ma" name="7-day average" stroke="var(--foreground)" strokeWidth={1.5} dot={false} connectNulls={false} />}
+        {brush && <Brush dataKey="label" height={24} stroke="var(--ember)" fill="var(--muted)" tickFormatter={shortDate} travellerWidth={8} />}
+      </ComposedChart>
     </ResponsiveContainer>
   );
 }
 
-export function ForecastChart({ data, height = 300 }: { data: { label: string; actual?: number | undefined; predicted?: number | undefined }[]; height?: number }) {
+export function WeekdayChart({ data }: { data: { day: string; value: number }[] }) {
+  return (
+    <ResponsiveContainer width="100%" height={240}>
+      <BarChart data={data} margin={{ left: -10, right: 8, top: 8 }}>
+        <CartesianGrid stroke="var(--border)" vertical={false} />
+        <XAxis dataKey="day" {...axis} />
+        <YAxis {...axis} tickFormatter={(v) => fmtNum(v, true)} width={56} />
+        <Tooltip {...tooltipStyle} cursor={{ fill: "var(--accent)" }} formatter={(v: number) => [fmtNum(v), "Average"]} />
+        <Bar dataKey="value" fill="var(--ember)" radius={[6, 6, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+/** 2D version of the Sales Terrain: stacked weekly bars, one colour per category. */
+export function WeeklyStack({ weeks, categories }: { weeks: string[]; categories: { category: string; sales: number[] }[] }) {
+  const rows = weeks.map((w, i) => ({ week: w, ...Object.fromEntries(categories.map((c) => [c.category, c.sales[i] ?? 0])) }));
+  return (
+    <ResponsiveContainer width="100%" height={300}>
+      <BarChart data={rows} margin={{ left: -10, right: 8, top: 8 }}>
+        <CartesianGrid stroke="var(--border)" vertical={false} />
+        <XAxis dataKey="week" {...axis} tickFormatter={shortDate} minTickGap={20} />
+        <YAxis {...axis} tickFormatter={(v) => fmtNum(v, true)} width={56} />
+        <Tooltip {...tooltipStyle} cursor={{ fill: "var(--accent)" }} labelFormatter={(l) => `Week of ${shortDate(String(l))}`} formatter={(v: number, n) => [fmtNum(v), n]} />
+        <Legend wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }} />
+        {categories.map((c, i) => <Bar key={c.category} dataKey={c.category} stackId="a" fill={PALETTE[i % PALETTE.length]!} />)}
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export type ForecastRow = { label: string; actual?: number | undefined; predicted?: number | undefined; band?: [number, number] | undefined };
+
+/** Actual = warm solid line. Predicted = cyan dashed line, with an optional 80% band. Never styled alike. */
+export function ForecastChart({ data, height = 300 }: { data: ForecastRow[]; height?: number }) {
+  const hasBand = data.some((d) => d.band);
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={data} margin={{ left: -10, right: 8, top: 8 }}>
+      <ComposedChart data={data} margin={{ left: -10, right: 8, top: 8 }}>
         <CartesianGrid stroke="var(--border)" vertical={false} />
         <XAxis dataKey="label" {...axis} tickFormatter={shortDate} minTickGap={24} />
         <YAxis {...axis} tickFormatter={(v) => fmtNum(v, true)} width={56} />
-        <Tooltip {...tooltipStyle} formatter={(v: number, n) => [fmtNum(v), n]} />
+        <Tooltip {...tooltipStyle} formatter={(v: number | [number, number], n) => [Array.isArray(v) ? `${fmtNum(v[0])} – ${fmtNum(v[1])}` : fmtNum(v), n]} />
         <Legend wrapperStyle={{ fontSize: 12, color: "var(--muted-foreground)" }} />
-        <Line type="monotone" dataKey="actual" name="Historical actual" stroke="var(--muted-foreground)" strokeWidth={1.5} dot={false} connectNulls />
-        <Line type="monotone" dataKey="predicted" name="Model estimate" stroke="var(--ember)" strokeWidth={2.5} dot={{ r: 2.5, fill: "var(--primary)" }} strokeDasharray="5 3" connectNulls />
-      </LineChart>
+        {hasBand && <Area type="monotone" dataKey="band" name="80% range (predicted)" stroke="none" fill="var(--predict)" fillOpacity={0.15} connectNulls />}
+        <Line type="monotone" dataKey="actual" name="Actual" stroke="var(--ember)" strokeWidth={2} dot={false} connectNulls />
+        <Line type="monotone" dataKey="predicted" name="Predicted" stroke="var(--predict)" strokeWidth={2.5} dot={{ r: 2.5, fill: "var(--predict)" }} strokeDasharray="6 4" connectNulls />
+      </ComposedChart>
     </ResponsiveContainer>
   );
 }

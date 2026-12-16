@@ -1,0 +1,30 @@
+/** Pages the command palette (Ctrl/Cmd+K) can jump to. */
+export type PageCommand = { to: string; label: string; keywords: string };
+
+export const PAGE_COMMANDS: PageCommand[] = [
+  { to: "/", label: "Overview", keywords: "home dashboard kpi" },
+  { to: "/analytics", label: "Sales Analytics", keywords: "trend weekday moving average" },
+  { to: "/forecast", label: "Sales Forecasting", keywords: "predict future horizon" },
+  { to: "/assistant", label: "AI Assistant", keywords: "chat ask question gemini" },
+  { to: "/categories", label: "Product Categories", keywords: "revenue ranking orbit" },
+  { to: "/explorer", label: "Data Explorer", keywords: "table rows search" },
+  { to: "/model", label: "Model Performance", keywords: "accuracy leaderboard mae mape" },
+  { to: "/reports", label: "Reports & Export", keywords: "csv print download" },
+  { to: "/settings", label: "Settings", keywords: "backend url 3d theme" },
+  { to: "/upload", label: "Upload & datasets", keywords: "csv excel your data" },
+  { to: "/dashboard", label: "Dashboard (your data)", keywords: "workspace" },
+  { to: "/insights", label: "AI insights", keywords: "gemini summary" },
+  { to: "/analyst", label: "AI analyst", keywords: "ask your data" },
+  { to: "/predict", label: "Forecast & ML (your data)", keywords: "anomaly segments" },
+  { to: "/report", label: "Reports (your data)", keywords: "pdf excel" },
+];
+
+/** Case-insensitive match on label or keywords; every typed word must appear. */
+export function matchPages(query: string): PageCommand[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return PAGE_COMMANDS;
+  return PAGE_COMMANDS.filter((c) => {
+    const hay = `${c.label} ${c.keywords}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}

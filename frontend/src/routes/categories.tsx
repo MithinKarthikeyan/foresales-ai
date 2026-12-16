@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { lazy, useMemo, useState } from "react";
 import { Crown, Download } from "lucide-react";
 import { Panel, PageHeader, Loading, ErrorState, Empty, GhostButton, DataTable, Glass } from "@/components/foresales/ui";
 import { CategoryBars } from "@/components/foresales/charts";
 import { useCategories } from "@/hooks/use-foresales";
 import { downloadCsv, fmtMoney } from "@/lib/format";
+import { ThreeOrFallback } from "@/components/foresales/three/Gate";
+
+const Orbit = lazy(() => import("@/components/foresales/three/Orbit"));
 
 export const Route = createFileRoute("/categories")({
   head: () => ({
@@ -24,6 +27,9 @@ function Categories() {
   const total = points.reduce((s, p) => s + p.value, 0);
   const [a, setA] = useState("");
   const [b, setB] = useState("");
+  const [focus, setFocus] = useState<string | null>(null);
+  const picked = points.find((p) => p.label === focus);
+  const pickedRank = picked ? points.indexOf(picked) + 1 : 0;
   const ca = points.find((p) => p.label === (a || points[0]?.label));
   const cb = points.find((p) => p.label === (b || points[1]?.label));
   const rows = useMemo(() => points.map((c, i) => ({ rank: i + 1, category: c.label, revenue: c.value, share: total ? (c.value / total) * 100 : 0 })), [points, total]);
@@ -45,6 +51,29 @@ function Categories() {
             <div className="mt-2 text-3xl font-semibold tracking-tight">{points[0]!.label}</div>
             <div className="num mt-1 text-sm text-muted-foreground">{fmtMoney(points[0]!.value)} · {((points[0]!.value / total) * 100).toFixed(1)}% of total</div>
           </Glass>
+          <Panel title="Category Orbit" subtitle="Sphere size = share of revenue. Click a sphere to focus it." className="print-hide">
+            <div className="grid gap-4 lg:grid-cols-3">
+              <ThreeOrFallback className="lg:col-span-2" height={380}
+                summary={`3D orbit of ${points.length} categories sized by revenue share. Largest: ${points[0]!.label} at ${((points[0]!.value / total) * 100).toFixed(1)} percent.`}
+                scene={<Orbit cats={points.slice(0, 8)} selected={focus} onSelect={setFocus} />}
+                fallback={<CategoryBars data={points.slice(0, 10)} />} />
+              <div className="rounded-xl border border-border bg-muted/50 p-4" aria-live="polite">
+                {picked ? (
+                  <>
+                    <div className="text-xs uppercase tracking-wider text-muted-foreground">Selected category</div>
+                    <div className="font-display mt-1 text-xl font-semibold">{picked.label}</div>
+                    <dl className="mt-4 space-y-3 text-sm">
+                      <div className="flex justify-between"><dt className="text-muted-foreground">Revenue</dt><dd className="num">{fmtMoney(picked.value)}</dd></div>
+                      <div className="flex justify-between"><dt className="text-muted-foreground">Share of total</dt><dd className="num">{((picked.value / total) * 100).toFixed(1)}%</dd></div>
+                      <div className="flex justify-between"><dt className="text-muted-foreground">Rank</dt><dd className="num">#{pickedRank} of {points.length}</dd></div>
+                      <div className="flex justify-between"><dt className="text-muted-foreground">vs top category</dt><dd className="num">{pickedRank === 1 ? "Top" : `${((picked.value / points[0]!.value) * 100).toFixed(1)}% of it`}</dd></div>
+                    </dl>
+                    <GhostButton className="mt-4 h-8 text-xs" onClick={() => setFocus(null)}>Clear focus</GhostButton>
+                  </>
+                ) : <p className="text-sm text-muted-foreground">Pick a sphere in the 3D view, or a row below, to see that category's figures here. Numbers for every category are in the table at the bottom of this page.</p>}
+              </div>
+            </div>
+          </Panel>
           <div className="grid gap-4 xl:grid-cols-5">
             <Panel title="Ranked Revenue" className="xl:col-span-3"><CategoryBars data={points} /></Panel>
             <Panel title="Compare Categories" className="xl:col-span-2">

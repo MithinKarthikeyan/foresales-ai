@@ -1,3 +1,17 @@
+import { lazy, Suspense, useEffect, useState } from "react";
+import { detectEnv, shouldUse3D, usePrefs } from "@/lib/prefs";
+
+const LogoMark3D = lazy(() => import("./three/LogoMark3D"));
+
+/** Small spinning 3D mark when allowed; the flat SVG mark otherwise. */
+export function AnimatedLogoMark({ className = "h-8 w-8" }: { className?: string }) {
+  const prefs = usePrefs();
+  const [on, setOn] = useState(false);
+  useEffect(() => { setOn(shouldUse3D(prefs, detectEnv()).use3D); }, [prefs]);
+  if (!on) return <LogoMark className={className} />;
+  return <div className={className} aria-hidden><Suspense fallback={<LogoMark className={className} />}><LogoMark3D /></Suspense></div>;
+}
+
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
@@ -20,9 +34,9 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
 export function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <LogoMark />
+      <AnimatedLogoMark />
       <div className="leading-none">
-        <div className="text-[15px] font-semibold tracking-tight">Fore<span className="text-fire">Sales</span></div>
+        <div className="font-display text-[16px] font-semibold tracking-tight">Fore<span className="text-fire">Sales</span></div>
         <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Sales Intelligence</div>
       </div>
     </div>

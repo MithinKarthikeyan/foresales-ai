@@ -1,9 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Cpu, Layers, ShieldAlert } from "lucide-react";
-import { Panel, PageHeader, Loading, Glass } from "@/components/foresales/ui";
+import { lazy } from "react";
+import { Cpu, Info, Layers, ShieldAlert } from "lucide-react";
+import { Panel, PageHeader, Loading, Glass, ErrorState, Empty, DataTable } from "@/components/foresales/ui";
+import { ThreeOrFallback } from "@/components/foresales/three/Gate";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { LeaderRow } from "@/services/api";
 import type { Scores } from "@/services/api";
-import { useModelMetrics, useSummary } from "@/hooks/use-foresales";
-import { fmtDate, fmtMoney } from "@/lib/format";
+import { useDatasetKey, useLeaderboard, useModelCard, useModelMetrics, useSummary } from "@/hooks/use-foresales";
+
+const Constellation = lazy(() => import("@/components/foresales/three/Constellation"));
+
+const METRIC_HELP: Record<string, string> = {
+  MAE: "Mean Absolute Error: on an average day, how far the forecast is from the real number.",
+  RMSE: "Like MAE, but big misses count extra.",
+  MAPE: "The average miss as a percent of real sales.",
+  MASE: "The miss compared with a simple guess: below 1 means better than the guess.",
+  RMSLE: "Miss measured on a log scale, so a 10% miss counts the same for small and big items.",
+  Bias: "Whether forecasts run too high (positive) or too low (negative) on average.",
+};
+
+function Hint({ label }: { label: string }) {
+  const text = METRIC_HELP[label];
+  if (!text) return <>{label}</>;
+  return <Tooltip><TooltipTrigger className="inline-flex items-center gap-1 underline decoration-dotted underline-offset-4">{label}<Info className="h-3 w-3" aria-hidden /></TooltipTrigger><TooltipContent className="max-w-60">{text}</TooltipContent></Tooltip>;
+}
+import { fmtDate, fmtMoney, fmtNum } from "@/lib/format";
 
 export const Route = createFileRoute("/model")({
   head: () => ({
@@ -39,7 +60,7 @@ function ScoreTable({ title, scores }: { title: string; scores: Record<string, S
         <thead>
           <tr className="border-b border-border/60 text-xs text-muted-foreground">
             <th className="py-2 text-left font-normal">Method</th>
-            {COLUMNS.map((c) => <th key={c.key} className="py-2 text-right font-normal">{c.label}</th>)}
+            {COLUMNS.map((c) => <th key={c.key} className="py-2 text-right font-normal"><Hint label={c.label} /></th>)}
           </tr>
         </thead>
         <tbody>
@@ -55,6 +76,41 @@ function ScoreTable({ title, scores }: { title: string; scores: Record<string, S
   );
 }
 
+function Leaderboard() {
+  const dataset = useDatasetKey();
+  const lb = useLeaderboard();
+  const card = useModelCard();
+  const rows = lb.data?.leaderboard ?? [];
+  const favorita = dataset === "favorita";
+  const errKey: "rmsle" | "mae" = favorita ? "rmsle" : "mae";
+  const cols: { key: keyof LeaderRow & string; label: string; fmt: (n: number) => string }[] = favorita
+    ? [{ key: "rmsle", label: "RMSLE", fmt: (n) => n.toFixed(4) }, { key: "mae", label: "MAE", fmt: (n) => fmtNum(n) }, { key: "mase", label: "MASE", fmt: (n) => n.toFixed(3) }, { key: "bias", label: "Bias", fmt: (n) => fmtNum(n) }]
+    : [{ key: "mae", label: "MAE", fmt: (n) => fmtMoney(n) }, { key: "rmse", label: "RMSE", fmt: (n) => fmtMoney(n) }, { key: "mape", label: "MAPE", fmt: (n) => `${n.toFixed(1)}%` }];
+  const stars = rows.filter((r) => r[errKey] != null).map((r) => ({ key: r.model, label: r.label, error: r[errKey]!, chosen: r.chosen }));
+  const best = rows.length ? rows.reduce((a, b) => ((b[errKey] ?? Infinity) < (a[errKey] ?? Infinity) ? b : a)) : null;
+  const chosen = rows.find((r) => r.chosen);
+  const why = lb.data?.reason ?? (chosen && best ? (chosen.model === best.model ? `${chosen.label} had the lowest error in the backtest, so it is the one used.` : `${chosen.label} is the model the app uses, but ${best.label} scored a lower error in this backtest. Treat the forecast as no better than that simple guess.`) : null);
+  const weights = card.data?.blend_weights ?? {};
+
+  return (
+    <Panel title="Leaderboard" subtitle={lb.data?.method ?? lb.data?.metric ?? "Models compared on the same backtest"}>
+      {lb.isLoading ? <Loading className="min-h-48" /> : lb.isError ? <ErrorState error={lb.error} onRetry={() => lb.refetch()} /> : !rows.length ? <Empty label="No leaderboard returned" /> : (
+        <div className="space-y-5">
+          <ThreeOrFallback height={340}
+            summary={`3D constellation of ${rows.length} models. Brighter stars have lower error. The chosen model, ${chosen?.label ?? "none"}, is the largest star.`}
+            scene={<Constellation stars={stars} weights={weights} />}
+            fallback={<p className="text-xs text-muted-foreground">The table below shows the same comparison.</p>} />
+          <DataTable searchable={false} pageSize={10} rows={rows.map((r) => ({ ...r }))}
+            columns={[{ key: "label", label: "Model", render: (r) => <span className={r.chosen ? "font-semibold text-ember" : ""}>{r.label}{r.chosen ? " (in use)" : ""}</span> },
+              ...cols.map((c) => ({ key: c.key as keyof (typeof rows)[number] & string, label: c.label, align: "right" as const, render: (r: LeaderRow) => (r[c.key] == null ? "—" : c.fmt(r[c.key] as number)) }))]} />
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">{cols.map((c) => <span key={c.key}><Hint label={c.label} /></span>)}<span>Lower is better, except bias (closer to 0).</span></div>
+          {why && <p className="rounded-xl border border-border bg-muted/50 p-3 text-sm"><strong>Why this model:</strong> {why}</p>}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 function Model() {
   const summary = useSummary();
   const metrics = useModelMetrics();
@@ -65,6 +121,7 @@ function Model() {
   return (
     <div className="space-y-5">
       <PageHeader title="Model Performance" subtitle="How the forecasting model works and how well it predicts days it has not seen." />
+      <Leaderboard />
       <div className="grid gap-4 md:grid-cols-4">
         <Glass className="p-5"><div className="text-xs text-muted-foreground">Model</div><div className="mt-2 text-lg font-semibold">Random Forest Regressor</div><div className="mt-1 text-xs text-muted-foreground">scikit-learn ensemble of decision trees</div></Glass>
         {COLUMNS.map((c) => (

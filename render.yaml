@@ -1,0 +1,22 @@
+# Render blueprint: connect the GitHub repo in Render and it reads this file.
+services:
+  - type: web
+    name: foresales-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: AUTH_REQUIRED
+        value: "true"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: ALLOW_REGISTRATION
+        value: "true"            # set to false after you create your own account
+      - key: CORS_ORIGINS
+        value: https://mithinkarthikeyan-foresales-ai-frontend.foresales-mithin.workers.dev
+      - key: GOOGLE_API_KEY
+        sync: false              # paste your Gemini key in the Render dashboard
+      - key: GOOGLE_MODEL
+        value: gemini-3.5-flash-lite

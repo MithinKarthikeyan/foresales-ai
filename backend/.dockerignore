@@ -1,0 +1,10 @@
+venv
+.venv*
+__pycache__
+.uploads
+data/external
+data/processed
+data/auth.db
+data/auth_secret
+.env
+test_*.py

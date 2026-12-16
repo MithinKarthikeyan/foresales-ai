@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PlugZap, Save } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { detectEnv, setPrefs, shouldUse3D, usePrefs } from "@/lib/prefs";
 import { toast } from "sonner";
 import { Panel, PageHeader, FireButton, GhostButton, StatusDot } from "@/components/foresales/ui";
 import { api, ApiError, DEFAULT_API_URL, getApiBaseUrl, getChatPath, setApiBaseUrl, setChatPath } from "@/services/api";
@@ -28,6 +30,10 @@ function SettingsPage() {
   const qc = useQueryClient();
   const [url, setUrl] = useState("");
   const [chat, setChat] = useState("");
+  const prefs = usePrefs();
+  const [env, setEnv] = useState(detectEnv());
+  useEffect(() => setEnv(detectEnv()), []);
+  const gate = shouldUse3D(prefs, env);
   const [checks, setChecks] = useState<Check[]>([]);
   useEffect(() => { setUrl(getApiBaseUrl()); setChat(getChatPath()); }, []);
   const input = "h-9 w-full rounded-lg border border-input bg-muted px-3 font-mono text-sm outline-none focus:border-primary/50";
@@ -46,6 +52,24 @@ function SettingsPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Settings" subtitle="Backend configuration and system health." />
+      <Panel title="Appearance & effects" subtitle="Saved in this browser only">
+        <div className="grid gap-4 md:grid-cols-3">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3 text-sm">
+            <span><span className="block font-medium">3D effects</span><span className="text-xs text-muted-foreground">Terrain, ribbon, orbit, constellation, logo</span></span>
+            <Switch checked={prefs.fx3d} onCheckedChange={(v) => setPrefs({ fx3d: v })} aria-label="3D effects" />
+          </label>
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3 text-sm">
+            <span><span className="block font-medium">Motion</span><span className="text-xs text-muted-foreground">Page animations and count-up numbers</span></span>
+            <Switch checked={prefs.motion} onCheckedChange={(v) => setPrefs({ motion: v })} aria-label="Motion" />
+          </label>
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3 text-sm">
+            <span><span className="block font-medium">Light theme</span><span className="text-xs text-muted-foreground">Dark is the default</span></span>
+            <Switch checked={prefs.theme === "light"} onCheckedChange={(v) => setPrefs({ theme: v ? "light" : "dark" })} aria-label="Light theme" />
+          </label>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">{gate.use3D ? "3D scenes are active on this device." : gate.reason}</p>
+      </Panel>
+
       <Panel title="Backend connection">
         <div className="grid gap-4 md:grid-cols-2">
           <div><label className="mb-1.5 block text-xs text-muted-foreground" htmlFor="url">FastAPI base URL</label><input id="url" className={input} value={url} onChange={(e) => setUrl(e.target.value)} /></div>

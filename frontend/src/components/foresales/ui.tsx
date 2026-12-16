@@ -1,13 +1,15 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Inbox, Loader2, RefreshCw, Search } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Inbox, RefreshCw, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
+import { fmtDelta } from "@/lib/format";
+import { CountUp } from "./motion";
 
 export function Glass({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("glass", className)}>{children}</div>;
 }
 
-export function Panel({ title, subtitle, action, className, children }: { title: string; subtitle?: string; action?: ReactNode; className?: string; children: ReactNode }) {
+export function Panel({ title, subtitle, action, className, children }: { title: string; subtitle?: string | undefined; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <Glass className={cn("p-5", className)}>
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -26,7 +28,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   return (
     <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight md:text-[28px]">{title}</h1>
         {subtitle && <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
@@ -34,20 +36,41 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   );
 }
 
-export function Kpi({ label, value, hint, icon: Icon, loading }: { label: string; value: string; hint: string; icon: React.ElementType; loading?: boolean }) {
+export function Kpi({ label, value, hint, icon: Icon, loading, numeric, format, delta, deltaLabel }: {
+  label: string; value: string; hint: string; icon: React.ElementType; loading?: boolean;
+  /** When given, the number counts up and `format` renders it. `value` is then only the fallback. */
+  numeric?: number | null | undefined; format?: ((n: number) => string) | undefined;
+  /** Percent change vs the previous period (null/undefined hides it). */ delta?: number | null | undefined; deltaLabel?: string | undefined;
+}) {
   return (
-    <Glass className="group relative overflow-hidden p-5 transition-all hover:border-primary/30">
+    <Glass className="group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30">
       <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-fire opacity-10 blur-2xl transition-opacity group-hover:opacity-25" />
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
         <span className="grid h-8 w-8 place-items-center rounded-lg border border-glass-border bg-muted">
-          <Icon className="h-4 w-4 text-ember" />
+          <Icon className="h-4 w-4 text-ember" aria-hidden />
         </span>
       </div>
-      {loading ? <div className="mt-4 h-8 w-32 animate-pulse rounded-md bg-muted" /> : <div className="num mt-3 text-2xl font-semibold md:text-[1.7rem]">{value}</div>}
-      <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+      {loading ? <div className="skeleton mt-4 h-8 w-32" /> : (
+        <div className="num mt-3 text-2xl font-semibold md:text-[1.7rem]">
+          {numeric != null && format ? <CountUp value={numeric} format={format} /> : value}
+        </div>
+      )}
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+        {delta != null && isFinite(delta) && (
+          <span className={cn("num inline-flex items-center gap-0.5 font-medium", delta >= 0 ? "text-success" : "text-primary")}>
+            {delta >= 0 ? <ArrowUp className="h-3 w-3" aria-hidden /> : <ArrowDown className="h-3 w-3" aria-hidden />}{fmtDelta(delta)}
+          </span>
+        )}
+        <span>{delta != null && deltaLabel ? deltaLabel : hint}</span>
+      </p>
     </Glass>
   );
+}
+
+/** Marks anything that is a model estimate, never actual data. */
+export function PredictedBadge({ className, children = "Predicted" }: { className?: string; children?: ReactNode }) {
+  return <span className={cn("inline-flex items-center gap-1 rounded-full border border-dashed border-predict/60 bg-predict/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-predict", className)}>{children}</span>;
 }
 
 export function StatusDot({ state }: { state: "ok" | "warn" | "down" | "loading" }) {
@@ -57,8 +80,11 @@ export function StatusDot({ state }: { state: "ok" | "warn" | "down" | "loading"
 
 export function Loading({ label = "Loading data…", className }: { label?: string; className?: string }) {
   return (
-    <div className={cn("flex min-h-40 items-center justify-center gap-2 text-sm text-muted-foreground", className)}>
-      <Loader2 className="h-4 w-4 animate-spin text-ember" /> {label}
+    <div role="status" aria-label={label} className={cn("flex min-h-40 flex-col justify-center gap-3 p-1", className)}>
+      <div className="skeleton h-4 w-1/3" />
+      <div className="skeleton h-24 w-full" />
+      <div className="skeleton h-4 w-2/3" />
+      <span className="sr-only">{label}</span>
     </div>
   );
 }

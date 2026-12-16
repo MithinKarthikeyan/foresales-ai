@@ -5,8 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-predict: var(--predict);
+  --color-predict-foreground: var(--predict-foreground);
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
@@ -53,7 +56,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* ForeSales — obsidian, fire, glass. Always dark. */
+/* ForeSales — obsidian, fire, glass. Dark first; html.light overrides below. */
 :root {
   --radius: 1rem;
   --background: oklch(0.13 0.006 270);      /* #08090C */
@@ -95,6 +98,8 @@
   --sidebar-border: oklch(1 0 0 / 7%);
   --sidebar-ring: var(--ring);
 
+  --predict: oklch(0.82 0.13 205);            /* cyan: forecasts only */
+  --predict-foreground: oklch(0.2 0.03 220);
   --gradient-fire: linear-gradient(135deg, var(--primary) 0%, var(--ember) 100%);
   --shadow-glass: 0 1px 0 0 oklch(1 0 0 / 5%) inset, 0 20px 40px -24px oklch(0 0 0 / 70%);
   --shadow-glow: 0 0 0 1px oklch(0.65 0.235 23 / 35%), 0 10px 40px -10px oklch(0.65 0.235 23 / 45%);
@@ -146,3 +151,71 @@
   body, html { background: white !important; color: black !important; }
   .glass { background: white !important; border-color: #ddd !important; box-shadow: none !important; }
 }
+
+/* ---- Motion (workspace pages). All of it is disabled for reduced-motion users. ---- */
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+@utility animate-rise { animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes sheen { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+@utility animate-sheen { background-image: linear-gradient(110deg, transparent 30%, oklch(1 0 0 / 8%) 50%, transparent 70%); background-size: 200% 100%; animation: sheen 2.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-sheen { animation: none !important; }
+  .tilt { transform: none !important; }
+}
+
+
+/* ---- Light theme ---- */
+html.light {
+  --background: oklch(0.975 0.004 80);
+  --surface: oklch(1 0 0);
+  --foreground: oklch(0.2 0.015 270);
+  --card: oklch(1 0 0 / 70%);
+  --popover: oklch(1 0 0);
+  --primary: oklch(0.56 0.22 25);
+  --ember: oklch(0.62 0.18 50);
+  --secondary: oklch(0.2 0 0 / 5%);
+  --muted: oklch(0.2 0.01 270 / 5%);
+  --muted-foreground: oklch(0.45 0.015 270);
+  --accent: oklch(0.2 0.01 270 / 7%);
+  --success: oklch(0.5 0.14 155);
+  --warning: oklch(0.55 0.13 70);
+  --glass: oklch(1 0 0 / 72%);
+  --glass-border: oklch(0.2 0.01 270 / 12%);
+  --border: oklch(0.2 0.01 270 / 10%);
+  --input: oklch(0.2 0.01 270 / 16%);
+  --predict: oklch(0.5 0.12 220);
+  --predict-foreground: oklch(0.99 0 0);
+  --sidebar: oklch(0.99 0.003 80);
+  --sidebar-accent: oklch(0.2 0.01 270 / 6%);
+  --sidebar-border: oklch(0.2 0.01 270 / 9%);
+  --shadow-glass: 0 1px 0 0 oklch(1 0 0 / 60%) inset, 0 12px 30px -20px oklch(0.2 0.02 270 / 25%);
+}
+
+/* ---- Display type, grain, glow ---- */
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+.font-mono, .num { font-family: var(--font-mono); font-feature-settings: "tnum"; }
+.num { font-variant-numeric: tabular-nums; }
+@utility ambient {
+  background:
+    radial-gradient(700px 420px at 85% -10%, oklch(0.65 0.235 23 / 14%), transparent 70%),
+    radial-gradient(520px 380px at 8% 110%, oklch(0.72 0.19 50 / 9%), transparent 70%),
+    var(--background);
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+html.light body::before { opacity: 0.035; mix-blend-mode: multiply; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.skeleton { background: linear-gradient(100deg, var(--muted) 30%, oklch(1 0 0 / 10%) 50%, var(--muted) 70%); background-size: 200% 100%; animation: sheen 1.8s linear infinite; border-radius: 0.5rem; }
+html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+@utility text-predict { color: var(--predict); }
+@utility border-predict { border-color: var(--predict); }
+
+@media print {
+  canvas, .no-print-3d, .print-hide { display: none !important; }
+  .print-only { display: block !important; }
+  body::before { display: none; }
+  .glass { break-inside: avoid; }
+}
+.print-only { display: none; }

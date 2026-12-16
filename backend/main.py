@@ -7,7 +7,8 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from fastapi import FastAPI, HTTPException, Query
+from auth import auth_guard, router as auth_router
+from fastapi import Depends, FastAPI, HTTPException, Query
 
 # Extra allowed origins (e.g. a deployed frontend), comma-separated.
 CORS_ORIGINS = [
@@ -21,6 +22,7 @@ app = FastAPI(
     title="ForeSales API",
     description="AI-Powered Sales Forecasting & Analytics Platform",
     version="1.0.0",
+    dependencies=[Depends(auth_guard)],     # no-op unless AUTH_REQUIRED=true (see auth.py)
 )
 app.add_middleware(
     CORSMiddleware,
@@ -28,7 +30,14 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
+
+import favorita_api
+from routers_datasets import router as datasets_router
+
+app.include_router(auth_router)
+app.include_router(datasets_router)
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -39,6 +48,28 @@ DAILY_FILE = DATA_DIR / "daily_sales.csv"
 MODEL_FILE = MODEL_DIR / "forecast_model.joblib"
 FEATURE_FILE = MODEL_DIR / "feature_cols.json"
 METRICS_FILE = MODEL_DIR / "metrics.json"
+
+
+
+DATASETS = ("amazon", "favorita")
+
+
+def check_dataset(dataset: str | None) -> str:
+    """Normalise ?dataset=. Default is amazon (the original behaviour)."""
+    d = (dataset or "amazon").strip().lower()
+    if d not in DATASETS:
+        raise HTTPException(status_code=422, detail=f"Unknown dataset '{dataset}'. Choose one of: {', '.join(DATASETS)}.")
+    return d
+
+
+def favorita(fn, *args):
+    """Run a favorita_api function and turn its errors into proper HTTP errors."""
+    try:
+        return fn(*args)
+    except (favorita_api.Unavailable, favorita_api.NotFound) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 def load_sales_data():
@@ -111,7 +142,9 @@ def health_check():
 
 
 @app.get("/sales/summary")
-def sales_summary():
+def sales_summary(dataset: str = "amazon"):
+    if check_dataset(dataset) == "favorita":
+        return favorita(favorita_api.summary)
     try:
         eligible, daily = load_sales_data()
         best_day = daily.loc[daily["Sales"].idxmax()]
@@ -174,9 +207,19 @@ def create_next_day_features(history, next_date):
 
 @app.get("/forecast")
 def forecast_sales(
-    days: int = Query(default=14, ge=1, le=30)
+    days: int = Query(default=14, ge=1, le=30),
+    dataset: str = "amazon",
+    store: int | None = None,
+    family: str | None = None,
 ):
-    """Generate recursive forecasts using the saved Random Forest."""
+    """Forecast sales. dataset=amazon (default): recursive Random Forest on total daily sales.
+    dataset=favorita: 16-day forecast with an 80% band for one store and product family."""
+    if check_dataset(dataset) == "favorita":
+        if store is None or not family:
+            raise HTTPException(status_code=422, detail="dataset=favorita needs both store and family, e.g. ?dataset=favorita&store=1&family=GROCERY I")
+        return favorita(favorita_api.forecast, store, family, days)
+    if store is not None or family:
+        raise HTTPException(status_code=422, detail="store and family only apply to dataset=favorita.")
     try:
         _, daily = load_sales_data()
         model, feature_cols = load_forecast_model()
@@ -249,8 +292,10 @@ def forecast_sales(
         ) from exc
 
 @app.get("/sales/categories")
-def sales_by_category():
-    """Return total sales for each product category."""
+def sales_by_category(dataset: str = "amazon"):
+    """Return total sales for each product category (for favorita: each product family)."""
+    if check_dataset(dataset) == "favorita":
+        return favorita(favorita_api.categories)
     try:
         eligible, _ = load_sales_data()
 
@@ -282,9 +327,9 @@ def sales_by_category():
 
 
 @app.get("/sales/top-categories")
-def top_categories():
+def top_categories(dataset: str = "amazon"):
     """Return the top five categories by sales."""
-    result = sales_by_category()
+    result = sales_by_category(dataset)
 
     if result["status"] != "success":
         return result
@@ -295,9 +340,44 @@ def top_categories():
     }
 
 
+@app.get("/sales/category-weekly")
+def sales_category_weekly(dataset: str = "amazon", top: int = 6):
+    """Weekly sales per category (weeks start on Monday). Powers the 3D sales terrain.
+    Only the `top` categories by revenue are returned; the rest are left out, not merged."""
+    if check_dataset(dataset) != "amazon":
+        raise HTTPException(status_code=404, detail="Weekly category sales is only available for the amazon dataset.")
+    if not 1 <= top <= 12:
+        raise HTTPException(status_code=422, detail="top must be between 1 and 12.")
+    try:
+        eligible, daily = load_sales_data()
+        df = eligible.dropna(subset=["Category", "Amount"]).copy()
+        df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+        df = df.dropna(subset=["Date"])
+        last_day = daily["Date"].max()
+        df = df[df["Date"] <= last_day]          # same cut-off as the daily series (drops the partial last day)
+        df["week"] = df["Date"].dt.to_period("W-SUN").dt.start_time
+        keep = df.groupby("Category")["Amount"].sum().sort_values(ascending=False).head(top).index
+        piv = df[df["Category"].isin(keep)].pivot_table(index="Category", columns="week", values="Amount", aggfunc="sum", fill_value=0.0)
+        piv = piv.loc[list(keep)]
+        weeks = [w.strftime("%Y-%m-%d") for w in piv.columns]
+        # a week is "full" when all 7 days fall inside the data; flag the edges so charts can show them honestly
+        first_day = daily["Date"].min()
+        full = [bool(w >= first_day and w + pd.Timedelta(days=6) <= last_day) for w in piv.columns]
+        return {
+            "status": "success",
+            "weeks": weeks,
+            "complete_week": full,
+            "categories": [{"category": str(c), "sales": [round(float(v), 2) for v in piv.loc[c].tolist()]} for c in piv.index],
+        }
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
 @app.get("/sales/trends")
-def sales_trends():
+def sales_trends(dataset: str = "amazon"):
     """Return historical daily sales for charts."""
+    if check_dataset(dataset) == "favorita":
+        return favorita(favorita_api.trends)
     try:
         _, daily = load_sales_data()
 
@@ -319,8 +399,10 @@ def sales_trends():
 
 
 @app.get("/model/metrics")
-def model_metrics():
+def model_metrics(dataset: str = "amazon"):
     """Return the saved model evaluation scores."""
+    if check_dataset(dataset) == "favorita":
+        return favorita(favorita_api.leaderboard)
     if not METRICS_FILE.exists():
         raise HTTPException(
             status_code=404,
@@ -328,6 +410,52 @@ def model_metrics():
         )
 
     return json.loads(METRICS_FILE.read_text(encoding="utf-8"))
+
+
+AMAZON_LABELS = {
+    "model": "Random forest (saved model)", "same_weekday_last_week": "Same weekday last week",
+    "last_value": "Last value", "average_last_7": "Average of last 7 days",
+}
+
+
+def amazon_metrics() -> dict:
+    if not METRICS_FILE.exists():
+        raise HTTPException(status_code=404, detail="metrics.json not found. Run evaluate_model.py in the backend folder.")
+    return json.loads(METRICS_FILE.read_text(encoding="utf-8"))
+
+
+@app.get("/model/card")
+def model_card(dataset: str = "amazon"):
+    """The model card: how the model was built, validated and how well it scored."""
+    if check_dataset(dataset) == "favorita":
+        return {"dataset": "favorita", **favorita(favorita_api.card)}
+    m = amazon_metrics()
+    features = json.loads(FEATURE_FILE.read_text(encoding="utf-8")) if FEATURE_FILE.exists() else None
+    return {"dataset": "amazon", "model": m.get("model"), "features": features, "horizon_days": m.get("horizon_days"), "evaluation": m}
+
+
+@app.get("/model/leaderboard")
+def model_leaderboard(dataset: str = "amazon"):
+    """Models ranked on the backtest, best first."""
+    if check_dataset(dataset) == "favorita":
+        return favorita(favorita_api.leaderboard)
+    m = amazon_metrics()
+    rows = [dict(model=k, label=AMAZON_LABELS.get(k, k), mae=v.get("mae"), rmse=v.get("rmse"), mape=v.get("mape"), chosen=(k == "model"))
+            for k, v in (m.get("summary") or {}).items()]
+    rows.sort(key=lambda r: (r["mae"] is None, r["mae"]))
+    return {"dataset": "amazon", "metric": "MAE / RMSE in sales currency, MAPE in % (lower is better)", "method": m.get("method"), "leaderboard": rows}
+
+
+@app.get("/favorita/series")
+def favorita_series():
+    """Stores and product families, for dropdowns."""
+    return favorita(favorita_api.series_lists)
+
+
+@app.get("/favorita/drivers")
+def favorita_drivers():
+    """Sales lift on promotion days and on holidays versus normal days, per product family."""
+    return favorita(favorita_api.drivers)
 
 
 class ChatRequest(BaseModel):

@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { ArrowDownRight, ArrowUpRight, Cpu, Download, Sigma, Sparkles, TrendingUp } from "lucide-react";
-import { Kpi, Panel, PageHeader, Loading, ErrorState, Empty, FireButton, GhostButton, Segmented, DataTable, DataNotice } from "@/components/foresales/ui";
-import { ForecastChart } from "@/components/foresales/charts";
-import { api, extractMetrics, toForecast } from "@/services/api";
-import { useTrends } from "@/hooks/use-foresales";
+import { lazy, useEffect, useMemo, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { ArrowDownRight, ArrowUpRight, Clapperboard, Copy, Cpu, Download, Sigma, Sparkles, TrendingUp } from "lucide-react";
+import { toast } from "sonner";
+import { Kpi, Panel, PageHeader, Loading, ErrorState, Empty, FireButton, GhostButton, DataTable, DataNotice, PredictedBadge } from "@/components/foresales/ui";
+import { ForecastChart, type ForecastRow } from "@/components/foresales/charts";
+import { ThreeOrFallback } from "@/components/foresales/three/Gate";
+import { api, extractMetrics, toForecast, type FavoritaForecast } from "@/services/api";
+import { useDatasetKey, useExcludedDates, useTrends } from "@/hooks/use-foresales";
 import { downloadCsv, fmtDate, fmtMoney, fmtNum } from "@/lib/format";
+
+const Ribbon = lazy(() => import("@/components/foresales/three/Ribbon"));
 
 export const Route = createFileRoute("/forecast")({
   head: () => ({
@@ -21,89 +25,135 @@ export const Route = createFileRoute("/forecast")({
 });
 
 function Forecast() {
+  const dataset = useDatasetKey();
+  const fav = dataset === "favorita";
+  const maxDays = fav ? 16 : 30;
   const [days, setDays] = useState(14);
-  const [custom, setCustom] = useState("");
+  const [store, setStore] = useState(1);
+  const [family, setFamily] = useState("GROCERY I");
+  const [view, setView] = useState<"3d" | "2d">("3d");
+  const [flyKey, setFlyKey] = useState(0);
   const trends = useTrends();
-  const m = useMutation({ mutationFn: async (d: number) => { const raw = await api.forecast(d); return { raw, points: toForecast(raw), metrics: extractMetrics(raw) }; } });
+  const series = useQuery({ queryKey: ["fav-series"], queryFn: () => api.favoritaSeries() as Promise<{ stores: { store_nbr: number }[]; families: string[] }>, enabled: fav, retry: 0 });
+  useEffect(() => { if (days > maxDays) setDays(maxDays); }, [maxDays, days]);
 
-  const customNum = Number(custom);
-  const customInvalid = custom !== "" && (!Number.isInteger(customNum) || customNum < 1 || customNum > 30);
-  const horizon = custom && !customInvalid ? customNum : days;
+  const m = useMutation({
+    mutationFn: async (d: number) => {
+      if (fav) {
+        const raw = (await api.forecastFavorita(store, family, d)) as FavoritaForecast;
+        return { points: raw.forecast.map((f) => ({ label: f.date, value: f.predicted_sales })), bands: raw.forecast.map((f) => [f.lower, f.upper] as [number, number]), history: raw.history.map((h) => ({ label: h.date, value: h.sales })), metrics: [] as [string, number][], band: raw.band };
+      }
+      const raw = await api.forecast(d);
+      return { points: toForecast(raw), bands: null, history: null, metrics: extractMetrics(raw), band: null };
+    },
+  });
 
   const pts = m.data?.points ?? [];
+  const bands = m.data?.bands ?? null;
+  const excluded = useExcludedDates().data ?? [];
+  const hist = useMemo(() => {
+    const skip = new Set(excluded.map((e) => e.date));
+    return (m.data?.history ?? trends.data?.points ?? []).filter((p) => !skip.has(p.label)).slice(-30);
+  }, [m.data, trends.data, excluded]);
   const stats = useMemo(() => {
     if (!pts.length) return null;
     const total = pts.reduce((s, p) => s + p.value, 0);
-    const hi = pts.reduce((a, b) => (b.value > a.value ? b : a));
-    const lo = pts.reduce((a, b) => (b.value < a.value ? b : a));
-    return { total, hi, lo, avg: total / pts.length };
+    return { total, hi: pts.reduce((a, b) => (b.value > a.value ? b : a)), lo: pts.reduce((a, b) => (b.value < a.value ? b : a)), avg: total / pts.length };
   }, [pts]);
-
-  const chart = useMemo(() => {
-    const hist = (trends.data?.points ?? []).slice(-30).map((p) => ({ label: p.label, actual: p.value as number | undefined, predicted: undefined as number | undefined }));
-    return [...hist, ...pts.map((p) => ({ label: p.label, actual: undefined, predicted: p.value }))];
-  }, [trends.data, pts]);
-
+  const chart: ForecastRow[] = useMemo(() => [
+    ...hist.map((p) => ({ label: p.label, actual: p.value })),
+    ...pts.map((p, i) => ({ label: p.label, predicted: p.value, band: bands?.[i] })),
+  ], [hist, pts, bands]);
   const lastHist = trends.data?.points.at(-1)?.label;
+  const subject = fav ? `store ${store}, ${family}` : "total sales";
+
+  const copySummary = async () => {
+    if (!stats) return;
+    const text = `ForeSales ${pts.length}-day forecast for ${subject} (PREDICTED, not actual): total ${fmtMoney(stats.total)}, average ${fmtMoney(stats.avg)} per day, highest ${fmtMoney(stats.hi.value)} on ${fmtDate(stats.hi.label)}, lowest ${fmtMoney(stats.lo.value)} on ${fmtDate(stats.lo.label)}.`;
+    try { await navigator.clipboard.writeText(text); toast.success("Summary copied"); } catch { toast.error("Could not copy. Select the figures manually."); }
+  };
+
+  const select = "h-9 rounded-lg border border-input bg-muted px-3 text-sm outline-none focus:border-primary/50";
+  const twoD = <ForecastChart data={chart} />;
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Sales Forecasting" subtitle="Generate model estimates for the days following the end of your training data." />
+      <PageHeader title="Forecast Studio" subtitle="Generate model estimates for the days after the end of your training data.">
+        <PredictedBadge>Forecasts are predictions</PredictedBadge>
+      </PageHeader>
 
       <DataNotice>
-        <strong>Historical dataset.</strong> Training data ends {lastHist ? fmtDate(lastHist) : "in June 2022"}. Forecasts below are model estimates for the dates returned by the backend — they are not current 2026 business predictions.
+        {excluded.length > 0 && <span className="block pb-1">Left out of the history because the backend marks it incomplete: {excluded.map((e) => `${fmtDate(e.date)} (${e.reason})`).join(", ")}.</span>}
+        <strong>Historical dataset.</strong> Training data ends {lastHist ? fmtDate(lastHist) : "on the last date in the data"}. Everything in cyan is a model estimate for the dates returned by the backend, not actual sales.
       </DataNotice>
 
-      <Panel title="Forecast Controls" subtitle="Choose a horizon between 1 and 30 days">
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <div className="mb-1.5 text-xs text-muted-foreground">Horizon</div>
-            <Segmented value={custom ? -1 : days} options={[1, 7, 14, 30].map((d) => ({ value: d, label: `${d}D` }))} onChange={(v) => { setDays(v); setCustom(""); }} />
+      <Panel title="Forecast controls" subtitle={`Choose a horizon between 1 and ${maxDays} days`}>
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="min-w-56 flex-1">
+            <label htmlFor="horizon" className="mb-2 flex justify-between text-xs text-muted-foreground"><span>Horizon</span><span className="num text-foreground">{days} days</span></label>
+            <input id="horizon" type="range" min={1} max={maxDays} value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-full accent-[var(--predict)]" />
           </div>
-          <div>
-            <label htmlFor="custom" className="mb-1.5 block text-xs text-muted-foreground">Custom (1–30)</label>
-            <input id="custom" inputMode="numeric" value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 21"
-              className="h-9 w-28 rounded-lg border border-input bg-muted px-3 text-sm outline-none focus:border-primary/50 aria-[invalid=true]:border-primary" aria-invalid={customInvalid} />
-          </div>
-          <FireButton onClick={() => m.mutate(horizon)} disabled={m.isPending || customInvalid}>
-            {m.isPending ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground/40 border-t-primary-foreground" /> : <Sparkles className="h-4 w-4" />}
-            {m.isPending ? "Running model…" : `Generate ${horizon}-day forecast`}
+          {fav && (
+            <>
+              <div><label htmlFor="store" className="mb-1.5 block text-xs text-muted-foreground">Store</label>
+                <select id="store" className={select} value={store} onChange={(e) => setStore(Number(e.target.value))}>{(series.data?.stores ?? [{ store_nbr: 1 }]).map((s) => <option key={s.store_nbr} value={s.store_nbr}>{s.store_nbr}</option>)}</select></div>
+              <div><label htmlFor="family" className="mb-1.5 block text-xs text-muted-foreground">Product family</label>
+                <select id="family" className={select} value={family} onChange={(e) => setFamily(e.target.value)}>{(series.data?.families ?? ["GROCERY I"]).map((f) => <option key={f}>{f}</option>)}</select></div>
+            </>
+          )}
+          <FireButton onClick={() => m.mutate(days)} disabled={m.isPending}>
+            {m.isPending ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground/40 border-t-primary-foreground" /> : <Sparkles className="h-4 w-4" aria-hidden />}
+            {m.isPending ? "Running model…" : `Generate ${days}-day forecast`}
           </FireButton>
-          {pts.length > 0 && <GhostButton onClick={() => downloadCsv(`forecast-${pts.length}d.csv`, pts.map((p) => ({ date: p.label, predicted_sales: p.value })))}><Download className="h-3.5 w-3.5" /> CSV</GhostButton>}
         </div>
-        {customInvalid && <p className="mt-2 text-xs text-primary">Enter a whole number between 1 and 30.</p>}
+        {fav && series.isError && <p className="mt-2 text-xs text-primary">Favorita series list unavailable ({(series.error as Error).message}). Run <code className="font-mono">python -m ml.favorita_serving</code> in the backend.</p>}
       </Panel>
 
-      {m.isPending && <Panel title="Forecast"><Loading label="Running Random Forest predictions…" className="min-h-72" /></Panel>}
-      {m.isError && <Panel title="Forecast"><ErrorState error={m.error} onRetry={() => m.mutate(horizon)} /></Panel>}
+      {m.isPending && <Panel title="Forecast"><Loading label="Running the model…" className="min-h-72" /></Panel>}
+      {m.isError && <Panel title="Forecast"><ErrorState error={m.error} onRetry={() => m.mutate(days)} /></Panel>}
       {m.isSuccess && !pts.length && <Panel title="Forecast"><Empty label="Backend returned no predictions" /></Panel>}
 
       {stats && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi label="Total Predicted" icon={Sigma} value={fmtMoney(stats.total, true)} hint={`Across ${pts.length} forecast days`} />
-            <Kpi label="Highest Day" icon={ArrowUpRight} value={fmtMoney(stats.hi.value, true)} hint={fmtDate(stats.hi.label)} />
-            <Kpi label="Lowest Day" icon={ArrowDownRight} value={fmtMoney(stats.lo.value, true)} hint={fmtDate(stats.lo.label)} />
-            <Kpi label="Avg Predicted / Day" icon={TrendingUp} value={fmtMoney(stats.avg, true)} hint="Calculated from returned predictions" />
+            <Kpi label="Total predicted" icon={Sigma} value={fmtMoney(stats.total, true)} numeric={stats.total} format={(n) => fmtMoney(n, true)} hint={`Across ${pts.length} forecast days`} />
+            <Kpi label="Highest predicted day" icon={ArrowUpRight} value={fmtMoney(stats.hi.value, true)} numeric={stats.hi.value} format={(n) => fmtMoney(n, true)} hint={fmtDate(stats.hi.label)} />
+            <Kpi label="Lowest predicted day" icon={ArrowDownRight} value={fmtMoney(stats.lo.value, true)} numeric={stats.lo.value} format={(n) => fmtMoney(n, true)} hint={fmtDate(stats.lo.label)} />
+            <Kpi label="Avg predicted / day" icon={TrendingUp} value={fmtMoney(stats.avg, true)} numeric={stats.avg} format={(n) => fmtMoney(n, true)} hint="Calculated from returned predictions" />
           </div>
           <div className="grid gap-4 xl:grid-cols-3">
-            <Panel title="Forecast vs. Recent History" subtitle="Grey: last 30 historical days · Fire: model estimates" className="xl:col-span-2">
-              <ForecastChart data={chart} />
+            <Panel title="Forecast vs. recent history" subtitle={bands ? `Warm = actual, cyan dashed = predicted, shaded = ${Math.round((m.data?.band?.level ?? 0.8) * 100)}% range` : "Warm = actual, cyan dashed = predicted (this model gives no range)"} className="xl:col-span-2"
+              action={<div className="flex items-center gap-2"><PredictedBadge />
+                <div className="inline-flex rounded-lg border border-glass-border bg-muted p-0.5 text-xs" role="tablist" aria-label="Chart view">
+                  {(["3d", "2d"] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-md px-2.5 py-1 ${view === v ? "bg-fire text-primary-foreground" : "text-muted-foreground"}`}>{v.toUpperCase()}</button>)}
+                </div></div>}>
+              {view === "2d" ? twoD : (
+                <>
+                  <ThreeOrFallback height={380} showToggle={false}
+                    summary={`3D ribbon of ${hist.length} actual days followed by ${pts.length} predicted days for ${subject}. Predicted total ${fmtMoney(stats.total)}.`}
+                    scene={<Ribbon history={hist.map((h) => ({ value: h.value }))} forecast={pts.map((p, i) => ({ value: p.value, ...(bands?.[i] ? { lower: bands[i]![0], upper: bands[i]![1] } : {}) }))} flyKey={flyKey} />}
+                    fallback={twoD} />
+                  <div className="mt-2 flex justify-end"><GhostButton className="h-8 text-xs print-hide" onClick={() => setFlyKey((k) => k + 1)}><Clapperboard className="h-3.5 w-3.5" aria-hidden /> Fly through</GhostButton></div>
+                </>
+              )}
             </Panel>
-            <Panel title="Predictions" subtitle="Model estimates">
-              <DataTable searchable={false} pageSize={8} rows={pts.map((p) => ({ date: p.label, predicted: p.value }))}
-                columns={[{ key: "date", label: "Date", render: (r) => fmtDate(r.date) }, { key: "predicted", label: "Estimate", align: "right", render: (r) => <span className="text-fire font-medium">{fmtMoney(r.predicted)}</span> }]} />
+            <Panel title="Predictions" subtitle="Model estimates" action={<div className="flex gap-1.5 print-hide">
+              <GhostButton className="h-8 px-2.5 text-xs" onClick={() => downloadCsv(`forecast-${pts.length}d.csv`, pts.map((p, i) => ({ date: p.label, predicted_sales: p.value, ...(bands?.[i] ? { lower: bands[i]![0], upper: bands[i]![1] } : {}) })))}><Download className="h-3.5 w-3.5" aria-hidden /> CSV</GhostButton>
+              <GhostButton className="h-8 px-2.5 text-xs" onClick={copySummary}><Copy className="h-3.5 w-3.5" aria-hidden /> Copy</GhostButton></div>}>
+              <DataTable searchable={false} pageSize={8} rows={pts.map((p, i) => ({ date: p.label, predicted: p.value, range: bands?.[i] ? `${fmtNum(bands[i]![0], true)} – ${fmtNum(bands[i]![1], true)}` : "" }))}
+                columns={[{ key: "date", label: "Date", render: (r) => fmtDate(r.date) }, { key: "predicted", label: "Predicted", align: "right", render: (r) => <span className="font-medium text-predict">{fmtMoney(r.predicted)}</span> },
+                  ...(bands ? [{ key: "range" as const, label: "80% range", align: "right" as const }] : [])]} />
             </Panel>
           </div>
         </>
       )}
 
-      <Panel title="Model Information" action={<Cpu className="h-4 w-4 text-ember" />}>
+      <Panel title="Model information" action={<Cpu className="h-4 w-4 text-ember" aria-hidden />}>
         <dl className="grid gap-4 text-sm sm:grid-cols-3">
-          <div><dt className="text-xs text-muted-foreground">Model type</dt><dd className="mt-1">Random Forest Regressor</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Feature engineering</dt><dd className="mt-1">Lagged sales, rolling averages, calendar features</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Model type</dt><dd className="mt-1">{fav ? "Chosen on the Model page (LightGBM / stack)" : "Random Forest Regressor"}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Feature engineering</dt><dd className="mt-1">{fav ? "Lags, rolling means, promotions, holidays, calendar" : "Lagged sales, rolling averages, calendar features"}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Evaluation metrics</dt><dd className="mt-1">
-            {m.data?.metrics.length ? m.data.metrics.map(([k, v]) => <span key={k} className="mr-3 num">{k.toUpperCase()}: {fmtNum(v)}</span>) : <span className="text-muted-foreground">Not supplied by backend</span>}
+            {m.data?.metrics.length ? m.data.metrics.map(([k, v]) => <span key={k} className="num mr-3">{k.toUpperCase()}: {fmtNum(v)}</span>) : <span className="text-muted-foreground">See Model Performance</span>}
           </dd></div>
         </dl>
       </Panel>

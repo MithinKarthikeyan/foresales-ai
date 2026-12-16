@@ -14,6 +14,9 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/foresales/AppShell";
 import { Toaster } from "@/components/ui/sonner";
+import { AuthGate } from "@/components/foresales/AuthGate";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { applyTheme, getPrefs, usePrefs } from "@/lib/prefs";
 
 function NotFoundComponent() {
   return (
@@ -64,9 +67,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" },
     ],
   }),
+  scripts: () => [{ children: `try{var p=JSON.parse(localStorage.getItem("foresales.prefs")||"{}"),d=document.documentElement;if(p.theme==="light"){d.classList.remove("dark");d.classList.add("light");d.style.colorScheme="light"}if(p.motion===false)d.classList.add("no-motion")}catch(e){}` }],
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -75,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -89,12 +93,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const prefs = usePrefs();
+  useEffect(() => { applyTheme(getPrefs()); }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <AppShell>
-        <Outlet />
-      </AppShell>
-      <Toaster theme="dark" position="bottom-right" />
+      <TooltipProvider delayDuration={150}>
+        <AuthGate>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        </AuthGate>
+      </TooltipProvider>
+      <Toaster theme={prefs.theme} position="bottom-right" />
     </QueryClientProvider>
   );
 }

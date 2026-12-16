@@ -1,0 +1,457 @@
+{
+  "created": "2026-12-16 09:18:11",
+  "horizon_days": 16,
+  "target": "log1p(sales)",
+  "data": {
+    "file": "favorita.parquet",
+    "first_date": "2013-01-01",
+    "last_date": "2017-08-15",
+    "series": 1782,
+    "days": 1688,
+    "backtest_folds": [
+      {
+        "fold": 1,
+        "start": "2017-05-28",
+        "end": "2017-06-12"
+      },
+      {
+        "fold": 2,
+        "start": "2017-06-13",
+        "end": "2017-06-28"
+      },
+      {
+        "fold": 3,
+        "start": "2017-06-29",
+        "end": "2017-07-14"
+      },
+      {
+        "fold": 4,
+        "start": "2017-07-15",
+        "end": "2017-07-30"
+      }
+    ],
+    "test_window": {
+      "start": "2017-07-31",
+      "end": "2017-08-15"
+    }
+  },
+  "leaderboard": [
+    {
+      "model": "stack",
+      "label": "Stack (LGBM+ETS+SN)",
+      "complexity": 4,
+      "rmsle": 0.3900371257698387,
+      "mae": 54.45905639081335,
+      "mase": 0.7350046794020407,
+      "bias": -16.966715085332527,
+      "rmsle_all_folds": null,
+      "rmsle_by_fold": [
+        null,
+        0.3875933868134896,
+        0.379732266170897,
+        0.4027857243251294
+      ],
+      "test": {
+        "rmsle": 0.4019835429417973,
+        "mae": 66.69011302188606,
+        "mase": 0.8639917182375132,
+        "bias": 4.795171741618352,
+        "bias_log": 0.011946618108859882
+      }
+    },
+    {
+      "model": "lightgbm",
+      "label": "Global LightGBM",
+      "complexity": 3,
+      "rmsle": 0.3938462292979365,
+      "mae": 56.511002612214746,
+      "mase": 0.750515682963607,
+      "bias": -17.66690036764656,
+      "rmsle_all_folds": 0.3960171232299348,
+      "rmsle_by_fold": [
+        0.4025298050259298,
+        0.3906246994209319,
+        0.3836294067396068,
+        0.40728458173327065
+      ],
+      "test": {
+        "rmsle": 0.39995377605663335,
+        "mae": 66.5191737442388,
+        "mase": 0.8769172831743083,
+        "bias": 7.457383095241075,
+        "bias_log": 0.02032906999798303
+      }
+    },
+    {
+      "model": "simple_average",
+      "label": "Simple average (LGBM+ETS+SN)",
+      "complexity": 3.5,
+      "rmsle": 0.4435729043383416,
+      "mae": 60.698323390683164,
+      "mase": 0.8073157414431456,
+      "bias": -12.728740899313435,
+      "rmsle_all_folds": null,
+      "rmsle_by_fold": [
+        null,
+        0.44400573541076516,
+        0.4368697831775646,
+        0.4498431944266951
+      ],
+      "test": {
+        "rmsle": 0.5023411857733648,
+        "mae": 78.9374168404962,
+        "mase": 1.0014358348988535,
+        "bias": 1.2409452702002612,
+        "bias_log": -0.017215413403568466
+      }
+    },
+    {
+      "model": "mean_28",
+      "label": "Mean of last 28 days",
+      "complexity": 1,
+      "rmsle": 0.46930161118507385,
+      "mae": 113.72179667154948,
+      "mase": 1.035542408625285,
+      "bias": 12.194344798723856,
+      "rmsle_all_folds": 0.4828762337565422,
+      "rmsle_by_fold": [
+        0.5236001014709473,
+        0.480343759059906,
+        0.4587981700897217,
+        0.46876290440559387
+      ],
+      "test": {
+        "rmsle": 0.5215880274772644,
+        "mae": 97.22309112548828,
+        "mase": 1.0963467359542847,
+        "bias": 6.275993347167969,
+        "bias_log": 0.0612659826874733
+      }
+    },
+    {
+      "model": "seasonal_naive",
+      "label": "Seasonal naive (same weekday)",
+      "complexity": 1,
+      "rmsle": 0.5207623243331909,
+      "mae": 74.45639292399089,
+      "mase": 0.9501059850056967,
+      "bias": -6.2138112386067705,
+      "rmsle_all_folds": 0.5229662209749222,
+      "rmsle_by_fold": [
+        0.529577910900116,
+        0.5234994888305664,
+        0.5176185369491577,
+        0.5211689472198486
+      ],
+      "test": {
+        "rmsle": 0.6170403957366943,
+        "mae": 96.53538513183594,
+        "mase": 1.1609063148498535,
+        "bias": 1.9146299362182617,
+        "bias_log": -0.03626282140612602
+      }
+    },
+    {
+      "model": "ets",
+      "label": "ETS (top 30) + seasonal naive",
+      "complexity": 2,
+      "rmsle": 0.5208242138226827,
+      "mae": 76.84053548177083,
+      "mase": 0.952023963133494,
+      "bias": -6.22707986831665,
+      "rmsle_all_folds": 0.5231067091226578,
+      "rmsle_by_fold": [
+        0.529954195022583,
+        0.5233820676803589,
+        0.5176684856414795,
+        0.5214220881462097
+      ],
+      "test": {
+        "rmsle": 0.6169543266296387,
+        "mae": 95.87885284423828,
+        "mase": 1.1609188318252563,
+        "bias": 4.22946310043335,
+        "bias_log": -0.03571248799562454
+      }
+    },
+    {
+      "model": "last_value",
+      "label": "Last value",
+      "complexity": 0,
+      "rmsle": 0.5930776000022888,
+      "mae": 127.70331319173177,
+      "mase": 1.2132585048675537,
+      "bias": -50.499646504720054,
+      "rmsle_all_folds": 0.5993790775537491,
+      "rmsle_by_fold": [
+        0.6182835102081299,
+        0.5860856771469116,
+        0.6050710678100586,
+        0.5880760550498962
+      ],
+      "test": {
+        "rmsle": 0.6594842076301575,
+        "mae": 207.5057830810547,
+        "mase": 1.6619293689727783,
+        "bias": 163.4700927734375,
+        "bias_log": 0.1640833616256714
+      }
+    }
+  ],
+  "leaderboard_note": "Backtest numbers are means over folds 2-4 (the folds the stack can be scored on). RMSLE is on log1p(sales); MAE/MASE/bias are in sales units on scored rows.",
+  "chosen_model": "lightgbm",
+  "reason": "Stack (0.3900) is better than the best single model (0.3938) but by less than 1%, so the simpler option is kept. Global LightGBM has the lowest backtest RMSLE (0.3938).",
+  "selection_rule": "Stack only if it beats the best single model and all baselines by > 1% on mean backtest RMSLE; within 1% -> simpler.",
+  "blend_weights": {
+    "lightgbm": 0.8518789213740069,
+    "ets": 0.0,
+    "seasonal_naive": 0.14812107862599314
+  },
+  "blend_weights_by_fold": {
+    "fold_2": {
+      "lightgbm": 0.8258403834206783,
+      "ets": 0.0,
+      "seasonal_naive": 0.17415961657932172
+    },
+    "fold_3": {
+      "lightgbm": 0.8488890099826669,
+      "ets": 0.0,
+      "seasonal_naive": 0.1511109900173331
+    },
+    "fold_4": {
+      "lightgbm": 0.8526864919046766,
+      "ets": 0.0,
+      "seasonal_naive": 0.14731350809532343
+    }
+  },
+  "test_scores": {
+    "last_value": {
+      "rmsle": 0.6594842076301575,
+      "mae": 207.5057830810547,
+      "mase": 1.6619293689727783,
+      "bias": 163.4700927734375,
+      "bias_log": 0.1640833616256714
+    },
+    "seasonal_naive": {
+      "rmsle": 0.6170403957366943,
+      "mae": 96.53538513183594,
+      "mase": 1.1609063148498535,
+      "bias": 1.9146299362182617,
+      "bias_log": -0.03626282140612602
+    },
+    "mean_28": {
+      "rmsle": 0.5215880274772644,
+      "mae": 97.22309112548828,
+      "mase": 1.0963467359542847,
+      "bias": 6.275993347167969,
+      "bias_log": 0.0612659826874733
+    },
+    "ets": {
+      "rmsle": 0.6169543266296387,
+      "mae": 95.87885284423828,
+      "mase": 1.1609188318252563,
+      "bias": 4.22946310043335,
+      "bias_log": -0.03571248799562454
+    },
+    "lightgbm": {
+      "rmsle": 0.39995377605663335,
+      "mae": 66.5191737442388,
+      "mase": 0.8769172831743083,
+      "bias": 7.457383095241075,
+      "bias_log": 0.02032906999798303
+    },
+    "stack": {
+      "rmsle": 0.4019835429417973,
+      "mae": 66.69011302188606,
+      "mase": 0.8639917182375132,
+      "bias": 4.795171741618352,
+      "bias_log": 0.011946618108859882
+    },
+    "simple_average": {
+      "rmsle": 0.5023411857733648,
+      "mae": 78.9374168404962,
+      "mase": 1.0014358348988535,
+      "bias": 1.2409452702002612,
+      "bias_log": -0.017215413403568466
+    }
+  },
+  "chosen_test_scores": {
+    "rmsle": 0.39995377605663335,
+    "mae": 66.5191737442388,
+    "mase": 0.8769172831743083,
+    "bias": 7.457383095241075,
+    "bias_log": 0.02032906999798303
+  },
+  "feature_importance_top20": [
+    {
+      "feature": "roll_mean_7",
+      "gain": 51627508.052987576,
+      "share": 0.7720677168202195
+    },
+    {
+      "feature": "roll_mean_56",
+      "gain": 6617376.220533609,
+      "share": 0.09896008431559668
+    },
+    {
+      "feature": "lag_21",
+      "gain": 2882221.6051003933,
+      "share": 0.04310241454489488
+    },
+    {
+      "feature": "family",
+      "gain": 833402.8207478523,
+      "share": 0.012463189436645495
+    },
+    {
+      "feature": "promo_mean_7",
+      "gain": 550050.0921709538,
+      "share": 0.008225768293199742
+    },
+    {
+      "feature": "dom",
+      "gain": 485980.53700232506,
+      "share": 0.007267634983221637
+    },
+    {
+      "feature": "oil_lag16",
+      "gain": 369899.05057144165,
+      "share": 0.005531685068656603
+    },
+    {
+      "feature": "lag_16",
+      "gain": 363704.2784218788,
+      "share": 0.005439044850871431
+    },
+    {
+      "feature": "month",
+      "gain": 363622.862817049,
+      "share": 0.005437827314668251
+    },
+    {
+      "feature": "lag_28",
+      "gain": 346280.0628423691,
+      "share": 0.0051784730191640335
+    },
+    {
+      "feature": "lag_364",
+      "gain": 336198.2943379879,
+      "share": 0.00502770440211789
+    },
+    {
+      "feature": "lag_35",
+      "gain": 324987.048197031,
+      "share": 0.004860044921015796
+    },
+    {
+      "feature": "weekofyear",
+      "gain": 279498.60385489464,
+      "share": 0.00417978432565854
+    },
+    {
+      "feature": "promo_mean_28",
+      "gain": 248697.94884848595,
+      "share": 0.0037191734559075037
+    },
+    {
+      "feature": "roll_mean_28",
+      "gain": 234547.11816000938,
+      "share": 0.0035075537215296915
+    },
+    {
+      "feature": "roll_std_56",
+      "gain": 194957.41701459885,
+      "share": 0.0029155063552000833
+    },
+    {
+      "feature": "roll_mean_14",
+      "gain": 144099.84021759033,
+      "share": 0.0021549526372020068
+    },
+    {
+      "feature": "onpromotion",
+      "gain": 136256.5591518879,
+      "share": 0.002037659660392801
+    },
+    {
+      "feature": "dow",
+      "gain": 103857.26021838188,
+      "share": 0.001553141741602409
+    },
+    {
+      "feature": "cluster",
+      "gain": 102989.85708642006,
+      "share": 0.001540170091780203
+    }
+  ],
+  "lightgbm": {
+    "params": {
+      "objective": "regression",
+      "metric": "rmse",
+      "learning_rate": 0.1,
+      "num_leaves": 63,
+      "min_data_in_leaf": 200,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "bagging_freq": 1,
+      "lambda_l2": 1.0,
+      "max_bin": 255,
+      "verbose": -1,
+      "seed": 42
+    },
+    "train_rows": 2275614,
+    "val_rows": 49896,
+    "best_iteration": 262,
+    "features": [
+      "dow",
+      "dom",
+      "month",
+      "weekofyear",
+      "payday",
+      "holiday_national",
+      "holiday_regional",
+      "holiday_local",
+      "is_holiday",
+      "lag_16",
+      "lag_21",
+      "lag_28",
+      "lag_35",
+      "lag_364",
+      "roll_mean_7",
+      "roll_std_7",
+      "roll_mean_14",
+      "roll_std_14",
+      "roll_mean_28",
+      "roll_std_28",
+      "roll_mean_56",
+      "roll_std_56",
+      "onpromotion",
+      "promo_mean_7",
+      "promo_mean_28",
+      "oil_lag16",
+      "family",
+      "store_type",
+      "cluster"
+    ],
+    "categorical": [
+      "family",
+      "store_type",
+      "cluster"
+    ]
+  },
+  "ets": {
+    "series": "top 30 by sales in the last 364 days before the forecast origin",
+    "history_days": 364,
+    "model": "damped additive trend, additive weekly seasonality",
+    "others": "seasonal naive"
+  },
+  "training_seconds": 175.6,
+  "library_versions": {
+    "python": "3.12.10",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "lightgbm": "4.7.0",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.6.1"
+  }
+}

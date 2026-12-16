@@ -47,3 +47,28 @@ export function aggregate(points: { label: string; value: number }[], by: "daily
   }
   return [...map.entries()].map(([label, value]) => ({ label, value }));
 }
+
+/** "+12.3%" / "-4.0%" with an explicit sign; "—" when missing. */
+export const fmtDelta = (pct: number | null | undefined) =>
+  pct == null || !isFinite(pct) ? "—" : `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
+
+/** Percent change from `before` to `after`; null when it can't be computed. */
+export const pctChange = (after: number, before: number) => (before ? (after / before - 1) * 100 : null);
+
+/** Simple moving average; the first `window-1` points are null so the line starts late rather than lying. */
+export function movingAverage(values: number[], window: number): (number | null)[] {
+  return values.map((_, i) => (i + 1 < window ? null : values.slice(i + 1 - window, i + 1).reduce((s, v) => s + v, 0) / window));
+}
+
+/** Average sales per weekday (Mon..Sun) from dated points. */
+export function weekdayPattern(points: { label: string; value: number }[]) {
+  const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const sum = new Array<number>(7).fill(0), n = new Array<number>(7).fill(0);
+  for (const p of points) {
+    const d = new Date(p.label);
+    if (isNaN(d.getTime())) continue;
+    const i = (d.getDay() + 6) % 7;
+    sum[i]! += p.value; n[i]! += 1;
+  }
+  return names.map((day, i) => ({ day, value: n[i] ? sum[i]! / n[i]! : 0, days: n[i]! }));
+}

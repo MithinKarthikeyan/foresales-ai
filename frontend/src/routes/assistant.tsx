@@ -42,6 +42,13 @@ function Assistant() {
   const ctrl = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
+  // A question typed into the command palette (Ctrl+K) arrives through sessionStorage.
+  useEffect(() => {
+    const q = sessionStorage.getItem("foresales.pendingQuestion");
+    if (q) { sessionStorage.removeItem("foresales.pendingQuestion"); void send(q); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
 
   // Typewriter reveal for the latest assistant message
@@ -89,7 +96,7 @@ function Assistant() {
         <div className="relative flex items-center gap-3">
           <div className="relative"><LogoMark className="h-11 w-11" /><span className="absolute -bottom-0.5 -right-0.5"><StatusDot state={ai} /></span></div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight">ForeSales <span className="text-fire">AI</span></h1>
+            <h1 className="font-display text-lg font-semibold tracking-tight">ForeSales <span className="text-fire">AI</span></h1>
             <p className="text-xs text-muted-foreground">AI-powered sales intelligence · Google Gemini</p>
           </div>
         </div>
@@ -140,7 +147,7 @@ function Assistant() {
           {busy && (
             <div className="flex gap-3">
               <div className="grid h-8 w-8 place-items-center rounded-lg bg-fire"><Bot className="h-4 w-4 text-primary-foreground" /></div>
-              <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm border border-glass-border bg-surface px-4 py-3">
+              <div className="flex items-center gap-1 animate-sheen rounded-2xl rounded-tl-sm border border-glass-border bg-surface px-4 py-3" role="status">
                 {[0, 1, 2].map((i) => <span key={i} className="animate-typing h-1.5 w-1.5 rounded-full bg-ember" style={{ animationDelay: `${i * 0.15}s` }} />)}
                 <span className="ml-2 text-xs text-muted-foreground">Thinking…</span>
               </div>

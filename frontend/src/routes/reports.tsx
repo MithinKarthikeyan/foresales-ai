@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { Download, Printer, Sparkles } from "lucide-react";
 import { Panel, PageHeader, Loading, ErrorState, Empty, GhostButton, FireButton } from "@/components/foresales/ui";
-import { useCategories, useSummary } from "@/hooks/use-foresales";
+import { TrendChart } from "@/components/foresales/charts";
+import { useCategories, useSummary, useTrends } from "@/hooks/use-foresales";
 import { api, toForecast } from "@/services/api";
 import { downloadCsv, fmtDate, fmtMoney, fmtNum } from "@/lib/format";
 
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/reports")({
 function Reports() {
   const s = useSummary();
   const c = useCategories();
+  const t = useTrends();
   const f = useMutation({ mutationFn: async () => toForecast(await api.forecast(14)) });
   const total = (c.data?.points ?? []).reduce((a, b) => a + b.value, 0);
 
@@ -29,6 +31,10 @@ function Reports() {
       <PageHeader title="Reports & Export" subtitle={`Generated ${new Date().toLocaleString()}`}>
         <GhostButton onClick={() => window.print()} className="no-print"><Printer className="h-3.5 w-3.5" /> Print</GhostButton>
       </PageHeader>
+
+      <Panel title="Daily sales trend" subtitle="2D chart (the 3D scenes are hidden when printing)" action={<GhostButton className="no-print h-8" disabled={!t.data?.points.length} onClick={() => downloadCsv("daily-sales.csv", t.data!.points.map((p) => ({ date: p.label, sales: p.value })))}><Download className="h-3.5 w-3.5" /> CSV</GhostButton>}>
+        {t.isLoading ? <Loading /> : t.isError ? <ErrorState error={t.error} onRetry={() => t.refetch()} /> : t.data?.points.length ? <TrendChart data={t.data.points} height={220} /> : <Empty />}
+      </Panel>
 
       <Panel title="Sales Summary Report" action={<GhostButton className="no-print h-8" disabled={!s.data} onClick={() => downloadCsv("sales-summary.csv", s.data!.raw.map(([k, v]) => ({ metric: k, value: v })))}><Download className="h-3.5 w-3.5" /> CSV</GhostButton>}>
         {s.isLoading ? <Loading /> : s.isError ? <ErrorState error={s.error} /> : (
@@ -49,7 +55,7 @@ function Reports() {
         )}
       </Panel>
 
-      <Panel title="14-Day Forecast Report" subtitle="Model estimates from historical data" action={<div className="no-print flex gap-2">
+      <Panel title="14-Day Forecast Report" subtitle="Model estimates from historical data. Predicted, not actual." action={<div className="no-print flex gap-2">
         <FireButton className="h-8 px-3 text-xs" onClick={() => f.mutate()} disabled={f.isPending}><Sparkles className="h-3.5 w-3.5" />{f.isPending ? "Running…" : "Generate"}</FireButton>
         <GhostButton className="h-8" disabled={!f.data?.length} onClick={() => downloadCsv("forecast-14d.csv", f.data!.map((p) => ({ date: p.label, predicted_sales: p.value })))}><Download className="h-3.5 w-3.5" /> CSV</GhostButton>
       </div>}>

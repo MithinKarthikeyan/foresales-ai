@@ -21,9 +21,22 @@ dist/
 .vite/
 
 # ---- Large dataset (keep your own copy of the original) ----
-backend/data/eligible_sales.csv
 
 # ---- Editor and OS files ----
 .vscode/
 .DS_Store
 Thumbs.db
+
+# ---- Uploaded user datasets (session data) ----
+backend/.uploads/
+
+# ---- Kaggle Favorita raw + processed data ----
+backend/data/external/
+backend/data/processed/
+backend/data/auth.db
+backend/data/auth_secret
+frontend/.output/
+frontend/.wrangler/
+frontend/.nitro/
+.cloudflare.env
+frontend/screenshots/
