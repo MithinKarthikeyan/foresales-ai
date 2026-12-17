@@ -212,6 +212,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [bottom, setBottom] = useState<number | null>(null);
   const report = useCallback((b: number) => setBottom((old) => (old === b ? old : b)), []);
   useEffect(() => { setMobile(false); }, [path]);
+  useEffect(() => {
+    const open = () => setPalette(true);
+    window.addEventListener("foresales:palette", open);
+    return () => window.removeEventListener("foresales:palette", open);
+  }, []);
   const guess = path === "/" ? 540 : 230;
   const height = (bottom ?? guess) + HERO_OVERLAP;
 
