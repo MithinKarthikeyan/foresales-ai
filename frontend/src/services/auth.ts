@@ -1,15 +1,8 @@
 /** Login token handling. The token lives in sessionStorage: it is gone when the tab closes. */
 import { getApiBaseUrl } from "./api";
 
-const KEY = "foresales.token";
-const EVT = "foresales:auth";
-
-export const getToken = () => (typeof window === "undefined" ? null : sessionStorage.getItem(KEY));
-export function setToken(t: string | null) {
-  if (t) sessionStorage.setItem(KEY, t); else sessionStorage.removeItem(KEY);
-  window.dispatchEvent(new Event(EVT));
-}
-export const onAuthChange = (cb: () => void) => { window.addEventListener(EVT, cb); return () => window.removeEventListener(EVT, cb); };
+export { authHeaders, getToken, onAuthChange, setToken, signOut, takeSignOutReason } from "./session";
+import { authHeaders, handleUnauthorized } from "./session";
 
 export type AuthConfig = { required: boolean; registration_open: boolean; approval_required?: boolean };
 export type Role = "user" | "admin";
@@ -36,10 +29,10 @@ export const authApi = {
 /** Authenticated JSON call used by the admin page. */
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${getApiBaseUrl()}${path}`, {
-    method, headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken() ?? ""}` }, body: body === undefined ? null : JSON.stringify(body),
+    method, headers: { "Content-Type": "application/json", ...authHeaders() }, body: body === undefined ? null : JSON.stringify(body),
   });
   const j = (await res.json().catch(() => ({}))) as { detail?: unknown };
-  if (res.status === 401) setToken(null);               // session ended (suspended, deleted, password changed)
+  handleUnauthorized(res.status, j.detail);            // session ended (suspended, deleted, password changed)
   if (!res.ok) throw new Error(typeof j.detail === "string" ? j.detail : `Request failed (${res.status})`);
   return j as T;
 }

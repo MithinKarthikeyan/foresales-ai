@@ -3,6 +3,8 @@
  * Response schemas are inspected at runtime and normalized tolerantly; nothing
  * is invented when a field is missing.
  */
+import { authHeaders, handleUnauthorized } from "./session";
+
 const DEFAULT_URL = (import.meta.env["VITE_API_BASE_URL"] as string | undefined) || "http://127.0.0.1:8000";
 const URL_KEY = "foresales.apiBaseUrl";
 const CHAT_KEY = "foresales.chatPath";
@@ -29,24 +31,16 @@ export class ApiError extends Error {
   }
 }
 
-const authHeader = (): Record<string, string> => {
-  const t = typeof window === "undefined" ? null : sessionStorage.getItem("foresales.token");
-  return t ? { Authorization: `Bearer ${t}` } : {};
-};
-
 async function request<T = unknown>(path: string, init?: RequestInit & { timeoutMs?: number | undefined }): Promise<T> {
   const url = `${getApiBaseUrl()}${path}`;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), init?.timeoutMs ?? 20000);
   try {
-    const res = await fetch(url, { ...init, signal: init?.signal ?? ctrl.signal, headers: { "Content-Type": "application/json", ...authHeader(), ...init?.headers } });
+    const res = await fetch(url, { ...init, signal: init?.signal ?? ctrl.signal, headers: { "Content-Type": "application/json", ...authHeaders(), ...init?.headers } });
     const text = await res.text();
     let body: unknown = text;
     try { body = text ? JSON.parse(text) : null; } catch { /* plain text */ }
-    if (res.status === 401 && typeof window !== "undefined" && sessionStorage.getItem("foresales.token")) {
-      sessionStorage.removeItem("foresales.token");          // expired or invalid: back to the sign-in screen
-      window.dispatchEvent(new Event("foresales:auth"));
-    }
+    handleUnauthorized(res.status, typeof body === "object" && body && "detail" in body ? (body as { detail: unknown }).detail : undefined);
     if (!res.ok) {
       const detail = typeof body === "object" && body && "detail" in body ? JSON.stringify((body as { detail: unknown }).detail) : String(text).slice(0, 300);
       throw new ApiError(`Backend returned ${res.status} for ${path}`, res.status, detail);

@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { ApiError, getApiBaseUrl } from "./api";
+import { authHeaders, handleUnauthorized } from "./session";
 
 const SESSION_KEY = "foresales.session";
 const ACTIVE_KEY = "foresales.activeDataset";
@@ -68,12 +69,17 @@ export type SegmentResult = {
 };
 export type ProductRow = { product: string; revenue: number; share: number; abc: string; quantity?: number; profit?: number; growth_pct?: number | null };
 
-async function call<T>(path: string, init?: RequestInit & { json?: unknown; timeoutMs?: number }): Promise<T> {
+/** Headers for every dataset call: the browser session id plus the login token.
+ *  Content-Type is only set for JSON bodies; for FormData the browser sets it (with the boundary). */
+export function workspaceHeaders(json: boolean): Record<string, string> {
+  return { "X-Session-Id": getSessionId(), ...authHeaders(), ...(json ? { "Content-Type": "application/json" } : {}) };
+}
+
+export async function call<T>(path: string, init?: RequestInit & { json?: unknown; timeoutMs?: number }): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), init?.timeoutMs ?? 60000);
-  const headers: Record<string, string> = { "X-Session-Id": getSessionId() };
-  let body = init?.body;
-  if (init?.json !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(init.json); }
+  const headers = workspaceHeaders(init?.json !== undefined);
+  const body = init?.json !== undefined ? JSON.stringify(init.json) : init?.body;
   try {
     const res = await fetch(`${getApiBaseUrl()}${path}`, { ...init, body: body ?? null, headers, signal: ctrl.signal });
     const text = await res.text();
@@ -81,6 +87,7 @@ async function call<T>(path: string, init?: RequestInit & { json?: unknown; time
     try { data = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
     if (!res.ok) {
       const detail = typeof data === "object" && data && "detail" in data ? (data as { detail: unknown }).detail : text.slice(0, 300);
+      handleUnauthorized(res.status, detail);
       throw new ApiError(typeof detail === "string" ? detail : `Request failed (${res.status})`, res.status, typeof detail === "string" ? undefined : JSON.stringify(detail));
     }
     return data as T;
@@ -119,5 +126,18 @@ export const ws = {
   forecast: (id: string, days: number, tune: boolean) => call<ForecastResult>(`/datasets/${id}/forecast?days=${days}&tune=${tune}`, { timeoutMs: 240000 }),
   anomalies: (id: string) => call<AnomalyResult>(`/datasets/${id}/anomalies`),
   segments: (id: string) => call<SegmentResult>(`/datasets/${id}/segments`),
-  reportUrl: (id: string, ext: "pdf" | "xlsx", ai: boolean) => `${getApiBaseUrl()}/datasets/${id}/report.${ext}?ai=${ai}&session=${getSessionId()}`,
+  /** Download a PDF/Excel report. A plain link cannot send the login token, so fetch it and save the file. */
+  downloadReport: async (id: string, ext: "pdf" | "xlsx", ai: boolean) => {
+    const res = await fetch(`${getApiBaseUrl()}/datasets/${id}/report.${ext}?ai=${ai}`, { headers: workspaceHeaders(false) });
+    if (!res.ok) {
+      const j = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      handleUnauthorized(res.status, j.detail);
+      throw new ApiError(typeof j.detail === "string" ? j.detail : `Report failed (${res.status})`, res.status);
+    }
+    const name = /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? `foresales-report.${ext}`;
+    const url = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
 };

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole } from "lucide-react";
 import { Logo } from "./Logo";
 import { FireButton, Glass } from "./ui";
-import { authApi, getToken, onAuthChange, setToken } from "@/services/auth";
+import { authApi, getToken, onAuthChange, setToken, takeSignOutReason } from "@/services/auth";
 
 const useToken = () => useSyncExternalStore(onAuthChange, getToken, () => null);
 
@@ -24,7 +24,7 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(() => takeSignOutReason());
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const input = "h-10 w-full rounded-lg border border-input bg-muted px-3 text-sm outline-none focus:border-primary/50";

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { FileSpreadsheet, FileText } from "lucide-react";
+import { FileSpreadsheet, FileText, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader, Panel, Glass } from "@/components/foresales/ui";
 import { DatasetGuard } from "@/components/foresales/workspace";
 import { ws } from "@/services/workspace";
@@ -14,19 +15,24 @@ const CONTENTS = ["Dataset overview", "Data-quality summary", "Key performance i
 
 function Report({ id }: { id: string }) {
   const [ai, setAi] = useState(true);
+  const [busy, setBusy] = useState<"pdf" | "xlsx" | null>(null);
+  const download = async (ext: "pdf" | "xlsx") => {
+    setBusy(ext);
+    try { await ws.downloadReport(id, ext, ai); } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+  };
   const link = "group flex items-center gap-4 rounded-2xl border border-glass-border bg-glass p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-glow";
   return (
     <div className="animate-rise">
       <PageHeader title="Reports" subtitle="Generated from the dataset you have open, using the same calculations as the dashboard, so the numbers match." />
       <div className="grid gap-4 md:grid-cols-2">
-        <a href={ws.reportUrl(id, "pdf", ai)} download className={link}>
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-fire shadow-glow"><FileText className="h-6 w-6 text-primary-foreground" /></span>
+        <button type="button" onClick={() => download("pdf")} disabled={busy !== null} aria-busy={busy === "pdf"} className={`${link} text-left disabled:opacity-60`}>
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-fire shadow-glow">{busy === "pdf" ? <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" /> : <FileText className="h-6 w-6 text-primary-foreground" />}</span>
           <span><span className="block text-base font-medium">Download PDF report</span><span className="text-xs text-muted-foreground">Readable summary to share. Takes a few seconds to build.</span></span>
-        </a>
-        <a href={ws.reportUrl(id, "xlsx", ai)} download className={link}>
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-fire shadow-glow"><FileSpreadsheet className="h-6 w-6 text-primary-foreground" /></span>
+        </button>
+        <button type="button" onClick={() => download("xlsx")} disabled={busy !== null} aria-busy={busy === "xlsx"} className={`${link} text-left disabled:opacity-60`}>
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-fire shadow-glow">{busy === "xlsx" ? <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" /> : <FileSpreadsheet className="h-6 w-6 text-primary-foreground" />}</span>
           <span><span className="block text-base font-medium">Download Excel workbook</span><span className="text-xs text-muted-foreground">One sheet per topic, ready for your own analysis.</span></span>
-        </a>
+        </button>
       </div>
       <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
         <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} className="accent-[var(--primary)]" /> Include AI-written recommendations (falls back to rule-based if AI is unavailable)
