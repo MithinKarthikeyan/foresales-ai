@@ -10,9 +10,9 @@ import { downloadCsv, fmtDate, fmtMoney, fmtNum } from "@/lib/format";
 export const Route = createFileRoute("/reports")({
   head: () => ({
     meta: [
-      { title: "Reports & Export — ForeSales" },
+      { title: "Demo sales report — ForeSales" },
       { name: "description", content: "Printable sales, category and forecast reports with CSV export." },
-      { property: "og:title", content: "ForeSales Reports" },
+      { property: "og:title", content: "ForeSales demo sales report" },
       { property: "og:description", content: "Generate reports from real backend responses." },
     ],
   }),
@@ -28,7 +28,7 @@ function Reports() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Reports & Export" subtitle={`Generated ${new Date().toLocaleString()}`}>
+      <PageHeader title="Demo sales report" subtitle={`Generated ${new Date().toLocaleString()}`}>
         <GhostButton onClick={() => window.print()} className="no-print"><Printer className="h-3.5 w-3.5" /> Print</GhostButton>
       </PageHeader>
 

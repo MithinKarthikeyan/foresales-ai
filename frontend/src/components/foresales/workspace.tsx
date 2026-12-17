@@ -198,8 +198,8 @@ export function FilterBar({ options, filters, onChange }: { options: FilterOptio
 }
 
 export function Badge({ tone = "muted", children }: { tone?: "muted" | "ok" | "warn" | "bad" | "fire"; children: ReactNode }) {
-  const c = { muted: "bg-muted text-muted-foreground", ok: "bg-success/15 text-success", warn: "bg-warning/15 text-warning", bad: "bg-primary/15 text-primary", fire: "bg-fire text-primary-foreground" }[tone];
-  return <span className={cn("inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium", c)}>{children}</span>;
+  const c = { muted: "bg-muted text-muted-foreground", ok: "bg-ok-soft text-ok-ink", warn: "bg-warn-soft text-warn-ink", bad: "bg-danger-soft text-danger-ink", fire: "bg-fire text-white" }[tone];
+  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-[11.5px] font-medium", c)}>{children}</span>;
 }
 
 export const bytes = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);

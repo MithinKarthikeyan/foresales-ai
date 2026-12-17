@@ -7,7 +7,7 @@ import { DatasetGuard } from "@/components/foresales/workspace";
 import { ws } from "@/services/workspace";
 
 export const Route = createFileRoute("/report")({
-  head: () => ({ meta: [{ title: "Reports — ForeSales" }, { name: "description", content: "Download a PDF or Excel report built from your dataset." }] }),
+  head: () => ({ meta: [{ title: "Dataset report — ForeSales" }, { name: "description", content: "Download a PDF or Excel report built from your dataset." }] }),
   component: () => <DatasetGuard>{(id) => <Report id={id} />}</DatasetGuard>,
 });
 
@@ -23,7 +23,7 @@ function Report({ id }: { id: string }) {
   const link = "group flex items-center gap-4 rounded-2xl border border-glass-border bg-glass p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-glow";
   return (
     <div className="animate-rise">
-      <PageHeader title="Reports" subtitle="Generated from the dataset you have open, using the same calculations as the dashboard, so the numbers match." />
+      <PageHeader title="Dataset report" subtitle="Generated from the dataset you have open, using the same calculations as the dashboard, so the numbers match." />
       <div className="grid gap-4 md:grid-cols-2">
         <button type="button" onClick={() => download("pdf")} disabled={busy !== null} aria-busy={busy === "pdf"} className={`${link} text-left disabled:opacity-60`}>
           <span className="grid h-12 w-12 place-items-center rounded-xl bg-fire shadow-glow">{busy === "pdf" ? <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" /> : <FileText className="h-6 w-6 text-primary-foreground" />}</span>

@@ -3,7 +3,8 @@ import { AlertTriangle, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Inbox, Re
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { fmtDelta } from "@/lib/format";
-import { CountUp } from "./motion";
+import { LedNumber } from "./Led";
+import { OnDarkCtx, useHeroAnchor, useOnDark } from "./hero";
 
 export function Glass({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("glass", className)}>{children}</div>;
@@ -11,11 +12,11 @@ export function Glass({ className, children }: { className?: string; children: R
 
 export function Panel({ title, subtitle, action, className, children }: { title: string; subtitle?: string | undefined; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <Glass className={cn("p-5", className)}>
+    <Glass className={cn("p-5 md:p-6", className)}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium tracking-tight">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
+          <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
+          {subtitle && <p className="mt-0.5 text-[13px] text-muted-foreground">{subtitle}</p>}
         </div>
         {action}
       </div>
@@ -24,57 +25,90 @@ export function Panel({ title, subtitle, action, className, children }: { title:
   );
 }
 
-export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+/** One big real number on the right of a compact page header. */
+export type HeaderLed = { text: string | null | undefined; label: string; loading?: boolean };
+
+/**
+ * Compact dark header: page title on the left, one LED number on the right.
+ * Children are the page's actions; they get their on-dark look automatically.
+ */
+export function PageHeader({ title, subtitle, children, led, eyebrow }: { title: string; subtitle?: string; children?: ReactNode; led?: HeaderLed | undefined; eyebrow?: string }) {
+  const ref = useHeroAnchor<HTMLDivElement>();
   return (
-    <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight md:text-[28px]">{title}</h1>
-        {subtitle && <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">{subtitle}</p>}
+    <OnDarkCtx.Provider value={true}>
+      <div ref={ref} className="hero-scrim flex flex-col gap-5 pb-7 pt-7 text-white md:flex-row md:items-end md:justify-between md:pt-9 lg:px-2">
+        <div className="min-w-0">
+          {eyebrow && <div className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--hero-muted)]">{eyebrow}</div>}
+          <h1 className="text-[28px] font-bold leading-[1.05] tracking-[-0.035em] text-white md:text-[40px]">{title}</h1>
+          {subtitle && <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-[var(--hero-muted)]">{subtitle}</p>}
+          {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
+        </div>
+        {led && (
+          <div className="shrink-0 text-left md:text-right">
+            <div className="text-[12.5px] font-medium text-[var(--hero-muted)]">{led.label}</div>
+            {led.loading ? <div className="mt-2 h-10 w-36 animate-pulse rounded-lg bg-white/10 md:ml-auto" /> :
+              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1 text-[38px] text-white md:text-[52px]" />}
+          </div>
+        )}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
-    </div>
+    </OnDarkCtx.Provider>
+  );
+}
+
+/** Small rounded square holding an icon (KPI cards, list rows). */
+export function IconChip({ icon: Icon, className }: { icon: React.ElementType; className?: string }) {
+  return <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-muted text-foreground/80", className)}><Icon className="h-[18px] w-[18px]" aria-hidden /></span>;
+}
+
+export type Tone = "info" | "danger" | "warn" | "ok" | "neutral";
+const TONE: Record<Tone, string> = {
+  info: "bg-info-soft text-info-ink", danger: "bg-danger-soft text-danger-ink", warn: "bg-warn-soft text-warn-ink",
+  ok: "bg-ok-soft text-ok-ink", neutral: "bg-muted text-muted-foreground",
+};
+/** Soft status pill: Rising / Watch / Falling / Live... */
+export function StatusPill({ tone = "neutral", dot, children, className }: { tone?: Tone; dot?: boolean; children: ReactNode; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium", TONE[tone], className)}>
+      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}{children}
+    </span>
   );
 }
 
 export function Kpi({ label, value, hint, icon: Icon, loading, numeric, format, delta, deltaLabel }: {
   label: string; value: string; hint: string; icon: React.ElementType; loading?: boolean;
-  /** When given, the number counts up and `format` renders it. `value` is then only the fallback. */
+  /** When given, `format(numeric)` is the LED text. `value` is then only the fallback. */
   numeric?: number | null | undefined; format?: ((n: number) => string) | undefined;
   /** Percent change vs the previous period (null/undefined hides it). */ delta?: number | null | undefined; deltaLabel?: string | undefined;
 }) {
+  const text = numeric != null && format ? format(numeric) : value;
   return (
-    <Glass className="group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-fire opacity-10 blur-2xl transition-opacity group-hover:opacity-25" />
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
-        <span className="grid h-8 w-8 place-items-center rounded-lg border border-glass-border bg-muted">
-          <Icon className="h-4 w-4 text-ember" aria-hidden />
-        </span>
-      </div>
-      {loading ? <div className="skeleton mt-4 h-8 w-32" /> : (
-        <div className="num mt-3 text-2xl font-semibold md:text-[1.7rem]">
-          {numeric != null && format ? <CountUp value={numeric} format={format} /> : value}
+    <Glass className="card-lift relative flex h-full min-h-[148px] flex-col justify-between gap-4 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[15px] font-semibold tracking-tight">{label}</div>
+          <p className="mt-0.5 text-[12.5px] text-muted-foreground">{delta != null && deltaLabel ? deltaLabel : hint}</p>
         </div>
-      )}
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
         {delta != null && isFinite(delta) && (
-          <span className={cn("num inline-flex items-center gap-0.5 font-medium", delta >= 0 ? "text-success" : "text-primary")}>
+          <StatusPill tone={delta >= 0 ? "ok" : "danger"} className="num">
             {delta >= 0 ? <ArrowUp className="h-3 w-3" aria-hidden /> : <ArrowDown className="h-3 w-3" aria-hidden />}{fmtDelta(delta)}
-          </span>
+          </StatusPill>
         )}
-        <span>{delta != null && deltaLabel ? deltaLabel : hint}</span>
-      </p>
+      </div>
+      <div className="flex items-end justify-between gap-3">
+        <IconChip icon={Icon} />
+        {loading ? <div className="skeleton h-9 w-32" /> : <LedNumber text={text} label={`${label}: ${text}`} className="text-[30px] text-foreground sm:text-[34px]" />}
+      </div>
     </Glass>
   );
 }
 
 /** Marks anything that is a model estimate, never actual data. */
 export function PredictedBadge({ className, children = "Predicted" }: { className?: string; children?: ReactNode }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded-full border border-dashed border-predict/60 bg-predict/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-predict", className)}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-1 rounded-full border border-dashed border-info-ink/40 bg-info-soft px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-info-ink", className)}>{children}</span>;
 }
 
 export function StatusDot({ state }: { state: "ok" | "warn" | "down" | "loading" }) {
-  const c = { ok: "bg-success", warn: "bg-warning", down: "bg-primary", loading: "bg-muted-foreground animate-pulse-dot" }[state];
+  const c = { ok: "bg-success", warn: "bg-warning", down: "bg-destructive", loading: "bg-muted-foreground animate-pulse-dot" }[state];
   return <span className={cn("inline-block h-2 w-2 rounded-full", c, state === "ok" && "shadow-[0_0_8px_var(--success)]")} />;
 }
 
@@ -93,7 +127,7 @@ export function ErrorState({ error, onRetry, className }: { error: unknown; onRe
   const e = error as ApiError;
   return (
     <div className={cn("flex min-h-40 flex-col items-center justify-center gap-2 px-4 text-center", className)}>
-      <AlertTriangle className="h-5 w-5 text-primary" />
+      <AlertTriangle className="h-5 w-5 text-destructive" />
       <p className="text-sm font-medium">{e?.message || "Something went wrong"}</p>
       {e?.detail && <p className="max-w-md break-words font-mono text-[11px] text-muted-foreground">{e.detail}</p>}
       <p className="text-xs text-muted-foreground">Check that the FastAPI server is running and CORS allows this origin.</p>
@@ -116,25 +150,29 @@ export function Empty({ label = "No data returned", className }: { label?: strin
 
 export function FireButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} className={cn("inline-flex items-center justify-center gap-2 rounded-lg bg-fire px-4 py-2 text-sm font-medium text-primary-foreground shadow-glow transition-all hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
+    <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-full bg-fire px-5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgb(194_65_12/0.8)] transition-all hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
       {children}
     </button>
   );
 }
 
 export function GhostButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const dark = useOnDark();
   return (
-    <button {...p} className={cn("inline-flex items-center justify-center gap-2 rounded-lg border border-glass-border bg-muted px-3.5 py-2 text-sm text-foreground transition-colors hover:border-primary/40 hover:bg-accent disabled:opacity-50", className)}>
+    <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-50",
+      dark ? "border-white/15 bg-white/10 text-white hover:bg-white/20" : "border-border bg-card text-foreground hover:bg-accent", className)}>
       {children}
     </button>
   );
 }
 
 export function Segmented<T extends string | number>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  const dark = useOnDark();
   return (
-    <div className="inline-flex rounded-lg border border-glass-border bg-muted p-0.5">
+    <div className={cn("inline-flex flex-wrap rounded-full border p-1", dark ? "border-white/15 bg-white/10" : "border-border bg-muted")} role="group">
       {options.map((o) => (
-        <button key={String(o.value)} onClick={() => onChange(o.value)} className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition-all", value === o.value ? "bg-fire text-primary-foreground shadow-glow" : "text-muted-foreground hover:text-foreground")}>
+        <button key={String(o.value)} onClick={() => onChange(o.value)} aria-pressed={value === o.value}
+          className={cn("rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-all", value === o.value ? "bg-fire text-white" : dark ? "text-white/80 hover:text-white" : "text-muted-foreground hover:text-foreground")}>
           {o.label}
         </button>
       ))}
@@ -144,7 +182,7 @@ export function Segmented<T extends string | number>({ value, options, onChange 
 
 export function DataNotice({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-warning/30 bg-warning/5 px-4 py-3 text-xs text-warning">
+    <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[color-mix(in_srgb,var(--warn-ink)_18%,transparent)] bg-warn-soft px-4 py-3 text-[12.5px] text-warn-ink shadow-[var(--shadow-card)]">
       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
       <div className="leading-relaxed">{children}</div>
     </div>
@@ -176,13 +214,13 @@ export function DataTable<R extends Record<string, unknown>>({ rows, columns, pa
           {searchable && (
             <div className="relative flex-1 min-w-48">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="h-9 w-full rounded-lg border border-input bg-muted pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50" />
+              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="h-10 w-full rounded-full border border-input bg-muted pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50" />
             </div>
           )}
           {toolbar}
         </div>
       )}
-      <div className="overflow-x-auto rounded-xl border border-border">
+      <div className="overflow-x-auto rounded-2xl border border-border">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-muted text-left text-xs text-muted-foreground">

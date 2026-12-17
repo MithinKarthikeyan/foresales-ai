@@ -146,8 +146,9 @@
   color-scheme: light;
 }
 
-/* Dim variant (Settings > Theme > Dark). Same hero, darker frame and cards. */
-html.dark {
+/* Dim variant (Settings > Theme > Dark). Same hero, darker frame and cards.
+   Also usable on any element (class "dark") for dark islands: command palette, action card, 3D stage. */
+html.dark, .dark {
   --page: #0B0B0D;
   --frame: #141416;
   --background: #141416;

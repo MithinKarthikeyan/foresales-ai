@@ -9,7 +9,7 @@ export const PAGE_COMMANDS: PageCommand[] = [
   { to: "/categories", label: "Product Categories", keywords: "revenue ranking orbit" },
   { to: "/explorer", label: "Data Explorer", keywords: "table rows search" },
   { to: "/model", label: "Model Performance", keywords: "accuracy leaderboard mae mape" },
-  { to: "/reports", label: "Reports & Export", keywords: "csv print download" },
+  { to: "/reports", label: "Demo sales report", keywords: "reports export csv print download amazon" },
   { to: "/settings", label: "Settings", keywords: "backend url 3d theme" },
   { to: "/admin", label: "Admin (users)", keywords: "approve suspend delete password users" },
   { to: "/upload", label: "Upload & datasets", keywords: "csv excel your data" },
@@ -17,7 +17,7 @@ export const PAGE_COMMANDS: PageCommand[] = [
   { to: "/insights", label: "AI insights", keywords: "gemini summary" },
   { to: "/analyst", label: "AI analyst", keywords: "ask your data" },
   { to: "/predict", label: "Forecast & ML (your data)", keywords: "anomaly segments" },
-  { to: "/report", label: "Reports (your data)", keywords: "pdf excel" },
+  { to: "/report", label: "Dataset report (your data)", keywords: "reports pdf excel download" },
 ];
 
 /** Case-insensitive match on label or keywords; every typed word must appear. */
