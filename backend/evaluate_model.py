@@ -19,6 +19,7 @@ from main import DAILY_FILE, METRICS_FILE, create_next_day_features, load_foreca
 
 HORIZON = 14
 WINDOWS = 3
+BAND_LEVEL = 0.8
 
 # Days the data does not fully cover. They are dropped before scoring and must
 # be the final days, so the lag features of the days before them stay valid.
@@ -50,6 +51,39 @@ def error_metrics(actual, predicted):
         "mae": float(np.mean(np.abs(miss))),
         "rmse": float(np.sqrt(np.mean(miss ** 2))),
         "mape": float(np.mean(np.abs(miss) / actual) * 100),
+    }
+
+
+def prediction_band(actual, predicted, level=BAND_LEVEL):
+    """Split-conformal band from backtest misses, as ratios to apply to a forecast.
+
+    Each miss is log(actual / predicted). The band's edges are the order
+    statistics a split-conformal interval uses, so with n misses it is valid
+    when future misses look like past ones. Ratios keep the band above zero.
+    """
+    actual = np.asarray(actual, dtype=float)
+    predicted = np.asarray(predicted, dtype=float)
+    ok = (actual > 0) & (predicted > 0)
+    misses = np.sort(np.log(actual[ok] / predicted[ok]))
+    n = len(misses)
+    tail = (1 - level) / 2
+    lo_k = int(np.floor((n + 1) * tail + 1e-9))    # 1-based order statistic; 1e-9 absorbs float error
+    hi_k = int(np.ceil((n + 1) * (1 - tail) - 1e-9))
+    if n < 10 or lo_k < 1 or hi_k > n:
+        raise ValueError(f"Need more backtest days for a {level:.0%} band (have {n}).")
+    inside = (misses >= misses[lo_k - 1]) & (misses <= misses[hi_k - 1])
+    return {
+        "level": level,
+        "lower_ratio": float(np.exp(misses[lo_k - 1])),
+        "upper_ratio": float(np.exp(misses[hi_k - 1])),
+        "misses_used": n,
+        "backtest_coverage": float(inside.mean()),
+        "method": (
+            f"Split-conformal: the {lo_k}th and {hi_k}th of {n} backtest misses, measured as "
+            "actual / predicted over every forecast day of the rolling backtest. The forecast "
+            "is multiplied by these ratios. Same width for every day ahead, because there are "
+            "too few backtest days to measure each day ahead on its own."
+        ),
     }
 
 
@@ -153,6 +187,7 @@ def run_backtest(daily, saved_model, feature_cols):
         "horizon_days": HORIZON,
         "windows": windows,
         "summary": summary,
+        "interval": prediction_band(pooled["actual"], pooled["model"]["model"]),
     }
 
 
@@ -246,6 +281,9 @@ def main():
           f"scored on {holdout['tested_on']['first_date']} to {holdout['tested_on']['last_date']} ({holdout['tested_on']['days']} days)")
     print_scores("Saved model, one step ahead:", holdout["one_step_ahead"])
     print_scores("Saved model, forecast from its last training day:", holdout["forecast_from_last_training_day"])
+    band = result["interval"]
+    print(f"{band['level']:.0%} band: x{band['lower_ratio']:.3f} to x{band['upper_ratio']:.3f} "
+          f"from {band['misses_used']} backtest days")
     print(f"Saved {METRICS_FILE}")
 
 

@@ -187,6 +187,17 @@ def load_forecast_model():
     return model, feature_cols
 
 
+def load_forecast_band():
+    """The 80% band ratios saved by evaluate_model.py, or None if not computed yet."""
+    try:
+        band = json.loads(METRICS_FILE.read_text(encoding="utf-8")).get("interval")
+    except (OSError, ValueError):
+        return None
+    if not band or not {"lower_ratio", "upper_ratio", "level"} <= set(band):
+        return None
+    return band
+
+
 def create_next_day_features(history, next_date):
     """Create features matching the original training pipeline."""
     if len(history) < 14:
@@ -227,6 +238,7 @@ def forecast_sales(
 
         history = daily["Sales"].astype(float).tolist()
         last_date = daily["Date"].max()
+        band = load_forecast_band()
 
         if len(history) < 14:
             raise ValueError(
@@ -259,10 +271,14 @@ def forecast_sales(
             prediction = float(model.predict(input_data)[0])
             prediction = max(0.0, prediction)
 
-            forecasts.append({
+            row = {
                 "date": next_date.strftime("%Y-%m-%d"),
                 "predicted_sales": round(prediction, 2),
-            })
+            }
+            if band:
+                row["lower"] = round(prediction * band["lower_ratio"], 2)
+                row["upper"] = round(prediction * band["upper_ratio"], 2)
+            forecasts.append(row)
 
             # Use each prediction as history for the next day.
             history.append(prediction)
@@ -276,9 +292,14 @@ def forecast_sales(
                 sum(row["predicted_sales"] for row in forecasts),
                 2,
             ),
+            "interval": (
+                {k: band[k] for k in ("level", "method", "misses_used", "backtest_coverage") if k in band}
+                if band else None
+            ),
             "note": (
                 "Predictions are estimates, not actual sales. "
                 "Forecasts use recursive predictions."
+                + (f" lower/upper give a {band['level']:.0%} band from backtest misses." if band else "")
             ),
         }
 
