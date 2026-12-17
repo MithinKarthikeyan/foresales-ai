@@ -6,18 +6,21 @@
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-led: "Doto", "JetBrains Mono", ui-monospace, monospace;
   --color-predict: var(--predict);
   --color-predict-foreground: var(--predict-foreground);
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 4px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 2px);
-  --radius-2xl: calc(var(--radius) + 6px);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-frame: var(--frame);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -54,168 +57,228 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  /* Status pairs: soft background + readable text (each text colour >= 4.5:1 on its background). */
+  --color-info-soft: var(--info-soft);
+  --color-info-ink: var(--info-ink);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-ink: var(--ok-ink);
+  --color-ink: var(--ink);
+  --color-orange: var(--orange);
+  --color-orange-vivid: var(--orange-vivid);
+  --color-hero-text: var(--hero-text);
+  --color-hero-muted: var(--hero-muted);
 }
 
-/* ForeSales — obsidian, fire, glass. Dark first; html.light overrides below. */
+/* ForeSales: light grey page, one rounded app frame, white cards, warm dark hero, orange accent.
+   Light is the default; html.dark is the "dim" variant. */
 :root {
-  --radius: 1rem;
-  --background: oklch(0.13 0.006 270);      /* #08090C */
-  --surface: oklch(0.175 0.008 270);        /* #101116 */
-  --foreground: oklch(0.97 0.003 286);      /* #F5F5F7 */
-  --card: oklch(1 0 0 / 4.5%);
-  --card-foreground: var(--foreground);
-  --popover: oklch(0.175 0.008 270);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.65 0.235 23);          /* #FF303B */
-  --primary-foreground: oklch(0.99 0 0);
-  --ember: oklch(0.72 0.19 50);             /* #FF7A18 */
-  --secondary: oklch(1 0 0 / 6%);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(1 0 0 / 5%);
-  --muted-foreground: oklch(0.68 0.015 270); /* #9699A5 */
-  --accent: oklch(1 0 0 / 7%);
-  --accent-foreground: var(--foreground);
-  --destructive: oklch(0.65 0.235 23);
-  --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.8 0.16 155);           /* #39D98A */
-  --warning: oklch(0.85 0.14 80);           /* #FFC857 */
-  --glass: oklch(1 0 0 / 4.5%);
-  --glass-border: oklch(1 0 0 / 10%);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.65 0.235 23 / 60%);
-  --chart-1: oklch(0.65 0.235 23);
-  --chart-2: oklch(0.72 0.19 50);
-  --chart-3: oklch(0.85 0.14 80);
-  --chart-4: oklch(0.55 0.18 15);
-  --chart-5: oklch(0.68 0.015 270);
-  --sidebar: oklch(0.15 0.007 270);         /* #0B0C10 */
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(1 0 0 / 6%);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: oklch(1 0 0 / 7%);
+  --radius: 1.5rem;                       /* 24px cards */
+  --page: #E7E7EA;
+  --frame: #F3F3F5;
+  --background: #F3F3F5;
+  --surface: #FFFFFF;
+  --foreground: #111113;
+  --ink: #111113;
+  --card: #FFFFFF;
+  --card-foreground: #111113;
+  --popover: #FFFFFF;
+  --popover-foreground: #111113;
+  --orange: #C2410C;                      /* fills with white text: 5.2:1 */
+  --orange-vivid: #F2650A;                /* decoration only, never carries text */
+  --primary: var(--orange);
+  --primary-foreground: #FFFFFF;
+  --ember: #C2410C;
+  --secondary: #F0F0F2;
+  --secondary-foreground: #111113;
+  --muted: #F0F0F2;
+  --muted-foreground: #5F5F67;            /* 6.1:1 on white, 5.6:1 on the frame */
+  --accent: #EAEAED;
+  --accent-foreground: #111113;
+  --destructive: #B42318;
+  --destructive-foreground: #FFFFFF;
+  --success: #1F7A3F;
+  --warning: #8A5300;
+  --glass: #FFFFFF;
+  --glass-border: rgb(17 17 19 / 0.06);
+  --border: rgb(17 17 19 / 0.08);
+  --input: rgb(17 17 19 / 0.12);
+  --ring: rgb(194 65 12 / 0.55);
+  --chart-1: #F2650A;
+  --chart-2: #2F5BD3;
+  --chart-3: #D99A2B;
+  --chart-4: #1F7A3F;
+  --chart-5: #8E8E96;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #111113;
+  --sidebar-primary: var(--orange);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F0F0F2;
+  --sidebar-accent-foreground: #111113;
+  --sidebar-border: rgb(17 17 19 / 0.08);
   --sidebar-ring: var(--ring);
 
-  --predict: oklch(0.82 0.13 205);            /* cyan: forecasts only */
-  --predict-foreground: oklch(0.2 0.03 220);
-  --gradient-fire: linear-gradient(135deg, var(--primary) 0%, var(--ember) 100%);
-  --shadow-glass: 0 1px 0 0 oklch(1 0 0 / 5%) inset, 0 20px 40px -24px oklch(0 0 0 / 70%);
-  --shadow-glow: 0 0 0 1px oklch(0.65 0.235 23 / 35%), 0 10px 40px -10px oklch(0.65 0.235 23 / 45%);
+  --info-soft: #E8EEFF;   --info-ink: #2B4FC4;
+  --danger-soft: #FDECEC; --danger-ink: #B42318;
+  --warn-soft: #FFF4D6;   --warn-ink: #8A5300;
+  --ok-soft: #E4F4E9;     --ok-ink: #1F7A3F;
+
+  --predict: #2F5BD3;                     /* forecasts only: 5.9:1 on white */
+  --predict-foreground: #FFFFFF;
+
+  /* Hero: warm charcoal into an amber glow. Text sits on a scrim, see .hero-scrim. */
+  --hero-base: #14100E;
+  --hero-mid: #2B1E16;
+  --hero-glow: #C9A46A;
+  --hero-ember: #8A5A2B;
+  --hero-text: #FFFFFF;
+  --hero-muted: #EDE4DA;
+  --surface-dark: #0F0F11;
+
+  --gradient-fire: linear-gradient(0deg, var(--orange), var(--orange));
+  --shadow-card: 0 1px 2px rgb(17 17 19 / 0.04), 0 8px 24px -12px rgb(17 17 19 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(17 17 19 / 0.06), 0 18px 40px -16px rgb(17 17 19 / 0.22);
+  --shadow-glass: var(--shadow-card);
+  --shadow-glow: var(--shadow-card);
+  color-scheme: light;
+}
+
+/* Dim variant (Settings > Theme > Dark). Same hero, darker frame and cards. */
+html.dark {
+  --page: #0B0B0D;
+  --frame: #141416;
+  --background: #141416;
+  --surface: #1C1C1F;
+  --foreground: #F4F4F5;
+  --ink: #F4F4F5;
+  --card: #1C1C1F;
+  --card-foreground: #F4F4F5;
+  --popover: #1C1C1F;
+  --popover-foreground: #F4F4F5;
+  --orange: #C2410C;
+  --orange-vivid: #FF7A2E;
+  --ember: #FF8A4C;                       /* orange text on dark: 7.3:1 */
+  --secondary: #26262A;
+  --secondary-foreground: #F4F4F5;
+  --muted: #26262A;
+  --muted-foreground: #A6A6AE;
+  --accent: #2C2C31;
+  --accent-foreground: #F4F4F5;
+  --destructive: #F97066;
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --glass: #1C1C1F;
+  --glass-border: rgb(255 255 255 / 0.07);
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.12);
+  --chart-1: #FF7A2E;
+  --chart-2: #7C9CFF;
+  --chart-3: #F2C14E;
+  --chart-4: #4ADE80;
+  --chart-5: #8E8E96;
+  --sidebar: #1C1C1F;
+  --sidebar-foreground: #F4F4F5;
+  --sidebar-accent: #26262A;
+  --sidebar-accent-foreground: #F4F4F5;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --info-soft: rgb(124 156 255 / 0.14);  --info-ink: #A9BEFF;
+  --danger-soft: rgb(249 112 102 / 0.14); --danger-ink: #FCA49C;
+  --warn-soft: rgb(251 191 36 / 0.14);   --warn-ink: #FCD679;
+  --ok-soft: rgb(74 222 128 / 0.14);     --ok-ink: #86EFAC;
+  --predict: #7C9CFF;
+  --predict-foreground: #0B0B0D;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 28px -16px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 22px 44px -18px rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { background-color: var(--color-background); }
+  html { background-color: var(--page); }
   body {
-    background-color: var(--color-background);
+    background-color: var(--page);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: "cv11", "ss01";
   }
-  ::selection { background: oklch(0.65 0.235 23 / 35%); }
+  ::selection { background: rgb(242 101 10 / 0.25); }
 }
 
+/* Cards: white, big radius, soft shadow. ("glass" kept as the class name so every page restyles.) */
 @utility glass {
-  background: var(--glass);
+  background: var(--card);
   border: 1px solid var(--glass-border);
-  border-radius: 1.125rem;
-  box-shadow: var(--shadow-glass);
-  backdrop-filter: blur(16px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
 }
-@utility bg-fire { background-image: var(--gradient-fire); }
-@utility text-fire {
-  background-image: var(--gradient-fire);
-  background-clip: text;
-  color: transparent;
+@utility card-lift {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 }
-@utility shadow-glow { box-shadow: var(--shadow-glow); }
-@utility ambient {
-  background:
-    radial-gradient(600px 400px at 85% -10%, oklch(0.65 0.235 23 / 12%), transparent 70%),
-    radial-gradient(500px 380px at 10% 110%, oklch(0.72 0.19 50 / 8%), transparent 70%),
-    var(--background);
+@utility bg-fire { background-color: var(--orange); }
+@utility text-fire { color: var(--ember); }
+@utility shadow-glow { box-shadow: var(--shadow-card); }
+@utility shadow-lift { box-shadow: var(--shadow-lift); }
+@utility ambient { background: var(--page); }
+@utility num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+@utility font-led { font-family: var(--font-led); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; line-height: 1; }
+@utility surface-dark { background-color: var(--surface-dark); color: #F4F4F5; }
+
+/* The warm hero. The gradient drifts slowly (see .hero-drift); text gets a scrim for AA contrast. */
+@utility hero-bg {
+  background-color: var(--hero-base);
+  background-image:
+    radial-gradient(60% 90% at 62% 55%, rgb(201 164 106 / 0.55), transparent 70%),
+    radial-gradient(45% 80% at 85% 20%, rgb(138 90 43 / 0.55), transparent 70%),
+    radial-gradient(70% 120% at 15% 100%, rgb(66 40 26 / 0.9), transparent 70%),
+    linear-gradient(160deg, var(--hero-base) 0%, var(--hero-mid) 55%, #3A2818 100%);
+  background-size: 140% 140%, 140% 140%, 100% 100%, 100% 100%;
+  background-position: 50% 50%, 50% 50%, 0 0, 0 0;
+  color: var(--hero-text);
 }
-@utility num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+@keyframes hero-drift {
+  0%   { background-position: 40% 40%, 60% 50%, 0 0, 0 0; }
+  50%  { background-position: 60% 60%, 40% 40%, 0 0, 0 0; }
+  100% { background-position: 40% 40%, 60% 50%, 0 0, 0 0; }
+}
+@utility hero-drift { animation: hero-drift 24s ease-in-out infinite; }
+@utility hero-scrim { text-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 0 24px rgb(20 16 14 / 0.55); }
 
 @keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
 @utility animate-pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
 @keyframes typing { 0%,80%,100% { transform: translateY(0); opacity:.4 } 40% { transform: translateY(-3px); opacity:1 } }
 @utility animate-typing { animation: typing 1.2s ease-in-out infinite; }
 
-@media print {
-  aside, header, .no-print { display: none !important; }
-  body, html { background: white !important; color: black !important; }
-  .glass { background: white !important; border-color: #ddd !important; box-shadow: none !important; }
-}
-
-/* ---- Motion (workspace pages). All of it is disabled for reduced-motion users. ---- */
+/* ---- Motion. All of it is off for reduced-motion users and with the Motion toggle off. ---- */
 @keyframes rise-in { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 @utility animate-rise { animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes sheen { from { background-position: -200% 0 } to { background-position: 200% 0 } }
-@utility animate-sheen { background-image: linear-gradient(110deg, transparent 30%, oklch(1 0 0 / 8%) 50%, transparent 70%); background-size: 200% 100%; animation: sheen 2.2s linear infinite; }
+@utility animate-sheen { background-image: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.5) 50%, transparent 70%); background-size: 200% 100%; animation: sheen 2.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise, .animate-sheen { animation: none !important; }
-  .tilt { transform: none !important; }
+  .animate-rise, .animate-sheen, .hero-drift { animation: none !important; }
+  .tilt, .card-lift:hover { transform: none !important; }
 }
 
-
-/* ---- Light theme ---- */
-html.light {
-  --background: oklch(0.975 0.004 80);
-  --surface: oklch(1 0 0);
-  --foreground: oklch(0.2 0.015 270);
-  --card: oklch(1 0 0 / 70%);
-  --popover: oklch(1 0 0);
-  --primary: oklch(0.56 0.22 25);
-  --ember: oklch(0.62 0.18 50);
-  --secondary: oklch(0.2 0 0 / 5%);
-  --muted: oklch(0.2 0.01 270 / 5%);
-  --muted-foreground: oklch(0.45 0.015 270);
-  --accent: oklch(0.2 0.01 270 / 7%);
-  --success: oklch(0.5 0.14 155);
-  --warning: oklch(0.55 0.13 70);
-  --glass: oklch(1 0 0 / 72%);
-  --glass-border: oklch(0.2 0.01 270 / 12%);
-  --border: oklch(0.2 0.01 270 / 10%);
-  --input: oklch(0.2 0.01 270 / 16%);
-  --predict: oklch(0.5 0.12 220);
-  --predict-foreground: oklch(0.99 0 0);
-  --sidebar: oklch(0.99 0.003 80);
-  --sidebar-accent: oklch(0.2 0.01 270 / 6%);
-  --sidebar-border: oklch(0.2 0.01 270 / 9%);
-  --shadow-glass: 0 1px 0 0 oklch(1 0 0 / 60%) inset, 0 12px 30px -20px oklch(0.2 0.02 270 / 25%);
-}
-
-/* ---- Display type, grain, glow ---- */
-h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
-.font-mono, .num { font-family: var(--font-mono); font-feature-settings: "tnum"; }
+/* ---- Type ---- */
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.025em; }
+.font-mono { font-family: var(--font-mono); font-feature-settings: "tnum"; }
 .num { font-variant-numeric: tabular-nums; }
-@utility ambient {
-  background:
-    radial-gradient(700px 420px at 85% -10%, oklch(0.65 0.235 23 / 14%), transparent 70%),
-    radial-gradient(520px 380px at 8% 110%, oklch(0.72 0.19 50 / 9%), transparent 70%),
-    var(--background);
-}
-body::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.05; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-html.light body::before { opacity: 0.035; mix-blend-mode: multiply; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.skeleton { background: linear-gradient(100deg, var(--muted) 30%, oklch(1 0 0 / 10%) 50%, var(--muted) 70%); background-size: 200% 100%; animation: sheen 1.8s linear infinite; border-radius: 0.5rem; }
+.skeleton { background: linear-gradient(100deg, var(--muted) 30%, var(--accent) 50%, var(--muted) 70%); background-size: 200% 100%; animation: sheen 1.8s linear infinite; border-radius: 0.75rem; }
 html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 @utility text-predict { color: var(--predict); }
 @utility border-predict { border-color: var(--predict); }
 
+/* ---- Print ---- */
 @media print {
-  canvas, .no-print-3d, .print-hide { display: none !important; }
+  aside, header, .no-print, canvas, .no-print-3d, .print-hide { display: none !important; }
+  body, html { background: white !important; color: black !important; }
+  .glass { background: white !important; border-color: #ddd !important; box-shadow: none !important; break-inside: avoid; }
   .print-only { display: block !important; }
-  body::before { display: none; }
-  .glass { break-inside: avoid; }
 }
 .print-only { display: none; }

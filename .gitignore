@@ -40,3 +40,4 @@ frontend/.wrangler/
 frontend/.nitro/
 .cloudflare.env
 frontend/screenshots/
+frontend/design-ref/

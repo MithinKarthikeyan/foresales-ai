@@ -58,7 +58,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ForeSales — AI Sales Intelligence" },
       { name: "description", content: "AI-powered sales forecasting and analytics platform by MITHN." },
-      { name: "theme-color", content: "#08090C" },
+      { name: "theme-color", content: "#E7E7EA" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -67,10 +67,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Doto:wght@600;800;900&display=swap" },
     ],
   }),
-  scripts: () => [{ children: `try{var p=JSON.parse(localStorage.getItem("foresales.prefs")||"{}"),d=document.documentElement;if(p.theme==="light"){d.classList.remove("dark");d.classList.add("light");d.style.colorScheme="light"}if(p.motion===false)d.classList.add("no-motion")}catch(e){}` }],
+  scripts: () => [{ children: `try{var p=JSON.parse(localStorage.getItem("foresales.prefs")||"{}"),d=document.documentElement;if(p.v===2&&p.theme==="dark"){d.classList.remove("light");d.classList.add("dark");d.style.colorScheme="dark"}if(p.motion===false)d.classList.add("no-motion")}catch(e){}` }],
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -79,7 +79,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="light" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
