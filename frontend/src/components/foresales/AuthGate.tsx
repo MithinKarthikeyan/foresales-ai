@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole } from "lucide-react";
-import { Logo } from "./Logo";
-import { FireButton, Glass } from "./ui";
+import { Wordmark } from "./Logo";
+import { FireButton } from "./ui";
 import { authApi, getToken, onAuthChange, setToken, takeSignOutReason } from "@/services/auth";
 
 const useToken = () => useSyncExternalStore(onAuthChange, getToken, () => null);
@@ -27,7 +27,8 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   const [err, setErr] = useState<string | null>(() => takeSignOutReason());
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const input = "h-10 w-full rounded-lg border border-input bg-muted px-3 text-sm outline-none focus:border-primary/50";
+  // The card is always white (also in the dark theme), so its colours are fixed rather than theme tokens.
+  const input = "h-11 w-full rounded-xl border border-black/10 bg-[#F5F5F7] px-3.5 text-sm text-[#111113] outline-none focus:border-[#C2410C]/60 focus:bg-white";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,25 +42,34 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   };
 
   return (
-    <div className="ambient grid min-h-screen place-items-center p-4">
-      <Glass className="w-full max-w-sm p-6">
-        <Logo />
-        <h1 className="mt-6 flex items-center gap-2 text-xl font-semibold"><LockKeyhole className="h-4 w-4 text-ember" aria-hidden />{mode === "login" ? "Sign in" : "Create account"}</h1>
-        <form onSubmit={submit} className="mt-4 space-y-3" noValidate>
-          <div><label htmlFor="email" className="mb-1.5 block text-xs text-muted-foreground">Email</label>
-            <input id="email" type="email" autoComplete="email" required className={input} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-          <div><label htmlFor="password" className="mb-1.5 block text-xs text-muted-foreground">Password{mode === "register" && " (at least 10 characters)"}</label>
-            <input id="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 10 : undefined} className={input} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-          {notice && <p role="status" className="rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-xs text-foreground">{notice}</p>}
-          {err && <p role="alert" className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-foreground">{err}</p>}
-          <FireButton type="submit" className="w-full" disabled={busy || !email || !password}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</FireButton>
-        </form>
-        {registrationOpen && (
-          <button onClick={() => { setMode(mode === "login" ? "register" : "login"); setErr(null); }} className="mt-4 w-full text-center text-xs text-muted-foreground underline">
-            {mode === "login" ? "No account yet? Create one" : "Already have an account? Sign in"}
-          </button>
-        )}
-      </Glass>
+    <div className="hero-bg hero-drift relative grid min-h-screen place-items-center overflow-hidden p-4 sm:p-8">
+      <div className="grid w-full max-w-5xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <div className="hero-scrim text-white">
+          <Wordmark />
+          <h1 className="mt-8 text-[52px] font-bold leading-[0.95] tracking-[-0.045em] sm:text-[76px]">Fore<br />Sales</h1>
+          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[var(--hero-muted)]">Sales intelligence: understand performance, anticipate demand and make smarter decisions.</p>
+        </div>
+        <div className="w-full max-w-sm rounded-[28px] bg-white p-6 text-[#111113] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.7)] sm:p-7 lg:justify-self-end">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-10 w-10 place-items-center rounded-xl border border-black/10 bg-[#F0F0F2]"><LockKeyhole className="h-[18px] w-[18px]" aria-hidden /></span>
+            <div><h2 className="text-[18px] font-semibold tracking-tight">{mode === "login" ? "Sign in" : "Create account"}</h2><p className="text-[12.5px] text-[#5F5F67]">{mode === "login" ? "Use the account your admin gave you" : "An admin approves new accounts"}</p></div>
+          </div>
+          <form onSubmit={submit} className="mt-5 space-y-3.5" noValidate>
+            <div><label htmlFor="email" className="mb-1.5 block text-[12.5px] font-medium text-[#5F5F67]">Email</label>
+              <input id="email" type="email" autoComplete="email" required className={input} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+            <div><label htmlFor="password" className="mb-1.5 block text-[12.5px] font-medium text-[#5F5F67]">Password{mode === "register" && " (at least 10 characters)"}</label>
+              <input id="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "register" ? 10 : undefined} className={input} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+            {notice && <p role="status" className="rounded-xl bg-[#E4F4E9] px-3 py-2 text-[12.5px] text-[#1F7A3F]">{notice}</p>}
+            {err && <p role="alert" className="rounded-xl bg-[#FDECEC] px-3 py-2 text-[12.5px] text-[#B42318]">{err}</p>}
+            <FireButton type="submit" className="h-11 w-full" disabled={busy || !email || !password}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</FireButton>
+          </form>
+          {registrationOpen && (
+            <button onClick={() => { setMode(mode === "login" ? "register" : "login"); setErr(null); }} className="mt-4 w-full text-center text-[12.5px] text-[#5F5F67] underline">
+              {mode === "login" ? "No account yet? Create one" : "Already have an account? Sign in"}
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

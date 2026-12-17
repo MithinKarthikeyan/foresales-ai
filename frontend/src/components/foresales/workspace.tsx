@@ -4,7 +4,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Legend,
 import { Check, ChevronDown, Info, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fmtNum } from "@/lib/format";
-import { Glass, Panel, Loading, ErrorState, Empty, FireButton } from "./ui";
+import { Glass, Panel, Loading, ErrorState, Empty, FireButton, PageHeader } from "./ui";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDataset } from "@/hooks/use-workspace";
 import { setActiveDataset, type ChartSpec, type FilterOptions, type Filters, type Kpi } from "@/services/workspace";
@@ -21,22 +21,25 @@ const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(
 export function DatasetGuard({ children }: { children: (id: string) => ReactNode }) {
   const { id, data, isLoading, isError, error } = useDataset();
   if (!id) return <NoDataset />;
-  if (isLoading) return <Loading label="Opening dataset…" />;
+  if (isLoading) return <><PageHeader title="Your data" subtitle="Opening your dataset…" /><Glass className="p-6"><Loading label="Opening dataset…" /></Glass></>;
   if (isError || !data) {
     const gone = (error as { status?: number } | null)?.status === 404;
-    return gone ? <NoDataset expired onClear={() => setActiveDataset(null)} /> : <Glass className="p-6"><ErrorState error={error} /></Glass>;
+    return gone ? <NoDataset expired onClear={() => setActiveDataset(null)} /> : <><PageHeader title="Your data" /><Glass className="p-6"><ErrorState error={error} /></Glass></>;
   }
   return <>{children(id)}</>;
 }
 
 function NoDataset({ expired, onClear }: { expired?: boolean; onClear?: () => void }) {
   return (
-    <Glass className="mx-auto mt-10 max-w-lg p-8 text-center animate-rise">
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-fire shadow-glow"><Upload className="h-5 w-5 text-primary-foreground" /></div>
+    <>
+    <PageHeader eyebrow="Your data" title={expired ? "Dataset expired" : "No dataset open"} subtitle="These pages work on a CSV or Excel file you upload. Your file stays private to this browser session." />
+    <Glass className="mx-auto max-w-lg p-8 text-center animate-rise">
+      <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-fire"><Upload className="h-5 w-5 text-white" /></div>
       <h2 className="mt-4 text-lg font-semibold">{expired ? "That dataset is no longer available" : "No dataset selected"}</h2>
       <p className="mt-1.5 text-sm text-muted-foreground">{expired ? "Uploaded data is kept for a limited time. Upload it again to continue." : "Upload a CSV or Excel file (or try the demo) to see your analytics."}</p>
       <Link to="/upload" onClick={onClear}><FireButton className="mt-5">Go to upload</FireButton></Link>
     </Glass>
+    </>
   );
 }
 
@@ -76,7 +79,7 @@ export function KpiTile({ kpi }: { kpi: Kpi }) {
     <div style={{ perspective: 700 }}>
       <div ref={ref} onMouseMove={move} onMouseLeave={leave} className="tilt transition-transform duration-200 ease-out will-change-transform">
         <Glass className={cn("relative h-full overflow-hidden p-5", kpi.available ? "hover:border-primary/30" : "opacity-70")}>
-          {kpi.available && <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-fire opacity-10 blur-2xl" />}
+          
           <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{kpi.label}</div>
           {kpi.available && kpi.value != null ? (
             <div className="num mt-3 text-2xl font-semibold md:text-[1.7rem]"><CountUp value={kpi.value} format={fmtKpi(kpi)} /></div>

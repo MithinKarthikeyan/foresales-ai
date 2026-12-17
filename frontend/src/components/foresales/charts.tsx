@@ -70,7 +70,7 @@ export function WeeklyStack({ weeks, categories }: { weeks: string[]; categories
 
 export type ForecastRow = { label: string; actual?: number | undefined; predicted?: number | undefined; band?: [number, number] | undefined };
 
-/** Actual = warm solid line. Predicted = cyan dashed line, with an optional 80% band. Never styled alike. */
+/** Actual = warm solid line. Predicted = blue dashed line, with an optional 80% band. Never styled alike. */
 export function ForecastChart({ data, height = 300 }: { data: ForecastRow[]; height?: number }) {
   const hasBand = data.some((d) => d.band);
   return (

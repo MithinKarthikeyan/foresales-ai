@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BarChart3, Bot, FileCheck2, ShieldCheck, Sparkles, Trash2, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { Dropzone } from "@/components/foresales/Dropzone";
-import { FireButton, GhostButton, Glass, Loading } from "@/components/foresales/ui";
+import { FireButton, GhostButton, Glass, IconChip, Loading, PageHeader } from "@/components/foresales/ui";
 import { Badge, bytes } from "@/components/foresales/workspace";
 import { useDatasets } from "@/hooks/use-workspace";
 import { setActiveDataset, useActiveDataset, ws, type DatasetMeta } from "@/services/workspace";
@@ -44,44 +44,45 @@ function UploadPage() {
   const busy = upload.isPending || demo.isPending;
 
   return (
-    <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-3xl border border-glass-border">
-        {mounted && (
-          <Suspense fallback={null}>
-            <Scene3D energy={busy ? 1.2 : 0.45} className="pointer-events-none absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_70%_50%,black,transparent_75%)]" />
-          </Suspense>
-        )}
-        <div className="relative grid gap-8 p-6 md:p-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-          <div className="animate-rise">
-            <Badge tone="fire"><Sparkles className="mr-1 h-3 w-3" /> Universal sales analytics</Badge>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-5xl">Upload any sales data.<br /><span className="text-fire">Get answers.</span></h1>
-            <p className="mt-4 max-w-md text-sm text-muted-foreground md:text-base">Drop a CSV or Excel file. We detect your columns, check data quality, build the dashboard, explain it with AI and forecast what's next.</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-success" /> Your file stays private to this browser session</span>
-              <span>·</span><span>AI only sees summary numbers, never raw rows</span>
-            </div>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Universal sales analytics" title="Upload any sales data. Get answers."
+        subtitle="Drop a CSV or Excel file. We detect your columns, check data quality, build the dashboard, explain it with AI and forecast what's next."
+        led={{ text: list.data ? String(list.data.length) : null, label: "Datasets this session", loading: list.isLoading }}>
+        <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--hero-muted)]"><ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Your file stays private to this browser session</span>
+        <span className="text-[12.5px] text-[var(--hero-muted)]">· AI only sees summary numbers, never raw rows</span>
+      </PageHeader>
+
+      <section className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <Glass className="animate-rise p-5 md:p-6">
+          <Dropzone busy={busy} onFile={(f) => upload.mutate(f)} onReject={(m) => toast.error(m)} />
+          <div className="mt-3 text-center text-[13px] text-muted-foreground">
+            No file handy? <button disabled={busy} onClick={() => demo.mutate()} className="font-medium text-ember hover:underline disabled:opacity-50">Try the Amazon demo dataset</button>
           </div>
-          <div className="animate-rise [animation-delay:120ms]">
-            <Dropzone busy={busy} onFile={(f) => upload.mutate(f)} onReject={(m) => toast.error(m)} />
-            <div className="mt-3 text-center text-xs text-muted-foreground">
-              No file handy? <button disabled={busy} onClick={() => demo.mutate()} className="text-ember hover:underline disabled:opacity-50">Try the Amazon demo dataset</button>
-            </div>
+        </Glass>
+        <div className="dark relative hidden min-h-[260px] overflow-hidden rounded-[var(--radius)] bg-[radial-gradient(80%_90%_at_50%_0%,#2B1E16_0%,#121011_60%,#0B0B0D_100%)] p-6 text-white lg:block" aria-hidden>
+          {mounted && (
+            <Suspense fallback={null}>
+              <Scene3D energy={busy ? 1.2 : 0.45} className="pointer-events-none absolute inset-0 opacity-90" />
+            </Suspense>
+          )}
+          <div className="relative">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px]"><Sparkles className="h-3 w-3" />{busy ? "Reading your file…" : "Ready for your file"}</span>
           </div>
         </div>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((f) => (
-          <Glass key={f.t} className="animate-rise p-4">
-            <f.icon className="h-5 w-5 text-ember" />
-            <div className="mt-3 text-sm font-medium">{f.t}</div>
-            <p className="mt-1 text-xs text-muted-foreground">{f.d}</p>
+          <Glass key={f.t} className="card-lift animate-rise p-5">
+            <IconChip icon={f.icon} />
+            <div className="mt-3 text-[15px] font-semibold">{f.t}</div>
+            <p className="mt-1 text-[13px] text-muted-foreground">{f.d}</p>
           </Glass>
         ))}
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-medium">Your datasets</h2>
+        <h2 className="mb-3 text-[15px] font-semibold">Your datasets</h2>
         {list.isLoading ? <Loading /> : list.isError ? (
           <Glass className="p-4 text-sm text-muted-foreground">Can't reach the backend right now, so saved datasets can't be listed. Start it with <code className="font-mono text-xs">uvicorn main:app --port 8000</code>.</Glass>
         ) : !list.data?.length ? (

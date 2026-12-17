@@ -38,11 +38,11 @@ export function ThreeOrFallback({ scene, fallback, summary, height = 380, classN
   return (
     <div className={className}>
       {ready && use3D ? (
-        <div className="relative overflow-hidden rounded-xl border border-border bg-background/40" style={{ height: h }} role="img" aria-label={summary}>
+        <div className="dark relative overflow-hidden rounded-2xl border border-white/5 bg-[radial-gradient(80%_90%_at_50%_0%,#2B1E16_0%,#121011_60%,#0B0B0D_100%)] text-white" style={{ height: h }} role="img" aria-label={summary}>
           <Suspense fallback={<div className="skeleton h-full w-full" />}>{scene}</Suspense>
           {showToggle && (
             <button onClick={() => setPrefs({ fx3d: false })} aria-label="Switch to 2D chart"
-              className="print-hide absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border border-glass-border bg-background/70 px-2 py-1 text-[11px] text-muted-foreground backdrop-blur hover:text-foreground">
+              className="print-hide absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11.5px] text-white/80 backdrop-blur hover:bg-white/20 hover:text-white">
               <Square className="h-3 w-3" aria-hidden /> 2D
             </button>
           )}
@@ -51,7 +51,7 @@ export function ThreeOrFallback({ scene, fallback, summary, height = 380, classN
         <div>
           {ready && showToggle && prefs.fx3d === false && env.webgl && (
             <div className="mb-2 flex justify-end">
-              <button onClick={() => setPrefs({ fx3d: true })} aria-label="Switch to 3D view" className="inline-flex items-center gap-1 rounded-md border border-glass-border bg-muted px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground">
+              <button onClick={() => setPrefs({ fx3d: true })} aria-label="Switch to 3D view" className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[11.5px] text-muted-foreground hover:text-foreground">
                 <Box className="h-3 w-3" aria-hidden /> 3D
               </button>
             </div>

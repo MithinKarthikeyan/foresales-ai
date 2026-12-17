@@ -3,8 +3,8 @@ import { useMemo, useState } from "react";
 import { Activity, CalendarRange, Download, Hash, Wallet } from "lucide-react";
 import { Kpi, Panel, PageHeader, Loading, ErrorState, Empty, GhostButton, Segmented, DataTable } from "@/components/foresales/ui";
 import { TrendChart, WeekdayChart } from "@/components/foresales/charts";
-import { useCategories, useSummary, useTrends } from "@/hooks/use-foresales";
-import { aggregate, downloadCsv, fmtDate, fmtMoney, fmtNum, movingAverage, weekdayPattern } from "@/lib/format";
+import { useCategories, useDatasetKey, useSummary, useTrends } from "@/hooks/use-foresales";
+import { aggregate, downloadCsv, fmtCompact2 as compact2, fmtDate, fmtMoney, fmtNum, movingAverage, weekdayPattern } from "@/lib/format";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
@@ -22,6 +22,7 @@ function Analytics() {
   const trends = useTrends();
   const cats = useCategories();
   const summary = useSummary();
+  const dataset = useDatasetKey();
   const [agg, setAgg] = useState<"daily" | "weekly" | "monthly">("daily");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -37,7 +38,8 @@ function Analytics() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Sales Analytics" subtitle="Historical sales aggregated from raw transaction records.">
+      <PageHeader title="Sales Analytics" subtitle="Historical sales aggregated from raw transaction records."
+        led={{ text: filtered.length ? compact2(total, dataset !== "favorita") : null, loading: trends.isLoading, label: `Sales in range · ${filtered.length} days` }}>
         <GhostButton disabled={!series.length} onClick={() => downloadCsv(`sales-${agg}.csv`, series.map((p) => ({ period: p.label, sales: p.value })))}><Download className="h-3.5 w-3.5" /> Export CSV</GhostButton>
       </PageHeader>
 

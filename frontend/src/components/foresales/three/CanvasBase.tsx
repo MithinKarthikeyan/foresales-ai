@@ -10,10 +10,23 @@ export const useQuality = () => useContext(QualityCtx);
 
 const probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
 
-/** Read a CSS colour variable (oklch etc.) as a THREE.Color, so 3D uses the same tokens as the page. */
+/** Scenes always sit on a dark stage, so they read the dark palette from a hidden ".dark" element. */
+function stageProbe(): Element {
+  let el = document.querySelector("[data-scene-probe]");
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "dark";
+    el.setAttribute("data-scene-probe", "");
+    el.setAttribute("hidden", "");
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+/** Read a CSS colour variable as a THREE.Color, so 3D uses the same tokens as the page (dark-stage values). */
 export function cssColor(name: string, fallback = "#ff7a18"): THREE.Color {
   if (!probe || typeof document === "undefined") return new THREE.Color(fallback);
-  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const raw = getComputedStyle(stageProbe()).getPropertyValue(name).trim();
   probe.clearRect(0, 0, 1, 1);
   probe.fillStyle = "#000";
   probe.fillStyle = raw || fallback;
@@ -24,7 +37,7 @@ export function cssColor(name: string, fallback = "#ff7a18"): THREE.Color {
 
 /** Theme colours for scenes, refreshed when the light/dark class changes. */
 export function useSceneColors() {
-  const read = () => ({ primary: cssColor("--primary"), ember: cssColor("--ember"), predict: cssColor("--predict", "#5fd0e8"), muted: cssColor("--muted-foreground", "#999"), fg: cssColor("--foreground", "#fff") });
+  const read = () => ({ primary: cssColor("--orange-vivid"), ember: cssColor("--ember"), predict: cssColor("--predict", "#5fd0e8"), muted: cssColor("--muted-foreground", "#999"), fg: cssColor("--foreground", "#fff") });
   const [c, setC] = useState(read);
   useEffect(() => {
     const mo = new MutationObserver(() => setC(read()));

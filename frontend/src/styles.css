@@ -207,6 +207,8 @@ html.dark, .dark {
     font-feature-settings: "cv11", "ss01";
   }
   ::selection { background: rgb(242 101 10 / 0.25); }
+  /* In the base layer so a component's outline-none (e.g. a text box inside a pill that shows its own focus ring) can opt out. */
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
 
 /* Cards: white, big radius, soft shadow. ("glass" kept as the class name so every page restyles.) */
@@ -268,7 +270,6 @@ html.dark, .dark {
 h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.025em; }
 .font-mono { font-family: var(--font-mono); font-feature-settings: "tnum"; }
 .num { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .skeleton { background: linear-gradient(100deg, var(--muted) 30%, var(--accent) 50%, var(--muted) 70%); background-size: 200% 100%; animation: sheen 1.8s linear infinite; border-radius: 0.75rem; }
 html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

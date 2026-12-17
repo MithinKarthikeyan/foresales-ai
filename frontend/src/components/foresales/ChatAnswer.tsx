@@ -16,9 +16,9 @@ function fmtValue(value: unknown, format: ValueFormat): string {
 }
 
 const SOURCE = {
-  analytics: { label: "From your data", icon: Database, cls: "text-success" },
+  analytics: { label: "From your data", icon: Database, cls: "text-ok-ink" },
   ai: { label: "AI-generated", icon: Sparkles, cls: "text-ember" },
-  error: { label: "Error", icon: AlertTriangle, cls: "text-primary" },
+  error: { label: "Error", icon: AlertTriangle, cls: "text-danger-ink" },
 } as const;
 
 function Metrics({ items }: { items: MetricItem[] }) {

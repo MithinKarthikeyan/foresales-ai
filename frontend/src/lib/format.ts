@@ -4,6 +4,10 @@ export const fmtMoney = (n: number | null | undefined, compact = false) =>
 export const fmtNum = (n: number | null | undefined, compact = false) =>
   n == null ? "—" : new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2, notation: compact ? "compact" : "standard" }).format(n);
 
+/** Compact with up to 2 decimals for big LED numbers, e.g. ₹1.02Cr (money) or 32.39K (units). */
+export const fmtCompact2 = (n: number, money: boolean) =>
+  new Intl.NumberFormat("en-IN", { ...(money ? { style: "currency", currency: "INR" } : {}), notation: "compact", maximumFractionDigits: 2 }).format(n);
+
 export const fmtDate = (s: string | null | undefined) => {
   if (!s) return "—";
   const d = new Date(s);

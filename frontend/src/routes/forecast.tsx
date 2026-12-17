@@ -8,7 +8,7 @@ import { ForecastChart, type ForecastRow } from "@/components/foresales/charts";
 import { ThreeOrFallback } from "@/components/foresales/three/Gate";
 import { api, extractMetrics, toForecast, type FavoritaForecast } from "@/services/api";
 import { useDatasetKey, useExcludedDates, useTrends } from "@/hooks/use-foresales";
-import { downloadCsv, fmtDate, fmtMoney, fmtNum } from "@/lib/format";
+import { downloadCsv, fmtCompact2 as compact2, fmtDate, fmtMoney, fmtNum } from "@/lib/format";
 
 const Ribbon = lazy(() => import("@/components/foresales/three/Ribbon"));
 
@@ -78,13 +78,14 @@ function Forecast() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Forecast Studio" subtitle="Generate model estimates for the days after the end of your training data.">
+      <PageHeader title="Forecast Studio" subtitle="Generate model estimates for the days after the end of your training data."
+        led={{ text: stats ? compact2(stats.total, !fav) : m.isPending ? null : "—", loading: m.isPending, label: stats ? `Predicted total, ${pts.length} days` : "Predicted total (generate below)" }}>
         <PredictedBadge>Forecasts are predictions</PredictedBadge>
       </PageHeader>
 
       <DataNotice>
         {excluded.length > 0 && <span className="block pb-1">Left out of the history because the backend marks it incomplete: {excluded.map((e) => `${fmtDate(e.date)} (${e.reason})`).join(", ")}.</span>}
-        <strong>Historical dataset.</strong> Training data ends {lastHist ? fmtDate(lastHist) : "on the last date in the data"}. Everything in cyan is a model estimate for the dates returned by the backend, not actual sales.
+        <strong>Historical dataset.</strong> Training data ends {lastHist ? fmtDate(lastHist) : "on the last date in the data"}. Everything in blue is a model estimate for the dates returned by the backend, not actual sales.
       </DataNotice>
 
       <Panel title="Forecast controls" subtitle={`Choose a horizon between 1 and ${maxDays} days`}>
@@ -116,13 +117,13 @@ function Forecast() {
       {stats && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Kpi label="Total predicted" icon={Sigma} value={fmtMoney(stats.total, true)} numeric={stats.total} format={(n) => fmtMoney(n, true)} hint={`Across ${pts.length} forecast days`} />
-            <Kpi label="Highest predicted day" icon={ArrowUpRight} value={fmtMoney(stats.hi.value, true)} numeric={stats.hi.value} format={(n) => fmtMoney(n, true)} hint={fmtDate(stats.hi.label)} />
-            <Kpi label="Lowest predicted day" icon={ArrowDownRight} value={fmtMoney(stats.lo.value, true)} numeric={stats.lo.value} format={(n) => fmtMoney(n, true)} hint={fmtDate(stats.lo.label)} />
-            <Kpi label="Avg predicted / day" icon={TrendingUp} value={fmtMoney(stats.avg, true)} numeric={stats.avg} format={(n) => fmtMoney(n, true)} hint="Calculated from returned predictions" />
+            <Kpi label="Total predicted" icon={Sigma} value={compact2(stats.total, !fav)} numeric={stats.total} format={(n) => compact2(n, !fav)} hint={`Across ${pts.length} forecast days`} />
+            <Kpi label="Highest predicted day" icon={ArrowUpRight} value={compact2(stats.hi.value, !fav)} numeric={stats.hi.value} format={(n) => compact2(n, !fav)} hint={fmtDate(stats.hi.label)} />
+            <Kpi label="Lowest predicted day" icon={ArrowDownRight} value={compact2(stats.lo.value, !fav)} numeric={stats.lo.value} format={(n) => compact2(n, !fav)} hint={fmtDate(stats.lo.label)} />
+            <Kpi label="Avg predicted / day" icon={TrendingUp} value={compact2(stats.avg, !fav)} numeric={stats.avg} format={(n) => compact2(n, !fav)} hint="Calculated from returned predictions" />
           </div>
           <div className="grid gap-4 xl:grid-cols-3">
-            <Panel title="Forecast vs. recent history" subtitle={bands ? `Warm = actual, cyan dashed = predicted, shaded = ${Math.round((m.data?.band?.level ?? 0.8) * 100)}% range` : "Warm = actual, cyan dashed = predicted (this model gives no range)"} className="xl:col-span-2"
+            <Panel title="Forecast vs. recent history" subtitle={bands ? `Orange = actual, blue dashed = predicted, shaded = ${Math.round((m.data?.band?.level ?? 0.8) * 100)}% range` : "Orange = actual, blue dashed = predicted (this model gives no range)"} className="xl:col-span-2"
               action={<div className="flex items-center gap-2"><PredictedBadge />
                 <div className="inline-flex rounded-lg border border-glass-border bg-muted p-0.5 text-xs" role="tablist" aria-label="Chart view">
                   {(["3d", "2d"] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`rounded-md px-2.5 py-1 ${view === v ? "bg-fire text-primary-foreground" : "text-muted-foreground"}`}>{v.toUpperCase()}</button>)}

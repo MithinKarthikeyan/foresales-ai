@@ -1,4 +1,4 @@
-/** Forecast Ribbon: history as a warm solid tube, forecast as a cyan glowing tube, optional 80% band. */
+/** Forecast Ribbon: history as a warm solid tube, forecast as a blue glowing tube, optional 80% band. */
 import { OrbitControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";

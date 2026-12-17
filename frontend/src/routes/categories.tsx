@@ -40,13 +40,13 @@ function Categories() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Product Categories" subtitle="Revenue by category, as returned by your backend.">
+      <PageHeader title="Product Categories" subtitle="Revenue by category, as returned by your backend." led={{ text: points.length ? String(points.length) : null, loading: cats.isLoading, label: "Categories" }}>
         <GhostButton disabled={!rows.length} onClick={() => downloadCsv("categories.csv", rows)}><Download className="h-3.5 w-3.5" /> Export CSV</GhostButton>
       </PageHeader>
       {!points.length ? <Glass><Empty /></Glass> : (
         <>
           <Glass className="relative overflow-hidden p-6 shadow-glow">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-fire opacity-20 blur-3xl" />
+            
             <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-ember"><Crown className="h-3.5 w-3.5" /> Highest revenue category</div>
             <div className="mt-2 text-3xl font-semibold tracking-tight">{points[0]!.label}</div>
             <div className="num mt-1 text-sm text-muted-foreground">{fmtMoney(points[0]!.value)} · {((points[0]!.value / total) * 100).toFixed(1)}% of total</div>

@@ -74,7 +74,7 @@ function MenuTab({ label, items, path, badge }: { label: string; items: Item[]; 
   const active = items.some((i) => isActive(i.to, path));
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn("inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium outline-none transition-colors",
+      <DropdownMenuTrigger className={cn("inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70",
         active ? "bg-fire text-white" : "text-white/75 hover:bg-white/10 hover:text-white data-[state=open]:bg-white/10 data-[state=open]:text-white")}>
         {label}
         {badge != null && badge > 0 && <span className={countBadge}>{badge}</span>}
@@ -114,7 +114,7 @@ function DatasetPill({ className }: { className?: string }) {
   const prefs = usePrefs();
   const qc = useQueryClient();
   return (
-    <label className={cn(pill, "relative cursor-pointer pr-7", className)}>
+    <label className={cn(pill, "relative cursor-pointer pr-7 focus-within:ring-2 focus-within:ring-white/70", className)}>
       <span className="sr-only">Dataset</span>
       <select value={prefs.dataset} onChange={(e) => { setPrefs({ dataset: e.target.value as DatasetKey }); qc.invalidateQueries(); }}
         className="cursor-pointer appearance-none bg-transparent text-[13px] text-white outline-none [&>option]:text-black">

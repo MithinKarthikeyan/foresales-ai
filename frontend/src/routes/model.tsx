@@ -25,6 +25,7 @@ function Hint({ label }: { label: string }) {
   return <Tooltip><TooltipTrigger className="inline-flex items-center gap-1 underline decoration-dotted underline-offset-4">{label}<Info className="h-3 w-3" aria-hidden /></TooltipTrigger><TooltipContent className="max-w-60">{text}</TooltipContent></Tooltip>;
 }
 import { fmtDate, fmtMoney, fmtNum } from "@/lib/format";
+import { gaugeScale } from "@/lib/overview";
 
 export const Route = createFileRoute("/model")({
   head: () => ({
@@ -115,12 +116,15 @@ function Model() {
   const summary = useSummary();
   const metrics = useModelMetrics();
   const m = metrics.data;
+  const board = useLeaderboard();
+  const gauge = gaugeScale(board.data?.leaderboard ?? []);
   const forecast = m?.forecast["saved_model"];
   const beatsGuesses = !!m && !!forecast && Object.entries(m.forecast).every(([name, s]) => name === "saved_model" || forecast.mae <= s.mae);
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Model Performance" subtitle="How the forecasting model works and how well it predicts days it has not seen." />
+      <PageHeader title="Model Performance" subtitle="How the forecasting model works and how well it predicts days it has not seen."
+        led={{ text: gauge?.chosen ? (gauge.key === "mape" ? `${gauge.chosen.value.toFixed(1)}%` : gauge.chosen.value.toFixed(3)) : null, loading: board.isLoading, label: gauge ? `Backtest ${gauge.key.toUpperCase()} · lower is better` : "Backtest error" }} />
       <Leaderboard />
       <div className="grid gap-4 md:grid-cols-4">
         <Glass className="p-5"><div className="text-xs text-muted-foreground">Model</div><div className="mt-2 text-lg font-semibold">Random Forest Regressor</div><div className="mt-1 text-xs text-muted-foreground">scikit-learn ensemble of decision trees</div></Glass>

@@ -12,9 +12,8 @@ import { LedNumber } from "@/components/foresales/Led";
 import { TickTimeline, Waveform, Gauge, GAUGE_COLORS } from "@/components/foresales/decor";
 import { OnDarkCtx, useHeroAnchor } from "@/components/foresales/hero";
 import { TrendChart, CategoryBars, Donut, WeeklyStack } from "@/components/foresales/charts";
-import { useCategories, useCategoryWeekly, useHealth, useLeaderboard, useSummary, useTrends, useDatasetKey, useExcludedDates } from "@/hooks/use-foresales";
-import { api, type FavoritaForecast } from "@/services/api";
-import { fmtDate, fmtMoney, fmtNum, downloadCsv, pctChange, shortDate } from "@/lib/format";
+import { useCategories, useCategoryWeekly, useHealth, useLeaderboard, useSummary, useTrends, useDatasetKey, useExcludedDates, useNextDaysForecast as useOverviewForecast, HORIZON, FAV_SERIES, type FRow } from "@/hooks/use-foresales";
+import { fmtCompact2, fmtDate, fmtMoney, fmtNum, downloadCsv, pctChange, shortDate } from "@/lib/format";
 import { forecastTone, gaugeScale, weeklyAttention, type Trend } from "@/lib/overview";
 import { cn } from "@/lib/utils";
 
@@ -33,33 +32,6 @@ export const Route = createFileRoute("/")({
 });
 
 const RANGES = [{ value: "all", label: "All" }, { value: "90", label: "90D" }, { value: "30", label: "30D" }] as const;
-const HORIZON = 14;
-/** Favorita forecasts exist per store and product family; the Overview uses the same default series as Forecast Studio. */
-const FAV_SERIES = { store: 1, family: "GROCERY I" } as const;
-
-type FRow = { date: string; predicted: number; lower: number | null; upper: number | null };
-
-/** Next-14-day forecast for the active dataset, normalised to one shape. */
-function useOverviewForecast(dataset: string) {
-  return useQuery({
-    queryKey: ["overview-forecast", dataset, HORIZON],
-    /** `seriesAvg`: mean of the forecast series' own last 7 days (Favorita: one store and family), when the backend sends that history. */
-    queryFn: async (): Promise<{ rows: FRow[]; seriesAvg: number | null }> => {
-      if (dataset === "favorita") {
-        const f = (await api.forecastFavorita(FAV_SERIES.store, FAV_SERIES.family, HORIZON)) as FavoritaForecast;
-        const h = (f.history ?? []).slice(-7);
-        return {
-          rows: f.forecast.map((r) => ({ date: r.date, predicted: r.predicted_sales, lower: r.lower ?? null, upper: r.upper ?? null })),
-          seriesAvg: h.length ? h.reduce((t, r) => t + r.sales, 0) / h.length : null,
-        };
-      }
-      const f = (await api.forecast(HORIZON)) as { forecast?: { date: string; predicted_sales: number; lower?: number; upper?: number }[] };
-      return { rows: (f.forecast ?? []).map((r) => ({ date: r.date, predicted: r.predicted_sales, lower: r.lower ?? null, upper: r.upper ?? null })), seriesAvg: null };
-    },
-    retry: 0, staleTime: 5 * 60_000, refetchOnWindowFocus: false,
-  });
-}
-
 const TREND_TONE: Record<Trend, Tone> = { Falling: "danger", Watch: "warn", Stable: "neutral", Rising: "ok" };
 const weekday = (s: string) => { const d = new Date(s); return isNaN(d.getTime()) ? s : d.toLocaleDateString("en-IN", { weekday: "short" }); };
 
@@ -78,7 +50,7 @@ function Overview() {
   /** Amazon sales are rupees; Favorita sales are unit counts. */
   const fmt = (n: number | null | undefined, compact = true) => (fav ? fmtNum(n, compact) : fmtMoney(n, compact));
   /** Hero LEDs: compact but with 2 decimals, so a 14-day total of 1.01 crore does not read as "1 Cr". */
-  const fmt2 = (n: number) => new Intl.NumberFormat("en-IN", { ...(fav ? {} : { style: "currency", currency: "INR" }), notation: "compact", maximumFractionDigits: 2 }).format(n);
+  const fmt2 = (n: number) => fmtCompact2(n, !fav);
 
   const s = summary.data;
   const excluded = useExcludedDates().data ?? [];

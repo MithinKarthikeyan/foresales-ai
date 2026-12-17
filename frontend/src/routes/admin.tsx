@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { LedNumber } from "@/components/foresales/Led";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, ShieldCheck, Trash2, UserCheck, UserPlus, UserX } from "lucide-react";
@@ -46,13 +47,14 @@ function AdminPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Admin" subtitle="Control who can use ForeSales. Passwords are stored as hashes, so they cannot be viewed, only replaced.">
+      <PageHeader title="Admin" subtitle="Control who can use ForeSales. Passwords are stored as hashes, so they cannot be viewed, only replaced."
+        led={{ text: users.data ? String(users.data.users.length) : null, loading: users.isLoading, label: "Accounts" }}>
         <GhostButton onClick={() => { setToken(null); qc.clear(); }}>Sign out</GhostButton>
       </PageHeader>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {(["pending", "active", "suspended"] as UserStatus[]).map((s) => (
-          <Panel key={s} title={s === "pending" ? "Waiting for approval" : s === "active" ? "Active users" : "Suspended"}><div className="num text-3xl font-semibold">{counts?.[s] ?? "—"}</div></Panel>
+          <Panel key={s} title={s === "pending" ? "Waiting for approval" : s === "active" ? "Active users" : "Suspended"}><LedNumber text={counts ? String(counts[s] ?? 0) : null} label={`${s} users: ${counts?.[s] ?? "not available"}`} className="text-[40px]" /></Panel>
         ))}
       </div>
 

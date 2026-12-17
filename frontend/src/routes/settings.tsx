@@ -63,7 +63,7 @@ function SettingsPage() {
             <Switch checked={prefs.motion} onCheckedChange={(v) => setPrefs({ motion: v })} aria-label="Motion" />
           </label>
           <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3 text-sm">
-            <span><span className="block font-medium">Light theme</span><span className="text-xs text-muted-foreground">Dark is the default</span></span>
+            <span><span className="block font-medium">Light theme</span><span className="text-xs text-muted-foreground">Light is the default; off = dark</span></span>
             <Switch checked={prefs.theme === "light"} onCheckedChange={(v) => setPrefs({ theme: v ? "light" : "dark" })} aria-label="Light theme" />
           </label>
         </div>
