@@ -44,7 +44,16 @@ function Forecast() {
         return { points: raw.forecast.map((f) => ({ label: f.date, value: f.predicted_sales })), bands: raw.forecast.map((f) => [f.lower, f.upper] as [number, number]), history: raw.history.map((h) => ({ label: h.date, value: h.sales })), metrics: [] as [string, number][], band: raw.band };
       }
       const raw = await api.forecast(d);
-      return { points: toForecast(raw), bands: null, history: null, metrics: extractMetrics(raw), band: null };
+      // The Amazon endpoint adds lower/upper per day (80% band from backtest misses) when the backend has one saved.
+      const rows = (raw as { forecast?: { lower?: number; upper?: number }[] }).forecast ?? [];
+      const hasBand = rows.length > 0 && rows.every((r) => typeof r.lower === "number" && typeof r.upper === "number");
+      const interval = (raw as { interval?: { level: number; method: string } | null }).interval ?? null;
+      return {
+        points: toForecast(raw),
+        bands: hasBand ? rows.map((r) => [r.lower!, r.upper!] as [number, number]) : null,
+        history: null, metrics: extractMetrics(raw),
+        band: hasBand && interval ? { level: interval.level, method: interval.method, backtest_coverage: null } : null,
+      };
     },
   });
 

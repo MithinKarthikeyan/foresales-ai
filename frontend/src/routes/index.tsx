@@ -241,7 +241,7 @@ function Hero({ title, icon: Icon, subtitle, avg, ticks, tickLabels, predicted, 
   const openPalette = () => window.dispatchEvent(new Event("foresales:palette"));
   return (
     <OnDarkCtx.Provider value={true}>
-      <section ref={ref} aria-label="Overview" className="hero-scrim grid gap-8 pb-10 pt-8 text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-6 lg:px-2 lg:pt-12">
+      <section ref={ref} aria-label="Overview" className="hero-scrim grid gap-8 pb-10 pt-8 text-white md:grid-cols-2 md:gap-x-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-6 lg:px-2 lg:pt-12">
         <div className="order-2 flex flex-col gap-5 lg:order-1">
           <div>
             <div className="text-[13px] font-medium text-[var(--hero-muted)]">Avg daily sales</div>
@@ -260,21 +260,21 @@ function Hero({ title, icon: Icon, subtitle, avg, ticks, tickLabels, predicted, 
           </div>
         </div>
 
-        <div className="order-1 flex flex-col items-start lg:order-2">
+        <div className="order-1 flex flex-col items-start md:col-span-2 lg:order-2 lg:col-span-1">
           <span className="grid h-16 w-16 place-items-center rounded-full border-[3px] border-white/90 bg-white/10 shadow-xl backdrop-blur md:h-[72px] md:w-[72px]"><Icon className="h-7 w-7" aria-hidden /></span>
           <h1 className="mt-4 text-[52px] font-bold leading-[0.95] tracking-[-0.045em] text-white sm:text-[68px] xl:text-[92px]">{title[0]}<br />{title[1]}</h1>
           <p className="mt-4 text-[14px] text-[var(--hero-muted)]">{subtitle}</p>
         </div>
 
-        <div className="order-3 flex flex-col justify-between gap-6 lg:items-end lg:text-right">
+        <div className="order-3 flex flex-col justify-between gap-6 md:items-end md:text-right">
           <div>
             <div className="text-[13px] font-medium text-[var(--hero-muted)]">{predicted.label}</div>
-            {predicted.loading ? <div className="mt-2 h-14 w-44 animate-pulse rounded-lg bg-white/10 lg:ml-auto" /> : <LedNumber text={predicted.text} label={`${predicted.label}: ${predicted.text ?? "not available"}`} className="mt-1 text-[48px] md:text-[60px]" />}
+            {predicted.loading ? <div className="mt-2 h-14 w-44 animate-pulse rounded-lg bg-white/10 md:ml-auto" /> : <LedNumber text={predicted.text} label={`${predicted.label}: ${predicted.text ?? "not available"}`} className="mt-1 text-[48px] md:text-[60px]" />}
           </div>
           {wave.actual.length > 1 && (
             <div>
               <Waveform actual={wave.actual} forecast={wave.forecast} label={`Last ${wave.actual.length} days of sales, then ${wave.forecast.length} forecast days`} />
-              <div className="mt-2 flex items-center gap-3 text-[11.5px] text-[var(--hero-muted)] lg:justify-end">
+              <div className="mt-2 flex items-center gap-3 text-[11.5px] text-[var(--hero-muted)] md:justify-end">
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-[3px] rounded-full bg-white/90" />Actual</span>
                 {wave.forecast.length > 0 && <span className="flex items-center gap-1.5"><span className="h-2.5 w-[3px] rounded-full bg-[var(--orange-vivid)]" />Predicted</span>}
               </div>

@@ -265,7 +265,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Sheet>
           <CommandPalette open={palette} onOpenChange={setPalette} />
 
-          <main className="relative z-10 px-3 pb-12 sm:px-4 lg:px-8">{children}</main>
+          <main className="relative z-10 px-3 pb-12 sm:px-4 lg:px-8"><div key={path} className="page-enter">{children}</div></main>
         </div>
       </div>
     </HeroCtx.Provider>
