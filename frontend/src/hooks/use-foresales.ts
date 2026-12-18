@@ -28,8 +28,12 @@ export const useTopCategories = () => {
   const d = useDatasetKey();
   return useQuery({ queryKey: ["top-categories", d], queryFn: async () => { const raw = await api.topCategories(d); return { raw, points: toCategories(raw) }; }, ...opts });
 };
-export const useCategoryWeekly = () =>
-  useQuery({ queryKey: ["category-weekly"], queryFn: () => api.categoryWeekly(6) as Promise<CategoryWeekly>, retry: 0, staleTime: 60_000, refetchOnWindowFocus: false });
+/** Weekly sales per category (Amazon, rupees) or per product family (Favorita, units over the stored ~90-day window). */
+export const useCategoryWeekly = (dataset?: string) => {
+  const active = useDatasetKey();
+  const d = dataset ?? active;
+  return useQuery({ queryKey: ["category-weekly", d], queryFn: () => api.categoryWeekly(6, d) as Promise<CategoryWeekly>, retry: 0, staleTime: 60_000, refetchOnWindowFocus: false });
+};
 export const useLeaderboard = () => {
   const d = useDatasetKey();
   return useQuery({ queryKey: ["leaderboard", d], queryFn: () => api.leaderboard(d) as Promise<Leaderboard>, retry: 0, staleTime: 60_000, refetchOnWindowFocus: false });

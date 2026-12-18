@@ -53,7 +53,7 @@ function Analyst({ id }: { id: string }) {
           {!msgs.length && (
             <div className="grid h-full place-items-center text-center">
               <div>
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--predict)]"><Bot className="h-5 w-5 text-white" /></div>
+                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--ai)]"><Bot className="h-5 w-5 text-white" /></div>
                 <p className="mt-3 text-sm font-medium">Ask anything about your sales</p>
                 <div className="mt-4 flex max-w-xl flex-wrap justify-center gap-2">
                   {suggestions.map((s) => <button key={s} onClick={() => send(s)} className="rounded-full border border-border bg-muted px-3.5 py-2 text-[12.5px] hover:bg-accent">{s}</button>)}
@@ -69,7 +69,7 @@ function Analyst({ id }: { id: string }) {
             <div key={i} className="flex gap-2">
               <div className="min-w-0 flex-1 space-y-3">
                 <div className="mb-1 flex items-center gap-1.5 text-[12px] text-muted-foreground"><Sparkle className="h-3 w-3 text-[#E5484D]" aria-hidden />AI · calculated from your data</div>
-                <div className="max-w-[85%] rounded-[20px] bg-[var(--predict)] px-4 py-3 text-[14.5px] leading-relaxed text-white">{m.result.answer}
+                <div className="max-w-[85%] rounded-[20px] bg-[var(--ai)] px-4 py-3 text-[14.5px] leading-relaxed text-white">{m.result.answer}
                   <div className="mt-2 inline-flex items-center gap-1 text-[10.5px] uppercase tracking-wider text-white/80"><Database className="h-3 w-3" /> Calculated from your data</div>
                 </div>
                 {m.result.chart && <SpecChart spec={{ key: `ask-${i}`, title: "Chart", type: m.result.chart.type, available: true, reason: null, data: m.result.chart.data }} height={220} />}

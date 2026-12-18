@@ -1,3 +1,4 @@
+import { getPrefs } from "./prefs";
 export const fmtMoney = (n: number | null | undefined, compact = false) =>
   n == null ? "—" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: compact ? 1 : 0, notation: compact ? "compact" : "standard" }).format(n);
 
@@ -76,3 +77,8 @@ export function weekdayPattern(points: { label: string; value: number }[]) {
   }
   return names.map((day, i) => ({ day, value: n[i] ? sum[i]! / n[i]! : 0, days: n[i]! }));
 }
+
+/** Sales in the active dataset's unit: rupees for Amazon, plain unit counts for Favorita.
+ *  Pages that read the dataset (and so re-render when it changes) can call this directly. */
+export const fmtSales = (n: number | null | undefined, compact = false) =>
+  getPrefs().dataset === "favorita" ? fmtNum(n, compact) : fmtMoney(n, compact);

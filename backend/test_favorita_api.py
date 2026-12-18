@@ -169,7 +169,18 @@ class CategoryWeeklyTests(unittest.TestCase):
 
     def test_bad_inputs(self):
         self.assertEqual(client.get("/sales/category-weekly?top=0").status_code, 422)
-        self.assertEqual(client.get("/sales/category-weekly?dataset=favorita").status_code, 404)
+        self.assertEqual(client.get("/sales/category-weekly?dataset=other").status_code, 422)
+
+    def test_favorita_weeks_sum_the_stored_history_per_family(self):
+        with patch.object(favorita_api, "serving", fake_serving):
+            j = client.get("/sales/category-weekly?dataset=favorita&top=2").json()
+        self.assertEqual(j["unit"], "units")
+        self.assertEqual([c["category"] for c in j["categories"]], ["GROCERY I", "BEVERAGES"])   # two series vs one
+        self.assertAlmostEqual(sum(j["categories"][0]["sales"]), 2 * 99 * 90, places=0)
+        self.assertAlmostEqual(sum(j["categories"][1]["sales"]), 99 * 90, places=0)
+        self.assertEqual(len(j["complete_week"]), len(j["weeks"]))
+        self.assertFalse(j["complete_week"][0])      # 2017-05-18 is a Thursday: the first week is partial
+        self.assertTrue(all(j["complete_week"][1:-1]))
 
 
 class MissingArtifactTests(unittest.TestCase):

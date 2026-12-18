@@ -35,10 +35,12 @@ app.add_middleware(
 
 import favorita_api
 from routers_datasets import router as datasets_router
+from store_api import router as store_router
 
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(datasets_router)
+app.include_router(store_router)
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -198,6 +200,15 @@ def load_forecast_band():
     return band
 
 
+def load_excluded_dates() -> dict:
+    """Dates evaluate_model.py marked as incomplete (date -> reason). Empty if not evaluated yet."""
+    try:
+        rows = json.loads(METRICS_FILE.read_text(encoding="utf-8")).get("excluded_dates") or []
+    except (OSError, ValueError):
+        return {}
+    return {r["date"]: r.get("reason", "excluded") for r in rows if isinstance(r, dict) and "date" in r}
+
+
 def create_next_day_features(history, next_date):
     """Create features matching the original training pipeline."""
     if len(history) < 14:
@@ -237,39 +248,45 @@ def forecast_sales(
         model, feature_cols = load_forecast_model()
 
         history = daily["Sales"].astype(float).tolist()
-        last_date = daily["Date"].max()
+        dates = daily["Date"].tolist()
         band = load_forecast_band()
 
+        # A partial last day (e.g. 2022-06-29, only part of its orders) would drag every lag
+        # feature down. Its sales are replaced by the model's own estimate for that day, and
+        # the forecast starts the day after it, as before.
+        excluded = load_excluded_dates()
+        partial_days = []
+        while dates and dates[-1].strftime("%Y-%m-%d") in excluded:
+            partial_days.insert(0, (dates.pop(), history.pop()))
         if len(history) < 14:
             raise ValueError(
                 "At least 14 days of historical sales are required."
             )
+
+        def predict_day(day):
+            features = create_next_day_features(history, day)
+            missing = [col for col in feature_cols if col not in features]
+            if missing:
+                raise ValueError(f"Model expects unsupported features: {missing}")
+            input_data = pd.DataFrame([[features[col] for col in feature_cols]], columns=feature_cols)
+            return max(0.0, float(model.predict(input_data)[0]))
+
+        replaced = []
+        for day, actual in partial_days:
+            estimate = predict_day(day)
+            replaced.append({"date": day.strftime("%Y-%m-%d"), "partial_actual": round(actual, 2),
+                             "model_estimate": round(estimate, 2), "reason": excluded[day.strftime("%Y-%m-%d")]})
+            history.append(estimate)
+            dates.append(day)
+        last_date = dates[-1]
+        history_end = last_date.strftime("%Y-%m-%d")
 
         forecasts = []
 
         for _ in range(days):
             next_date = last_date + pd.Timedelta(days=1)
 
-            features = create_next_day_features(
-                history, next_date
-            )
-
-            missing = [
-                col for col in feature_cols
-                if col not in features
-            ]
-            if missing:
-                raise ValueError(
-                    f"Model expects unsupported features: {missing}"
-                )
-
-            input_data = pd.DataFrame(
-                [[features[col] for col in feature_cols]],
-                columns=feature_cols,
-            )
-
-            prediction = float(model.predict(input_data)[0])
-            prediction = max(0.0, prediction)
+            prediction = predict_day(next_date)
 
             row = {
                 "date": next_date.strftime("%Y-%m-%d"),
@@ -296,9 +313,12 @@ def forecast_sales(
                 {k: band[k] for k in ("level", "method", "misses_used", "backtest_coverage") if k in band}
                 if band else None
             ),
+            "history_end": history_end,
+            "replaced_partial_days": replaced,
             "note": (
                 "Predictions are estimates, not actual sales. "
                 "Forecasts use recursive predictions."
+                + (" The partial last day was replaced by the model's estimate before forecasting." if replaced else "")
                 + (f" lower/upper give a {band['level']:.0%} band from backtest misses." if band else "")
             ),
         }
@@ -366,10 +386,10 @@ def top_categories(dataset: str = "amazon"):
 def sales_category_weekly(dataset: str = "amazon", top: int = 6):
     """Weekly sales per category (weeks start on Monday). Powers the 3D sales terrain.
     Only the `top` categories by revenue are returned; the rest are left out, not merged."""
-    if check_dataset(dataset) != "amazon":
-        raise HTTPException(status_code=404, detail="Weekly category sales is only available for the amazon dataset.")
     if not 1 <= top <= 12:
         raise HTTPException(status_code=422, detail="top must be between 1 and 12.")
+    if check_dataset(dataset) == "favorita":
+        return favorita(favorita_api.category_weekly, top)
     try:
         eligible, daily = load_sales_data()
         df = eligible.dropna(subset=["Category", "Amount"]).copy()

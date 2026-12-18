@@ -1,10 +1,12 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Inbox, RefreshCw, Search } from "lucide-react";
+import { useId, useMemo, useState, type ReactNode } from "react";
+import { LayoutGroup, motion } from "motion/react";
+import { useMotionOk } from "./motion";
+import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Inbox, RefreshCw, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { fmtDelta } from "@/lib/format";
 import { LedNumber } from "./Led";
-import { OnDarkCtx, useHeroAnchor, useOnDark } from "./hero";
+import { HERO_OVERLAP, OnDarkCtx, useHeroAnchor, useOnDark } from "./hero";
 
 export function Glass({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("glass", className)}>{children}</div>;
@@ -29,29 +31,68 @@ export function Panel({ title, subtitle, action, className, children }: { title:
 export type HeaderLed = { text: string | null | undefined; label: string; loading?: boolean };
 
 /**
- * Compact dark header: page title on the left, one LED number on the right.
- * Children are the page's actions; they get their on-dark look automatically.
+ * Compact dark header: a small line above the title, the big title, then the page's actions.
+ * One LED number sits on the right. `flush` ends the dark layer at the header (for pages whose
+ * first row is a toolbar rather than overlapping cards).
  */
-export function PageHeader({ title, subtitle, children, led, eyebrow }: { title: string; subtitle?: string; children?: ReactNode; led?: HeaderLed | undefined; eyebrow?: string }) {
-  const ref = useHeroAnchor<HTMLDivElement>();
+export function PageHeader({ title, subtitle, children, led, eyebrow, flush }: { title: string; subtitle?: string | undefined; children?: ReactNode; led?: HeaderLed | undefined; eyebrow?: string | undefined; flush?: boolean }) {
+  const ref = useHeroAnchor<HTMLDivElement>(flush ? -HERO_OVERLAP + 4 : 0);
   return (
     <OnDarkCtx.Provider value={true}>
-      <div ref={ref} className="hero-scrim flex flex-col gap-5 pb-7 pt-7 text-white md:flex-row md:items-end md:justify-between md:pt-9 lg:px-2">
+      <div ref={ref} className="hero-scrim flex flex-col gap-5 pb-8 pt-8 text-white md:flex-row md:items-end md:justify-between md:pt-10 lg:px-2">
         <div className="min-w-0">
-          {eyebrow && <div className="mb-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--hero-muted)]">{eyebrow}</div>}
-          <h1 className="text-[28px] font-bold leading-[1.05] tracking-[-0.035em] text-white md:text-[40px]">{title}</h1>
-          {subtitle && <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-[var(--hero-muted)]">{subtitle}</p>}
+          {eyebrow && <div className="mb-2 text-[13.5px] font-medium text-[var(--hero-muted)]">{eyebrow}</div>}
+          <h1 className="text-[36px] font-bold leading-[1] tracking-[-0.04em] text-white md:text-[54px]">{title}</h1>
+          {subtitle && <p className="mt-3 max-w-2xl text-[13.5px] leading-relaxed text-[var(--hero-muted)]">{subtitle}</p>}
           {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
         </div>
         {led && (
           <div className="shrink-0 text-left md:text-right">
-            <div className="text-[12.5px] font-medium text-[var(--hero-muted)]">{led.label}</div>
-            {led.loading ? <div className="mt-2 h-10 w-36 animate-pulse rounded-lg bg-white/10 md:ml-auto" /> :
-              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1 text-[38px] text-white md:text-[52px]" />}
+            <div className="text-[13px] font-medium text-[var(--hero-muted)]">{led.label}</div>
+            {led.loading ? <div className="mt-2 h-12 w-36 animate-pulse rounded-lg bg-white/10 md:ml-auto" /> :
+              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1 text-[42px] text-white md:text-[58px]" />}
           </div>
         )}
       </div>
     </OnDarkCtx.Provider>
+  );
+}
+
+/** Filter chip with a count, like "Delivered 26,566". `tone="ink"` is the dark active style, otherwise orange. */
+export function FilterChip({ active, onClick, label, count, tone = "fire", disabled }: { active: boolean; onClick: () => void; label: string; count?: number | string | undefined; tone?: "fire" | "ink"; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={active} disabled={disabled}
+      className={cn("press inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[13.5px] font-medium transition-colors disabled:opacity-50",
+        active ? (tone === "ink" ? "border-transparent bg-[#111113] text-white shadow-[0_8px_20px_-12px_rgb(0_0_0/0.6)] dark:bg-white dark:text-[#111113]" : "border-transparent bg-fire text-white")
+          : "border-border bg-card text-foreground hover:bg-accent")}>
+      {label}
+      {count != null && <span className={cn("num text-[11.5px]", active ? "text-white/80 dark:text-inherit" : "text-muted-foreground")}>{typeof count === "number" ? count.toLocaleString("en-IN") : count}</span>}
+    </button>
+  );
+}
+
+/** Rounded select that matches the chips. */
+export function PillSelect<T extends string>({ value, onChange, options, label, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string; className?: string }) {
+  return (
+    <label className={cn("press relative inline-flex h-10 items-center rounded-full border border-border bg-card pl-4 pr-9 text-[13.5px] font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-[var(--ring)]", className)}>
+      <span className="sr-only">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="cursor-pointer appearance-none bg-transparent outline-none">
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+    </label>
+  );
+}
+
+/** Search box shaped like a pill. */
+export function SearchPill({ value, onChange, placeholder, className, inputRef }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string; inputRef?: React.Ref<HTMLInputElement> }) {
+  return (
+    <div className={cn("relative", className)}>
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <input ref={inputRef} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+        className="h-10 w-full rounded-full border border-border bg-card pl-10 pr-9 text-[13.5px] outline-none transition-shadow placeholder:text-muted-foreground focus:border-[color-mix(in_srgb,var(--orange-vivid)_50%,transparent)] focus:shadow-[0_0_0_4px_rgb(255_106_19/0.12)]" />
+      {value && <button type="button" onClick={() => onChange("")} className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent" aria-label="Clear search"><X className="h-3.5 w-3.5" /></button>}
+    </div>
   );
 }
 
@@ -150,7 +191,7 @@ export function Empty({ label = "No data returned", className }: { label?: strin
 
 export function FireButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-full bg-fire px-5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgb(194_65_12/0.8)] transition-all hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
+    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-fire px-5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
       {children}
     </button>
   );
@@ -159,7 +200,7 @@ export function FireButton({ className, children, ...p }: React.ButtonHTMLAttrib
 export function GhostButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const dark = useOnDark();
   return (
-    <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-50",
+    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-50",
       dark ? "border-white/15 bg-white/10 text-white hover:bg-white/20" : "border-border bg-card text-foreground hover:bg-accent", className)}>
       {children}
     </button>
@@ -168,15 +209,23 @@ export function GhostButton({ className, children, ...p }: React.ButtonHTMLAttri
 
 export function Segmented<T extends string | number>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   const dark = useOnDark();
+  const id = useId();
+  const ok = useMotionOk();
   return (
-    <div className={cn("inline-flex flex-wrap rounded-full border p-1", dark ? "border-white/15 bg-white/10" : "border-border bg-muted")} role="group">
-      {options.map((o) => (
-        <button key={String(o.value)} onClick={() => onChange(o.value)} aria-pressed={value === o.value}
-          className={cn("rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-all", value === o.value ? "bg-fire text-white" : dark ? "text-white/80 hover:text-white" : "text-muted-foreground hover:text-foreground")}>
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <LayoutGroup id={id}>
+      <div className={cn("inline-flex flex-wrap rounded-full border p-1", dark ? "border-white/15 bg-white/10" : "border-border bg-muted")} role="group">
+        {options.map((o) => {
+          const on = value === o.value;
+          return (
+            <button key={String(o.value)} onClick={() => onChange(o.value)} aria-pressed={on}
+              className={cn("press relative isolate rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors", on ? "text-white" : dark ? "text-white/80 hover:text-white" : "text-muted-foreground hover:text-foreground")}>
+              {on && <motion.span layoutId="seg" aria-hidden className="absolute inset-0 -z-10 rounded-full bg-fire" transition={ok ? { type: "spring", stiffness: 520, damping: 38 } : { duration: 0 }} />}
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </LayoutGroup>
   );
 }
 

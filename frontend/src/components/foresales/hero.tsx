@@ -19,18 +19,24 @@ export const HERO_OVERLAP = 56;
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Attach to a page header: keeps the dark layer's height in step with it. */
-export function useHeroAnchor<T extends HTMLElement>() {
+export function useHeroAnchor<T extends HTMLElement>(offset = 0) {
   const ctx = useContext(HeroCtx);
   const ref = useRef<T>(null);
   useIsoLayoutEffect(() => {
-    const el = ref.current, frame = ctx?.frame.current;
-    if (!el || !frame || !ctx) return;
-    const measure = () => ctx.report(Math.round(el.getBoundingClientRect().bottom - frame.getBoundingClientRect().top));
+    const el = ref.current;
+    if (!el || !ctx) return;
+    // The frame's ref may not be attached yet (children's layout effects run first), so read it lazily
+    // and measure again on the next frame and whenever the header resizes.
+    const measure = () => {
+      const frame = ctx.frame.current;
+      if (frame) ctx.report(Math.round(el.getBoundingClientRect().bottom - frame.getBoundingClientRect().top + offset));
+    };
     measure();
+    const raf = requestAnimationFrame(measure);
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     window.addEventListener("resize", measure);
-    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
-  }, [ctx]);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("resize", measure); };
+  }, [ctx, offset]);
   return ref;
 }

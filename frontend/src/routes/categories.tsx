@@ -4,7 +4,7 @@ import { Crown, Download } from "lucide-react";
 import { Panel, PageHeader, Loading, ErrorState, Empty, GhostButton, DataTable, Glass } from "@/components/foresales/ui";
 import { CategoryBars } from "@/components/foresales/charts";
 import { useCategories } from "@/hooks/use-foresales";
-import { downloadCsv, fmtMoney } from "@/lib/format";
+import { downloadCsv, fmtSales } from "@/lib/format";
 import { ThreeOrFallback } from "@/components/foresales/three/Gate";
 
 const Orbit = lazy(() => import("@/components/foresales/three/Orbit"));
@@ -49,7 +49,7 @@ function Categories() {
             
             <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-ember"><Crown className="h-3.5 w-3.5" /> Highest revenue category</div>
             <div className="mt-2 text-3xl font-semibold tracking-tight">{points[0]!.label}</div>
-            <div className="num mt-1 text-sm text-muted-foreground">{fmtMoney(points[0]!.value)} · {((points[0]!.value / total) * 100).toFixed(1)}% of total</div>
+            <div className="num mt-1 text-sm text-muted-foreground">{fmtSales(points[0]!.value)} · {((points[0]!.value / total) * 100).toFixed(1)}% of total</div>
           </Glass>
           <Panel title="Category Orbit" subtitle="Sphere size = share of revenue. Click a sphere to focus it." className="print-hide">
             <div className="grid gap-4 lg:grid-cols-3">
@@ -63,7 +63,7 @@ function Categories() {
                     <div className="text-xs uppercase tracking-wider text-muted-foreground">Selected category</div>
                     <div className="font-display mt-1 text-xl font-semibold">{picked.label}</div>
                     <dl className="mt-4 space-y-3 text-sm">
-                      <div className="flex justify-between"><dt className="text-muted-foreground">Revenue</dt><dd className="num">{fmtMoney(picked.value)}</dd></div>
+                      <div className="flex justify-between"><dt className="text-muted-foreground">Revenue</dt><dd className="num">{fmtSales(picked.value)}</dd></div>
                       <div className="flex justify-between"><dt className="text-muted-foreground">Share of total</dt><dd className="num">{((picked.value / total) * 100).toFixed(1)}%</dd></div>
                       <div className="flex justify-between"><dt className="text-muted-foreground">Rank</dt><dd className="num">#{pickedRank} of {points.length}</dd></div>
                       <div className="flex justify-between"><dt className="text-muted-foreground">vs top category</dt><dd className="num">{pickedRank === 1 ? "Top" : `${((picked.value / points[0]!.value) * 100).toFixed(1)}% of it`}</dd></div>
@@ -85,12 +85,12 @@ function Categories() {
                 <div className="mt-5 space-y-4">
                   {[ca, cb].map((c, i) => (
                     <div key={i}>
-                      <div className="flex justify-between text-sm"><span>{c.label}</span><span className="num">{fmtMoney(c.value, true)}</span></div>
+                      <div className="flex justify-between text-sm"><span>{c.label}</span><span className="num">{fmtSales(c.value, true)}</span></div>
                       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-fire" style={{ width: `${(c.value / Math.max(ca.value, cb.value)) * 100}%` }} /></div>
                     </div>
                   ))}
                   <p className="text-xs text-muted-foreground">
-                    {ca.value === cb.value ? "Equal revenue." : `${(ca.value > cb.value ? ca : cb).label} earned ${fmtMoney(Math.abs(ca.value - cb.value), true)} more (${((Math.max(ca.value, cb.value) / Math.min(ca.value, cb.value) - 1) * 100).toFixed(1)}% higher).`}
+                    {ca.value === cb.value ? "Equal revenue." : `${(ca.value > cb.value ? ca : cb).label} earned ${fmtSales(Math.abs(ca.value - cb.value), true)} more (${((Math.max(ca.value, cb.value) / Math.min(ca.value, cb.value) - 1) * 100).toFixed(1)}% higher).`}
                   </p>
                 </div>
               )}
@@ -100,7 +100,7 @@ function Categories() {
             <DataTable rows={rows} columns={[
               { key: "rank", label: "#" },
               { key: "category", label: "Category" },
-              { key: "revenue", label: "Revenue", align: "right", render: (r) => fmtMoney(r.revenue) },
+              { key: "revenue", label: "Revenue", align: "right", render: (r) => fmtSales(r.revenue) },
               { key: "share", label: "Share of total", align: "right", render: (r) => `${r.share.toFixed(1)}%` },
             ]} />
           </Panel>

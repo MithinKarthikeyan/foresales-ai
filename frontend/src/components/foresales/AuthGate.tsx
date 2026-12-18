@@ -42,7 +42,7 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   };
 
   return (
-    <div className="hero-bg hero-drift relative grid min-h-screen place-items-center overflow-hidden p-4 sm:p-8">
+    <div className="hero-bg relative grid min-h-screen place-items-center overflow-hidden p-4 sm:p-8">
       <div className="grid w-full max-w-5xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
         <div className="hero-scrim text-white">
           <Wordmark />

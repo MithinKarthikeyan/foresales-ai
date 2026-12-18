@@ -50,7 +50,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={`flex items-center gap-2.5 ${className ?? ""}`}>
       <BrandMark />
-      <span className="text-[19px] font-extrabold uppercase tracking-tight text-white">ForeSales</span>
+      <span className="text-[19px] font-extrabold uppercase tracking-tight text-white max-[419px]:sr-only">ForeSales</span>
     </span>
   );
 }

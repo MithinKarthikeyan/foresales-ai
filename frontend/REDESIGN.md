@@ -99,16 +99,40 @@ All of it is off with the OS reduced-motion setting or the Motion switch in Sett
 - **Chat scrolling.** The chat no longer scrolls the whole page when it opens.
 - **Amazon forecast band.** Forecast Studio now draws the Amazon 80% band. This needs backend commit `02ceabe`, which adds `lower`/`upper` to `/forecast`.
 
-## Known issues (not changed in this redesign)
+## Second pass (18 December 2026): the store pages from the video
 
-- **₹ for Favorita units.** Analytics, Product categories and the Demo sales report still format Favorita unit sales with ₹. A dataset-aware formatter would fix it.
-- **Needs attention for Favorita.** This card needs `GET /sales/category-weekly?dataset=favorita`, which the backend does not offer yet.
-- **Partial last day in the forecast.** The Amazon `/forecast` still uses the partial last day (29 Jun 2022) as forecast history. The frontend notes it, but the backend does not drop it.
+Built to match the reference video end to end. Every number still comes from the backend.
+
+### New backend endpoints (`backend/store_api.py`, Amazon report, read-only)
+- `GET /store/orders`: one row per Order ID, filters (status group, search, fulfilment, state), sort, paging, counts per status.
+- `GET /store/orders/{id}`: one order with its line items.
+- `GET /store/products`: styles with revenue, units, sizes, weekly units and "quiet" sizes (sold in the 14 days before, none in the last 14 full days; the report has no stock data).
+- `GET /store/regions` and `/store/regions/{state}`: ship-to states with spellings merged (RJ, Rajshthan → Rajasthan), top cities, category mix.
+- `GET /store/pulse`: the last full day (28 Jun) and daily orders for 30 days.
+- Tests: `backend/test_store_api.py`.
+
+### New pages
+- **Orders**: status chips with counts, search, fulfilment and sort, infinite scroll, multi-select with a floating bar (copy IDs, export CSV), and an order drawer.
+- **Products**: category chips, catalogue grid with one vivid gradient per category, size chips (red when quiet), a dark "sizes went quiet" banner, and a style drawer.
+- **Regions**: ranked states with share bars and a dark detail card, top cities and category mix.
+- **Assistant**: three columns like the inbox in the video. Conversations are saved in this browser (pin, delete, search, export as Markdown).
+
+### Shell and motion
+- The orange active pill slides between tabs (shared-layout spring). Segmented controls do the same.
+- The hero glow is three drifting "aurora" layers moved with transform only. The hero edge moves with translateY instead of animating height. Hover lift fades a shadow layer instead of animating box-shadow. Nothing repaints per frame, so it stays smooth on 120 Hz screens.
+- Command palette searches orders and products live, plus actions and pages.
+- Alerts bell lists real alerts (falling categories, quiet sizes, model vs baselines, backend down) with an unread count.
+- Shortcuts: `/` search, `?` list, `G` then `O`/`A`/`R`/`P`/`G`/`F`/`Y`/`M`/`S` to jump.
+
+### Fixed from the old known-issues list
+- **₹ on Favorita units**: Analytics, Product categories and the Demo report now use `fmtSales` (units for Favorita).
+- **Needs attention for Favorita**: `/sales/category-weekly?dataset=favorita` now exists (units per family, from the stored ~90-day history).
+- **Partial last day in the Amazon forecast**: `/forecast` swaps the partial 29 Jun for the model's own estimate before forecasting and reports it in `replaced_partial_days`. Forecast numbers changed because of this (14-day total about ₹1.02Cr).
 
 ## Checking it
 
 ```
-npm test        # 40 tests: LED frames, theme default, overview rules, auth headers, routing
+npm test        # 45 tests: LED frames, theme default, overview rules, auth headers, routing
 npm run build   # set VITE_API_BASE_URL first for a deployable build
 node scripts-shots.mjs <folder> [pages...] --sizes=desktop,tablet,phone --themes=light,dark
 ```

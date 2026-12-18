@@ -3,6 +3,9 @@ export type PageCommand = { to: string; label: string; keywords: string };
 
 export const PAGE_COMMANDS: PageCommand[] = [
   { to: "/", label: "Overview", keywords: "home dashboard kpi" },
+  { to: "/orders", label: "Orders", keywords: "order shipped delivered returned status table" },
+  { to: "/products", label: "Products", keywords: "catalog style sku size quiet" },
+  { to: "/regions", label: "Regions", keywords: "states cities customers ship-to map" },
   { to: "/analytics", label: "Sales Analytics", keywords: "trend weekday moving average" },
   { to: "/forecast", label: "Sales Forecasting", keywords: "predict future horizon" },
   { to: "/assistant", label: "AI Assistant", keywords: "chat ask question gemini" },

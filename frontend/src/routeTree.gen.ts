@@ -21,7 +21,10 @@ import { Route as ExplorerRouteImport } from './routes/explorer'
 import { Route as ForecastRouteImport } from './routes/forecast'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as ModelRouteImport } from './routes/model'
+import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PredictRouteImport } from './routes/predict'
+import { Route as ProductsRouteImport } from './routes/products'
+import { Route as RegionsRouteImport } from './routes/regions'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -87,9 +90,24 @@ const ModelRoute = ModelRouteImport.update({
   path: '/model',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PredictRoute = PredictRouteImport.update({
   id: '/predict',
   path: '/predict',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsRoute = ProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegionsRoute = RegionsRouteImport.update({
+  id: '/regions',
+  path: '/regions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportRoute = ReportRouteImport.update({
@@ -126,7 +144,10 @@ export interface FileRoutesByFullPath {
   '/forecast': typeof ForecastRoute
   '/insights': typeof InsightsRoute
   '/model': typeof ModelRoute
+  '/orders': typeof OrdersRoute
   '/predict': typeof PredictRoute
+  '/products': typeof ProductsRoute
+  '/regions': typeof RegionsRoute
   '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
@@ -145,7 +166,10 @@ export interface FileRoutesByTo {
   '/forecast': typeof ForecastRoute
   '/insights': typeof InsightsRoute
   '/model': typeof ModelRoute
+  '/orders': typeof OrdersRoute
   '/predict': typeof PredictRoute
+  '/products': typeof ProductsRoute
+  '/regions': typeof RegionsRoute
   '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
@@ -165,7 +189,10 @@ export interface FileRoutesById {
   '/forecast': typeof ForecastRoute
   '/insights': typeof InsightsRoute
   '/model': typeof ModelRoute
+  '/orders': typeof OrdersRoute
   '/predict': typeof PredictRoute
+  '/products': typeof ProductsRoute
+  '/regions': typeof RegionsRoute
   '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
@@ -186,7 +213,10 @@ export interface FileRouteTypes {
     | '/forecast'
     | '/insights'
     | '/model'
+    | '/orders'
     | '/predict'
+    | '/products'
+    | '/regions'
     | '/report'
     | '/reports'
     | '/settings'
@@ -205,7 +235,10 @@ export interface FileRouteTypes {
     | '/forecast'
     | '/insights'
     | '/model'
+    | '/orders'
     | '/predict'
+    | '/products'
+    | '/regions'
     | '/report'
     | '/reports'
     | '/settings'
@@ -224,7 +257,10 @@ export interface FileRouteTypes {
     | '/forecast'
     | '/insights'
     | '/model'
+    | '/orders'
     | '/predict'
+    | '/products'
+    | '/regions'
     | '/report'
     | '/reports'
     | '/settings'
@@ -244,7 +280,10 @@ export interface RootRouteChildren {
   ForecastRoute: typeof ForecastRoute
   InsightsRoute: typeof InsightsRoute
   ModelRoute: typeof ModelRoute
+  OrdersRoute: typeof OrdersRoute
   PredictRoute: typeof PredictRoute
+  ProductsRoute: typeof ProductsRoute
+  RegionsRoute: typeof RegionsRoute
   ReportRoute: typeof ReportRoute
   ReportsRoute: typeof ReportsRoute
   SettingsRoute: typeof SettingsRoute
@@ -337,11 +376,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/predict': {
       id: '/predict'
       path: '/predict'
       fullPath: '/predict'
       preLoaderRoute: typeof PredictRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products': {
+      id: '/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regions': {
+      id: '/regions'
+      path: '/regions'
+      fullPath: '/regions'
+      preLoaderRoute: typeof RegionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/report': {
@@ -388,7 +448,10 @@ const rootRouteChildren: RootRouteChildren = {
   ForecastRoute: ForecastRoute,
   InsightsRoute: InsightsRoute,
   ModelRoute: ModelRoute,
+  OrdersRoute: OrdersRoute,
   PredictRoute: PredictRoute,
+  ProductsRoute: ProductsRoute,
+  RegionsRoute: RegionsRoute,
   ReportRoute: ReportRoute,
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRoute,

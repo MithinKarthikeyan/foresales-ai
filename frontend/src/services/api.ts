@@ -64,7 +64,7 @@ export const api = {
   categories: (dataset?: string) => request(`/sales/categories${ds(dataset)}`),
   topCategories: (dataset?: string) => request(`/sales/top-categories${ds(dataset)}`),
   trends: (dataset?: string) => request(`/sales/trends${ds(dataset)}`),
-  categoryWeekly: (top = 6) => request(`/sales/category-weekly?top=${top}`),
+  categoryWeekly: (top = 6, dataset?: string) => request(`/sales/category-weekly?top=${top}${ds(dataset, false)}`),
   forecast: (days: number) => request(`/forecast?days=${days}`, { timeoutMs: 60000 }),
   forecastFavorita: (store: number, family: string, days: number) =>
     request(`/forecast?dataset=favorita&store=${store}&family=${encodeURIComponent(family)}&days=${days}`, { timeoutMs: 60000 }),
@@ -72,12 +72,59 @@ export const api = {
   modelMetrics: (dataset?: string) => request(`/model/metrics${ds(dataset)}`),
   leaderboard: (dataset?: string) => request(`/model/leaderboard?dataset=${dataset ?? "amazon"}`),
   card: (dataset?: string) => request(`/model/card?dataset=${dataset ?? "amazon"}`),
+  orders: (p: OrderQuery, signal?: AbortSignal) => request<OrdersPage>(`/store/orders?${qs(p)}`, { signal: signal ?? null }),
+  order: (id: string) => request<{ order: StoreOrder }>(`/store/orders/${encodeURIComponent(id)}`),
+  products: (p: ProductQuery, signal?: AbortSignal) => request<ProductsPage>(`/store/products?${qs(p)}`, { signal: signal ?? null }),
+  regions: () => request<RegionsPage>("/store/regions"),
+  region: (state: string) => request<RegionDetail>(`/store/regions/${encodeURIComponent(state)}`),
+  pulse: () => request<StorePulse>("/store/pulse"),
   chat: (question: string, signal?: AbortSignal) =>
     request(getChatPath(), { method: "POST", body: JSON.stringify({ question, message: question }), timeoutMs: 120000, signal: signal ?? null }),
 };
 
+/** Query string from an object; empty, null and "all" values are left out. */
+function qs(p: Record<string, string | number | boolean | undefined | null>) {
+  const u = new URLSearchParams();
+  for (const [k, v] of Object.entries(p)) if (v !== undefined && v !== null && v !== "" && v !== false) u.set(k, String(v));
+  return u.toString();
+}
+
+/* ---- store views of the Amazon report (GET /store/*) ---- */
+export type StatusGroup = "shipped" | "delivered" | "returned" | "issue";
+export type OrderQuery = { status?: StatusGroup | "all" | undefined; q?: string | undefined; fulfilment?: "all" | "amazon" | "merchant" | undefined; category?: string | undefined; state?: string | undefined; sort?: "newest" | "oldest" | "amount" | undefined; limit?: number | undefined; offset?: number | undefined };
+export type OrderItem = { style: string; sku: string; category: string; size: string; qty: number; amount: number | null };
+export type StoreOrder = {
+  order_id: string; date: string; status: string; group: StatusGroup; group_label: string; fulfilment: string; service: string;
+  city: string | null; state: string; total: number | null; qty: number; lines: number; promo: boolean; b2b: boolean; summary: string;
+  items: OrderItem[]; postal?: string | null;
+};
+export type OrdersPage = { total: number; offset: number; limit: number; counts: Record<"all" | StatusGroup, number>; groups: Record<StatusGroup, string>; revenue: number | null; rows: StoreOrder[]; range: { first: string; last: string }; note: string };
+export type ProductQuery = { category?: string | undefined; q?: string | undefined; sort?: "revenue" | "units" | "rising" | "falling" | "quiet" | undefined; quiet_only?: boolean | undefined; limit?: number | undefined; offset?: number | undefined };
+export type StoreProduct = {
+  style: string; category: string; revenue: number | null; units: number; orders: number; skus: number; avg_price: number | null;
+  recent_units: number; prev_units: number; sizes: { size: string; units: number; quiet: boolean }[]; quiet_sizes: string[]; weekly_units: number[];
+};
+export type ProductsPage = {
+  total: number; all: number; offset: number; limit: number; categories: { category: string; styles: number }[];
+  quiet: { sizes: number; styles: number; examples: string[] }; window: { recent_start: string; end: string; days: number };
+  weeks: string[]; rows: StoreProduct[]; note: string;
+};
+export type Region = {
+  state: string; key: string; revenue: number | null; share: number | null; orders: number; units: number; cities: number; b2b_pct: number | null;
+  top_city: string; top_category: string; recent: number | null; prev: number | null; change_pct: number | null;
+};
+export type RegionsPage = { total_revenue: number | null; states: number; rows: Region[]; window: { recent_start: string; end: string; days: number } };
+export type RegionDetail = {
+  state: string; cities: { city: string; revenue: number | null; orders: number }[]; categories: { category: string; revenue: number | null }[];
+  weekly: { week: string; revenue: number | null }[]; fulfilment: Record<string, number>;
+};
+export type StorePulse = {
+  date: string; partial_days: string[]; orders: number; revenue: number | null; units: number; groups: Record<StatusGroup, number>;
+  fulfilment: Record<string, number>; daily: { date: string; orders: number; revenue: number | null }[]; states: number; all_orders: number; returned: number;
+};
+
 /* ---- typed shapes of the newer endpoints ---- */
-export type CategoryWeekly = { weeks: string[]; complete_week: boolean[]; categories: { category: string; sales: number[] }[] };
+export type CategoryWeekly = { weeks: string[]; complete_week: boolean[]; categories: { category: string; sales: number[] }[]; unit?: string; window_days?: number };
 export type LeaderRow = { model: string; label: string; chosen: boolean; mae?: number; rmse?: number; mape?: number; rmsle?: number; mase?: number; bias?: number };
 export type Leaderboard = { dataset: string; metric: string; method?: string; note?: string | null; reason?: string | null; chosen_model?: string; leaderboard: LeaderRow[] };
 export type FavoritaForecast = {

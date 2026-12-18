@@ -94,3 +94,25 @@ def leaderboard() -> dict:
     c = card()
     rows = [dict(model=r["model"], label=r["label"], rmsle=r["rmsle"], mae=r["mae"], mase=r["mase"], bias=r["bias"], test=r.get("test"), chosen=r["model"] == c["chosen_model"]) for r in c["leaderboard"]]
     return dict(dataset="favorita", metric="RMSLE (lower is better)", note=c.get("leaderboard_note"), chosen_model=c["chosen_model"], reason=c["reason"], leaderboard=rows)
+
+
+def category_weekly(top: int = 6) -> dict:
+    """Weekly unit sales per product family over the stored history window (about 90 days),
+    summed over every store. Weeks start on Monday; edge weeks the window only partly covers are flagged."""
+    import pandas as pd
+
+    s = serving()
+    dates = pd.to_datetime(pd.Series(s["hist_dates"]))
+    fam = s["series_keys"]["family"].astype(str).to_numpy()
+    hist = np.asarray(s["hist"], dtype=np.float64)
+    by_family = pd.DataFrame(hist, columns=dates).groupby(fam).sum()
+    keep = by_family.sum(axis=1).sort_values(ascending=False).head(top).index
+    weeks = dates.dt.to_period("W-SUN").dt.start_time
+    weekly = by_family.loc[keep].T.groupby(weeks.to_numpy()).sum().T
+    first, last = dates.min(), dates.max()
+    return dict(
+        dataset="favorita", status="success", unit="units", window_days=int(len(dates)),
+        weeks=[w.strftime("%Y-%m-%d") for w in weekly.columns],
+        complete_week=[bool(w >= first and w + pd.Timedelta(days=6) <= last) for w in weekly.columns],
+        categories=[dict(category=str(c), sales=[round(float(v), 2) for v in weekly.loc[c].tolist()]) for c in weekly.index],
+    )

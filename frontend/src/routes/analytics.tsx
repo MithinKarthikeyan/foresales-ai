@@ -4,7 +4,7 @@ import { Activity, CalendarRange, Download, Hash, Wallet } from "lucide-react";
 import { Kpi, Panel, PageHeader, Loading, ErrorState, Empty, GhostButton, Segmented, DataTable } from "@/components/foresales/ui";
 import { TrendChart, WeekdayChart } from "@/components/foresales/charts";
 import { useCategories, useDatasetKey, useSummary, useTrends } from "@/hooks/use-foresales";
-import { aggregate, downloadCsv, fmtCompact2 as compact2, fmtDate, fmtMoney, fmtNum, movingAverage, weekdayPattern } from "@/lib/format";
+import { aggregate, downloadCsv, fmtCompact2 as compact2, fmtDate, fmtSales, fmtNum, movingAverage, weekdayPattern } from "@/lib/format";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
@@ -44,9 +44,9 @@ function Analytics() {
       </PageHeader>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Sales in range" icon={Wallet} loading={trends.isLoading} value={fmtMoney(total, true)} hint="Sum of filtered daily totals" />
+        <Kpi label="Sales in range" icon={Wallet} loading={trends.isLoading} value={fmtSales(total, true)} hint="Sum of filtered daily totals" />
         <Kpi label="Days in range" icon={CalendarRange} loading={trends.isLoading} value={fmtNum(filtered.length)} hint="Aggregated daily points" />
-        <Kpi label="Avg per day" icon={Activity} loading={trends.isLoading} value={fmtMoney(filtered.length ? total / filtered.length : null, true)} hint="Mean over filtered days" />
+        <Kpi label="Avg per day" icon={Activity} loading={trends.isLoading} value={fmtSales(filtered.length ? total / filtered.length : null, true)} hint="Mean over filtered days" />
         <Kpi label="Raw records" icon={Hash} loading={summary.isLoading} value={fmtNum(summary.data?.records ?? null)} hint="Transaction rows (whole dataset)" />
       </div>
 
@@ -71,7 +71,7 @@ function Analytics() {
             columns={[
               { key: "rank", label: "#" },
               { key: "category", label: "Category" },
-              { key: "revenue", label: "Revenue", align: "right", render: (r) => fmtMoney(r.revenue) },
+              { key: "revenue", label: "Revenue", align: "right", render: (r) => fmtSales(r.revenue) },
               { key: "share", label: "Share", align: "right", render: (r) => `${r.share.toFixed(1)}%` },
             ]} />
         )}

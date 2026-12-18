@@ -87,11 +87,12 @@
   --card-foreground: #111113;
   --popover: #FFFFFF;
   --popover-foreground: #111113;
-  --orange: #C2410C;                      /* fills with white text: 5.2:1 */
-  --orange-vivid: #F2650A;                /* decoration only, never carries text */
+  --orange: #D24404;                      /* fills with white text: 4.6:1 */
+  --orange-vivid: #FF6A13;                /* decoration only, never carries text */
+  --orange-glow: rgb(255 106 19 / 0.55);
   --primary: var(--orange);
   --primary-foreground: #FFFFFF;
-  --ember: #C2410C;
+  --ember: #C2410C;                       /* orange text on white: 5.2:1 */
   --secondary: #F0F0F2;
   --secondary-foreground: #111113;
   --muted: #F0F0F2;
@@ -106,9 +107,9 @@
   --glass-border: rgb(17 17 19 / 0.06);
   --border: rgb(17 17 19 / 0.08);
   --input: rgb(17 17 19 / 0.12);
-  --ring: rgb(194 65 12 / 0.55);
-  --chart-1: #F2650A;
-  --chart-2: #2F5BD3;
+  --ring: rgb(234 88 12 / 0.6);
+  --chart-1: #FF6A13;
+  --chart-2: #2E62F0;
   --chart-3: #D99A2B;
   --chart-4: #1F7A3F;
   --chart-5: #8E8E96;
@@ -121,13 +122,14 @@
   --sidebar-border: rgb(17 17 19 / 0.08);
   --sidebar-ring: var(--ring);
 
-  --info-soft: #E8EEFF;   --info-ink: #2B4FC4;
+  --info-soft: #E6EDFF;   --info-ink: #2450D6;
   --danger-soft: #FDECEC; --danger-ink: #B42318;
   --warn-soft: #FFF4D6;   --warn-ink: #8A5300;
   --ok-soft: #E4F4E9;     --ok-ink: #1F7A3F;
 
-  --predict: #2F5BD3;                     /* forecasts only: 5.9:1 on white */
+  --predict: #2E62F0;                     /* forecasts and AI bubbles: 5.1:1 with white */
   --predict-foreground: #FFFFFF;
+  --ai: #2E62F0;                          /* AI message bubbles, white text 5.1:1, same in both themes */
 
   /* Hero: warm charcoal into an amber glow. Text sits on a scrim, see .hero-scrim. */
   --hero-base: #14100E;
@@ -138,9 +140,11 @@
   --hero-muted: #EDE4DA;
   --surface-dark: #0F0F11;
 
-  --gradient-fire: linear-gradient(0deg, var(--orange), var(--orange));
+  --gradient-fire: linear-gradient(180deg, #E0520C 0%, var(--orange) 55%, #C43E02 100%);
   --shadow-card: 0 1px 2px rgb(17 17 19 / 0.04), 0 8px 24px -12px rgb(17 17 19 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(17 17 19 / 0.06), 0 18px 40px -16px rgb(17 17 19 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(17 17 19 / 0.06), 0 22px 44px -18px rgb(17 17 19 / 0.26);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --shadow-glass: var(--shadow-card);
   --shadow-glow: var(--shadow-card);
   color-scheme: light;
@@ -159,7 +163,7 @@ html.dark, .dark {
   --card-foreground: #F4F4F5;
   --popover: #1C1C1F;
   --popover-foreground: #F4F4F5;
-  --orange: #C2410C;
+  --orange: #D24404;
   --orange-vivid: #FF7A2E;
   --ember: #FF8A4C;                       /* orange text on dark: 7.3:1 */
   --secondary: #26262A;
@@ -206,7 +210,9 @@ html.dark, .dark {
     -webkit-font-smoothing: antialiased;
     font-feature-settings: "cv11", "ss01";
   }
-  ::selection { background: rgb(242 101 10 / 0.25); }
+  ::selection { background: rgb(255 106 19 / 0.25); }
+  html { -webkit-tap-highlight-color: transparent; }
+  button, a, [role="button"] { touch-action: manipulation; }
   /* In the base layer so a component's outline-none (e.g. a text box inside a pill that shows its own focus ring) can opt out. */
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
@@ -218,11 +224,24 @@ html.dark, .dark {
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
 }
+/* Hover lift. Only transform and opacity change, so it stays on the compositor (smooth at 120 Hz).
+   The bigger shadow lives on ::after and fades in, instead of animating box-shadow. */
 @utility card-lift {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+  position: relative;
+  transition: transform 0.35s var(--ease-out);
+  &::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: var(--shadow-lift); opacity: 0; transition: opacity 0.35s var(--ease-out);
+  }
+  &:hover { transform: translate3d(0, -3px, 0); }
+  &:hover::after { opacity: 1; }
+  &:active { transform: translate3d(0, -1px, 0) scale(0.995); transition-duration: 0.12s; }
 }
-@utility bg-fire { background-color: var(--orange); }
+@utility bg-fire {
+  background-color: var(--orange);
+  background-image: var(--gradient-fire);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 22px -10px var(--orange-glow);
+}
 @utility text-fire { color: var(--ember); }
 @utility shadow-glow { box-shadow: var(--shadow-card); }
 @utility shadow-lift { box-shadow: var(--shadow-lift); }
@@ -230,25 +249,30 @@ html.dark, .dark {
 @utility num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 @utility font-led { font-family: var(--font-led); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; line-height: 1; }
 @utility surface-dark { background-color: var(--surface-dark); color: #F4F4F5; }
+/* Press feedback for buttons and chips (transform only). */
+@utility press {
+  transition: transform 0.18s var(--ease-out), background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  &:active { transform: scale(0.96); }
+}
 
-/* The warm hero. The gradient drifts slowly (see .hero-drift); text gets a scrim for AA contrast. */
+/* The warm hero: a static base gradient plus three soft "aurora" glows that drift.
+   The glows move with transform only (GPU), never background-position, so nothing repaints per frame. */
 @utility hero-bg {
   background-color: var(--hero-base);
   background-image:
-    radial-gradient(60% 90% at 62% 55%, rgb(201 164 106 / 0.44), transparent 70%),
-    radial-gradient(45% 80% at 85% 20%, rgb(138 90 43 / 0.5), transparent 70%),
-    radial-gradient(70% 120% at 15% 100%, rgb(66 40 26 / 0.9), transparent 70%),
-    linear-gradient(160deg, var(--hero-base) 0%, var(--hero-mid) 55%, #3A2818 100%);
-  background-size: 140% 140%, 140% 140%, 100% 100%, 100% 100%;
-  background-position: 50% 50%, 50% 50%, 0 0, 0 0;
+    radial-gradient(70% 60% at 20% 100%, rgb(92 44 20 / 0.9), transparent 70%),
+    linear-gradient(165deg, #0E0A08 0%, var(--hero-base) 30%, var(--hero-mid) 70%, #3D2416 100%);
   color: var(--hero-text);
 }
-@keyframes hero-drift {
-  0%   { background-position: 40% 40%, 60% 50%, 0 0, 0 0; }
-  50%  { background-position: 60% 60%, 40% 40%, 0 0, 0 0; }
-  100% { background-position: 40% 40%, 60% 50%, 0 0, 0 0; }
-}
-@utility hero-drift { animation: hero-drift 24s ease-in-out infinite; }
+.aurora { position: absolute; border-radius: 9999px; pointer-events: none; will-change: transform; }
+.aurora-1 { width: 70%; height: 90%; right: 8%; bottom: -25%; background: radial-gradient(closest-side, rgb(232 170 92 / 0.55), rgb(232 170 92 / 0.18) 55%, transparent); animation: aurora-a 22s ease-in-out infinite alternate; }
+.aurora-2 { width: 55%; height: 80%; right: -12%; bottom: 10%; background: radial-gradient(closest-side, rgb(255 106 19 / 0.42), rgb(255 106 19 / 0.12) 55%, transparent); animation: aurora-b 26s ease-in-out infinite alternate; }
+.aurora-3 { width: 50%; height: 70%; left: -10%; bottom: -30%; background: radial-gradient(closest-side, rgb(176 58 32 / 0.45), transparent 70%); animation: aurora-c 30s ease-in-out infinite alternate; }
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.18; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>"); }
+@keyframes aurora-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-14%, -8%, 0) scale(1.12); } }
+@keyframes aurora-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-10%, 12%, 0) scale(0.92); } }
+@keyframes aurora-c { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(18%, -6%, 0) scale(1.15); } }
 @utility hero-scrim { text-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 0 24px rgb(20 16 14 / 0.55); }
 
 @keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
@@ -272,7 +296,7 @@ html.dark, .dark {
 .page-enter .grid > .glass:nth-child(3) { animation-delay: 140ms; }
 .page-enter .grid > .glass:nth-child(n+4) { animation-delay: 200ms; }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter *, .animate-rise, .animate-sheen, .hero-drift { animation: none !important; }
+  .page-enter *, .animate-rise, .animate-sheen, .hero-drift, .aurora { animation: none !important; }
   .tilt, .card-lift:hover { transform: none !important; }
 }
 
@@ -294,3 +318,26 @@ html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation:
   .print-only { display: block !important; }
 }
 .print-only { display: none; }
+
+/* ---- Scrollbars: thin and quiet ---- */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(17 17 19 / 0.18) transparent; }
+.dark .scroll-thin, .dark.scroll-thin { scrollbar-color: rgb(255 255 255 / 0.18) transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Rows that enter a list: transform + opacity only. */
+@keyframes row-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.row-in { animation: row-in 0.42s var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .row-in { animation: none; } }
+
+/* Product tiles: one vivid gradient per category. */
+.tile-set { background: linear-gradient(140deg, #FF8A3D 0%, #F0521A 55%, #B8370B 100%); }
+.tile-kurta { background: linear-gradient(140deg, #6E8BFF 0%, #2E62F0 55%, #1B3FB0 100%); }
+.tile-western-dress { background: linear-gradient(140deg, #FF7AB6 0%, #E0377F 55%, #A11F5B 100%); }
+.tile-top { background: linear-gradient(140deg, #3ED6A8 0%, #10A37F 55%, #0B6E57 100%); }
+.tile-ethnic-dress { background: linear-gradient(140deg, #B58CFF 0%, #7C4DFF 55%, #5129C7 100%); }
+.tile-blouse { background: linear-gradient(140deg, #FFC15A 0%, #F09A0E 55%, #B06C00 100%); }
+.tile-bottom { background: linear-gradient(140deg, #6FD3F5 0%, #1EA2D6 55%, #12719A 100%); }
+.tile-saree { background: linear-gradient(140deg, #FF8B7A 0%, #E8453C 55%, #A6231E 100%); }
+.tile-dupatta { background: linear-gradient(140deg, #C7D36B 0%, #96A61E 55%, #657212 100%); }
+.tile-other { background: linear-gradient(140deg, #9A9AA5 0%, #6B6B76 55%, #44444C 100%); }

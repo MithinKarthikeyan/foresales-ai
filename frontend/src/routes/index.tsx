@@ -3,8 +3,11 @@ import { lazy, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bot, Boxes, CalendarDays, Database, FileDown, Gauge as GaugeIcon, Layers,
-  RefreshCw, ShoppingBag, Sparkles, Store, TrendingUp, Wallet,
+  MapPin, RefreshCw, Search, ShoppingBag, Sparkles, Store, TrendingUp, Truck, Wallet,
 } from "lucide-react";
+import { usePulse, useProducts, useRegions } from "@/hooks/use-store";
+import { STATUS_TONE, tileClass } from "@/lib/store-ui";
+import { api, type StatusGroup } from "@/services/api";
 import { Reveal } from "@/components/foresales/motion";
 import { ThreeOrFallback } from "@/components/foresales/three/Gate";
 import { Kpi, Panel, Loading, ErrorState, Empty, GhostButton, Segmented, DataTable, DataNotice, StatusPill, IconChip, Glass, type Tone } from "@/components/foresales/ui";
@@ -43,6 +46,7 @@ function Overview() {
   const cats = useCategories();
   const dataset = useDatasetKey();
   const weekly = useCategoryWeekly();
+  const pulse = usePulse(dataset === "amazon");
   const board = useLeaderboard();
   const forecast = useOverviewForecast(dataset);
   const [range, setRange] = useState<"all" | "90" | "30">("all");
@@ -75,7 +79,7 @@ function Overview() {
   const fmtErr = (n: number) => (gauge?.key === "mape" ? `${n.toFixed(1)}%` : gauge?.key === "rmsle" ? n.toFixed(3) : fmtMoney(n, true));
   const beats = gauge?.chosen && gauge.danger != null ? gauge.chosen.value < gauge.danger : null;
   const bestBaseline = gauge?.models.filter((m) => !m.chosen).sort((a, b) => a.value - b.value)[0];
-  const attention = fav ? [] : weeklyAttention(weekly.data);
+  const attention = weeklyAttention(weekly.data);
   const refreshing = summary.isFetching || trends.isFetching || cats.isFetching || forecast.isFetching;
   const seriesCount = fav ? (s?.raw.find(([k]) => k === "series")?.[1] as number | undefined) ?? null : null;
 
@@ -90,12 +94,18 @@ function Overview() {
           points.length ? `${fmtDate(points[0]!.label)} – ${fmtDate(points.at(-1)!.label)}` : summary.isLoading || trends.isLoading ? "Loading dataset…" : "Dataset range unavailable",
           forecast.isSuccess && rows.length ? "AI forecast ready" : forecast.isLoading ? "Preparing forecast…" : "Forecast unavailable",
         ].join(" · ")}
-        avg={{ text: avgDaily != null ? fmt2(avgDaily) : null, loading: summary.isLoading && trends.isLoading }}
-        ticks={full.slice(-30).map((p) => p.value)}
-        tickLabels={full.length ? [shortDate(full.slice(-30)[0]!.label), "last 30 days", shortDate(full.at(-1)!.label)] : ["", "", ""]}
+        left={!fav && pulse.data?.daily.length ? {
+          label: `Orders on ${shortDate(pulse.data.date)}`, text: String(pulse.data.orders).padStart(3, "0"), loading: false,
+          ticks: pulse.data.daily.map((d) => d.orders),
+          tickLabels: [shortDate(pulse.data.daily[0]!.date), "orders per day", shortDate(pulse.data.date)],
+        } : {
+          label: "Avg daily sales", text: avgDaily != null ? fmt2(avgDaily) : null, loading: (summary.isLoading && trends.isLoading) || (!fav && pulse.isLoading),
+          ticks: full.slice(-30).map((p) => p.value),
+          tickLabels: full.length ? [shortDate(full.slice(-30)[0]!.label), "last 30 days", shortDate(full.at(-1)!.label)] : ["", "", ""],
+        }}
+        tile={!fav && pulse.data ? { to: "/regions", icons: [MapPin, Truck, Store], text: `${pulse.data.states} states shipped` } : { to: "/analytics", icons: [CalendarDays, Database], text: points.length ? `${points.length} days of data` : "No data yet" }}
         predicted={{ text: predictedTotal != null ? fmt2(predictedTotal) : null, loading: forecast.isLoading, label: fav ? `Predicted, next ${HORIZON} days · store ${FAV_SERIES.store}, ${FAV_SERIES.family}` : `Predicted, next ${HORIZON} days` }}
         wave={{ actual: full.slice(-24).map((p) => p.value), forecast: rows.map((r) => r.predicted) }}
-        days={points.length}
       />
 
       {health.isError && <DataNotice>Backend not reachable at the configured URL. Start your FastAPI server or update it in <Link to="/settings" className="underline">Settings</Link>.</DataNotice>}
@@ -113,7 +123,7 @@ function Overview() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Reveal i={4}><NeedsAttention fav={fav} loading={weekly.isLoading} error={weekly.isError ? weekly.error : null} rows={attention} fmt={fmt} /></Reveal>
+        <Reveal i={4}><NeedsAttention fav={fav} window={weekly.data?.window_days} loading={weekly.isLoading} error={weekly.isError ? weekly.error : null} rows={attention} fmt={fmt} /></Reveal>
         <Reveal i={5}>
           <Glass className="card-lift flex h-full flex-col p-5 md:p-6">
             <CardHead title="Forecast error" subtitle={gauge ? `Backtest ${gauge.key.toUpperCase()} · lower is better` : "Backtest score"} right={<StatusPill tone="neutral" dot>Backtest</StatusPill>} />
@@ -143,6 +153,8 @@ function Overview() {
         </Reveal>
         <Reveal i={6}><NextDays rows={rows} loading={forecast.isLoading} error={forecast.isError ? forecast.error : null} recentAvg={recentAvg} hasBand={hasBand} fmt={fmt} fav={fav} /></Reveal>
       </div>
+
+      {!fav && <StorePulse />}
 
       {!fav && (
         <Panel title="Sales terrain" subtitle="Weekly sales by category (height = sales). Drag to orbit, hover a bar for the exact figure." className="print-hide">
@@ -232,10 +244,11 @@ function CardHead({ title, subtitle, right }: { title: string; subtitle: string;
   );
 }
 
-function Hero({ title, icon: Icon, subtitle, avg, ticks, tickLabels, predicted, wave, days }: {
-  title: [string, string]; icon: React.ElementType; subtitle: string;
-  avg: { text: string | null; loading: boolean }; ticks: number[]; tickLabels: [string, string, string];
-  predicted: { text: string | null; loading: boolean; label: string }; wave: { actual: number[]; forecast: number[] }; days: number;
+type HeroLeft = { label: string; text: string | null; loading: boolean; ticks: number[]; tickLabels: [string, string, string] };
+function Hero({ title, icon: Icon, subtitle, left, tile, predicted, wave }: {
+  title: [string, string]; icon: React.ElementType; subtitle: string; left: HeroLeft;
+  tile: { to: string; icons: React.ElementType[]; text: string };
+  predicted: { text: string | null; loading: boolean; label: string }; wave: { actual: number[]; forecast: number[] };
 }) {
   const ref = useHeroAnchor<HTMLElement>();
   const openPalette = () => window.dispatchEvent(new Event("foresales:palette"));
@@ -244,25 +257,29 @@ function Hero({ title, icon: Icon, subtitle, avg, ticks, tickLabels, predicted, 
       <section ref={ref} aria-label="Overview" className="hero-scrim grid gap-8 pb-10 pt-8 text-white md:grid-cols-2 md:gap-x-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-6 lg:px-2 lg:pt-12">
         <div className="order-2 flex flex-col gap-5 lg:order-1">
           <div>
-            <div className="text-[13px] font-medium text-[var(--hero-muted)]">Avg daily sales</div>
-            {avg.loading ? <div className="mt-2 h-14 w-44 animate-pulse rounded-lg bg-white/10" /> : <LedNumber text={avg.text} label={`Average daily sales: ${avg.text ?? "not available"}`} className="mt-1 text-[48px] md:text-[60px]" />}
+            <div className="text-[13px] font-medium text-[var(--hero-muted)]">{left.label}</div>
+            {left.loading ? <div className="mt-2 h-14 w-44 animate-pulse rounded-lg bg-white/10" /> : <LedNumber text={left.text} label={`${left.label}: ${left.text ?? "not available"}`} className="mt-1 text-[52px] md:text-[64px]" />}
           </div>
-          {ticks.length > 1 && <TickTimeline values={ticks} labels={tickLabels} className="max-w-[230px]" />}
+          {left.ticks.length > 1 && <TickTimeline values={left.ticks} labels={left.tickLabels} className="max-w-[240px]" />}
           <div className="flex gap-2.5">
-            <div className="rounded-2xl bg-white px-3.5 py-3 text-ink shadow-lg">
-              <div className="flex items-center gap-1.5 text-ink/70"><CalendarDays className="h-4 w-4" aria-hidden /><Database className="h-4 w-4" aria-hidden /></div>
-              <div className="mt-2 text-[13px] font-medium text-[#111113]">{days ? `${days} days of data` : "No data yet"}</div>
-            </div>
-            <button onClick={openPalette} className="rounded-2xl border border-white/10 bg-white/10 px-3.5 py-3 text-left backdrop-blur transition-colors hover:bg-white/15">
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-white/15"><Bot className="h-3.5 w-3.5" aria-hidden /></span>
-              <span className="mt-2 block text-[13px] font-medium">Ask AI</span>
+            <Link to={tile.to} className="press card-lift rounded-[18px] bg-white px-3.5 py-3 text-[#111113] shadow-lg [text-shadow:none]">
+              <div className="flex items-center gap-1">{tile.icons.map((I, i) => <span key={i} className="grid h-6 w-6 place-items-center rounded-full border border-black/10"><I className="h-3 w-3 text-[#111113]/75" aria-hidden /></span>)}</div>
+              <div className="mt-2 text-[13px] font-medium">{tile.text}</div>
+            </Link>
+            <button onClick={openPalette} className="press min-w-[104px] rounded-[18px] border border-white/10 bg-white/10 px-3.5 py-3 text-left backdrop-blur transition-colors hover:bg-white/15">
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-white/15"><Search className="h-3.5 w-3.5" aria-hidden /></span>
+              <span className="mt-2 block text-[13px] font-medium">Search</span>
             </button>
+            <Link to="/assistant" className="press hidden min-w-[104px] rounded-[18px] border border-white/10 bg-white/10 px-3.5 py-3 text-left backdrop-blur transition-colors hover:bg-white/15 sm:block">
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--ai)]"><Bot className="h-3.5 w-3.5" aria-hidden /></span>
+              <span className="mt-2 block text-[13px] font-medium">Ask AI</span>
+            </Link>
           </div>
         </div>
 
         <div className="order-1 flex flex-col items-start md:col-span-2 lg:order-2 lg:col-span-1">
-          <span className="grid h-16 w-16 place-items-center rounded-full border-[3px] border-white/90 bg-white/10 shadow-xl backdrop-blur md:h-[72px] md:w-[72px]"><Icon className="h-7 w-7" aria-hidden /></span>
-          <h1 className="mt-4 text-[52px] font-bold leading-[0.95] tracking-[-0.045em] text-white sm:text-[68px] xl:text-[92px]">{title[0]}<br />{title[1]}</h1>
+          <span className="grid h-16 w-16 place-items-center rounded-full border-[3px] border-white/90 bg-[radial-gradient(circle_at_30%_25%,#FF9A4D,#D24404_60%,#8A2A00)] shadow-[0_18px_40px_-12px_rgb(255_106_19/0.7)] md:h-[76px] md:w-[76px]"><Icon className="h-7 w-7" aria-hidden /></span>
+          <h1 className="mt-4 text-[54px] font-bold leading-[0.93] tracking-[-0.05em] text-white sm:text-[72px] xl:text-[100px]">{title[0]}<br />{title[1]}</h1>
           <p className="mt-4 text-[14px] text-[var(--hero-muted)]">{subtitle}</p>
         </div>
 
@@ -286,12 +303,11 @@ function Hero({ title, icon: Icon, subtitle, avg, ticks, tickLabels, predicted, 
   );
 }
 
-function NeedsAttention({ fav, loading, error, rows, fmt }: { fav: boolean; loading: boolean; error: unknown; rows: ReturnType<typeof weeklyAttention>; fmt: (n: number, c?: boolean) => string }) {
+function NeedsAttention({ fav, window, loading, error, rows, fmt }: { fav: boolean; window?: number | undefined; loading: boolean; error: unknown; rows: ReturnType<typeof weeklyAttention>; fmt: (n: number, c?: boolean) => string }) {
   return (
     <Glass className="card-lift flex h-full flex-col p-5 md:p-6">
-      <CardHead title="Needs attention" subtitle={rows[0] ? `Week of ${shortDate(rows[0].week)} vs the week before` : "Category changes, week on week"} right={<StatusPill tone="neutral">Last full week</StatusPill>} />
-      {fav ? <Empty className="min-h-56" label="Weekly category changes need GET /sales/category-weekly?dataset=favorita (Amazon only today)." />
-        : loading ? <Loading className="min-h-56" /> : error ? <ErrorState error={error} /> : !rows.length ? <Empty className="min-h-56" label="Not enough complete weeks to compare." /> : (
+      <CardHead title="Needs attention" subtitle={rows[0] ? `${fav ? "Product families, all stores · " : ""}week of ${shortDate(rows[0].week)} vs the week before` : "Category changes, week on week"} right={<StatusPill tone="neutral">{fav && window ? `Last ${window} days` : "Last full week"}</StatusPill>} />
+      {loading ? <Loading className="min-h-56" /> : error ? <ErrorState error={error} /> : !rows.length ? <Empty className="min-h-56" label="Not enough complete weeks to compare." /> : (
           <ul className="divide-y divide-border">
             {rows.slice(0, 5).map((r) => (
               <li key={r.category} className="flex items-center gap-3 py-2.5">
@@ -342,5 +358,83 @@ function NextDays({ rows, loading, error, recentAvg, hasBand, fmt, fav }: { rows
         </>
       )}
     </Glass>
+  );
+}
+
+/** Amazon only: the three store views at a glance (top products, order status, top regions). */
+function StorePulse() {
+  const products = useProducts({ sort: "revenue" });
+  const regions = useRegions();
+  const pulse = usePulse();
+  const top = products.data?.pages[0]?.rows.slice(0, 5) ?? [];
+  const reg = regions.data?.rows.slice(0, 5) ?? [];
+  const maxShare = Math.max(1, ...reg.map((r) => r.share ?? 0));
+  const groups: { key: StatusGroup; label: string }[] = [{ key: "shipped", label: "Shipped" }, { key: "delivered", label: "Delivered" }, { key: "returned", label: "Returned" }, { key: "issue", label: "Lost or damaged" }];
+  const all = useQuery({ queryKey: ["store-status-counts"], queryFn: () => api.orders({ limit: 1 }), retry: 0, staleTime: 5 * 60_000 });
+  const counts = all.data?.counts;
+  const bar: Record<StatusGroup, string> = { shipped: "bg-[var(--ai)]", delivered: "bg-[#1F9D55]", returned: "bg-[#E5484D]", issue: "bg-[#F5A524]" };
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Glass className="card-lift flex flex-col p-5 md:p-6">
+        <CardHead title="Top products" subtitle="Styles by revenue, whole report" right={<Link to="/products" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All products</Link>} />
+        {products.isLoading ? <Loading className="min-h-56" /> : products.isError ? <ErrorState error={products.error} /> : (
+          <ul className="divide-y divide-border">
+            {top.map((p) => {
+              const t = p.prev_units > 0 ? (p.recent_units / p.prev_units - 1) * 100 : null;
+              return (
+                <li key={p.style}>
+                  <Link to="/products" search={{ style: p.style } as never} className="flex items-center gap-3 py-2.5">
+                    <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white", tileClass(p.category))}><ShoppingBag className="h-4 w-4" aria-hidden /></span>
+                    <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{p.style}</span><span className="block truncate text-[12px] text-muted-foreground">{p.category} · {p.units.toLocaleString("en-IN")} units</span></span>
+                    <span className="text-right"><span className="num block text-[13.5px] font-semibold">{fmtMoney(p.revenue, true)}</span>{t != null && <span className={cn("num block text-[11.5px]", t >= 0 ? "text-ok-ink" : "text-danger-ink")}>{t >= 0 ? "+" : ""}{t.toFixed(0)}% · 14d</span>}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Glass>
+
+      <Glass className="card-lift flex flex-col p-5 md:p-6">
+        <CardHead title="Order status" subtitle="Last status Amazon recorded, per order" right={<Link to="/orders" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All orders</Link>} />
+        {all.isLoading ? <Loading className="min-h-56" /> : !counts ? <Empty /> : (
+          <>
+            <div className="flex h-3 overflow-hidden rounded-full bg-muted" role="img" aria-label={groups.map((g) => `${g.label} ${counts[g.key]}`).join(", ")}>
+              {groups.map((g) => <span key={g.key} className={bar[g.key]} style={{ width: `${(counts[g.key] / counts.all) * 100}%` }} />)}
+            </div>
+            <ul className="mt-4 grid gap-2">
+              {groups.map((g) => (
+                <li key={g.key}>
+                  <Link to="/orders" search={{ status: g.key } as never} className="flex items-center justify-between gap-2 rounded-2xl px-2 py-2 transition-colors hover:bg-muted">
+                    <span className="flex items-center gap-2.5 text-[13.5px]"><span className={cn("h-2.5 w-2.5 rounded-full", bar[g.key])} />{g.label}</span>
+                    <span className="flex items-center gap-2"><span className="num text-[13.5px] font-semibold">{counts[g.key].toLocaleString("en-IN")}</span><StatusPill tone={STATUS_TONE[g.key]} className="num">{((counts[g.key] / counts.all) * 100).toFixed(1)}%</StatusPill></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto flex items-end justify-between pt-4">
+              <LedNumber text={counts.all.toLocaleString("en-IN")} label={`${counts.all} orders`} className="text-[30px]" />
+              <span className="text-right text-[12px] text-muted-foreground">orders in the report{pulse.data ? <><br />{pulse.data.orders} on {shortDate(pulse.data.date)}</> : null}</span>
+            </div>
+          </>
+        )}
+      </Glass>
+
+      <Glass className="card-lift flex flex-col p-5 md:p-6">
+        <CardHead title="Top regions" subtitle="Ship-to states by revenue" right={<Link to="/regions" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All regions</Link>} />
+        {regions.isLoading ? <Loading className="min-h-56" /> : regions.isError ? <ErrorState error={regions.error} /> : (
+          <ul className="space-y-3">
+            {reg.map((r, i) => (
+              <li key={r.key}>
+                <Link to="/regions" search={{ state: r.state } as never} className="block rounded-2xl px-2 py-1.5 transition-colors hover:bg-muted">
+                  <div className="flex items-baseline justify-between gap-2 text-[13.5px]"><span className="truncate font-semibold"><span className="num mr-2 text-muted-foreground">{i + 1}</span>{r.state}</span><span className="num text-muted-foreground">{fmtMoney(r.revenue, true)} · {r.share?.toFixed(1)}%</span></div>
+                  <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full origin-left rounded-full bg-[var(--orange-vivid)]" style={{ transform: `scaleX(${(r.share ?? 0) / maxShare})` }} /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Glass>
+    </div>
   );
 }
