@@ -1,14 +1,21 @@
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pathlib import Path
 import json
+import logging
 import os
+import threading
 import joblib
 import numpy as np
 import pandas as pd
 
 from auth import admin_router, auth_guard, router as auth_router
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+
+import sales_data
+
+log = logging.getLogger("foresales")
 
 # Extra allowed origins (e.g. a deployed frontend), comma-separated.
 CORS_ORIGINS = [
@@ -24,6 +31,30 @@ app = FastAPI(
     version="1.0.0",
     dependencies=[Depends(auth_guard)],     # no-op unless AUTH_REQUIRED=true (see auth.py)
 )
+
+
+def _error_response(exc: Exception) -> JSONResponse:
+    log.exception("Unhandled error", exc_info=exc)
+    return JSONResponse(status_code=500, content={"detail": f"Internal server error: {type(exc).__name__}: {exc}"})
+
+
+@app.middleware("http")
+async def json_errors(request: Request, call_next):
+    """Turn any unhandled error into a JSON 500. This middleware sits inside CORSMiddleware (added
+    below), so the error still carries the CORS headers and the browser shows the real message
+    instead of "Failed to fetch"."""
+    try:
+        return await call_next(request)
+    except Exception as exc:  # noqa: BLE001
+        return _error_response(exc)
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception(request: Request, exc: Exception):
+    """Last resort, for errors raised outside the middleware above."""
+    return _error_response(exc)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
@@ -42,11 +73,19 @@ app.include_router(admin_router)
 app.include_router(datasets_router)
 app.include_router(store_router)
 
+
+@app.on_event("startup")
+def warm_store_cache():
+    """Load the store views in the background so the first page view does not wait for the data."""
+    import store_api
+
+    threading.Thread(target=store_api.warm, name="store-warm", daemon=True).start()
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 MODEL_DIR = BASE_DIR / "models"
 
-ELIGIBLE_FILE = DATA_DIR / "eligible_sales.csv"
+ELIGIBLE_FILE = sales_data.CSV_FILE
 DAILY_FILE = DATA_DIR / "daily_sales.csv"
 MODEL_FILE = MODEL_DIR / "forecast_model.joblib"
 FEATURE_FILE = MODEL_DIR / "feature_cols.json"
@@ -75,51 +114,36 @@ def favorita(fn, *args):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-def load_sales_data():
-    """Load and validate the exported sales data."""
-    if not ELIGIBLE_FILE.exists() or not DAILY_FILE.exists():
-        raise FileNotFoundError(
-            "Place eligible_sales.csv and daily_sales.csv "
-            "inside backend/data/."
-        )
+_daily_cache: dict = {}
+_daily_lock = threading.Lock()
 
-    eligible = pd.read_csv(ELIGIBLE_FILE)
-    daily = pd.read_csv(DAILY_FILE)
 
-    eligible.columns = eligible.columns.str.strip()
-    daily.columns = daily.columns.str.strip()
+def load_daily():
+    """Load and validate daily_sales.csv (a few KB; cached until the file changes). Read-only."""
+    if not DAILY_FILE.exists():
+        raise FileNotFoundError("Place daily_sales.csv inside backend/data/.")
+    key = DAILY_FILE.stat().st_mtime
+    with _daily_lock:
+        if _daily_cache.get("key") != key:
+            daily = pd.read_csv(DAILY_FILE)
+            daily.columns = daily.columns.str.strip()
+            if not {"Date", "Sales"}.issubset(daily.columns):
+                raise ValueError("daily_sales.csv must contain Date and Sales columns.")
+            daily["Sales"] = pd.to_numeric(daily["Sales"], errors="coerce")
+            daily["Date"] = pd.to_datetime(daily["Date"], errors="coerce")
+            daily = daily.dropna(subset=["Date", "Sales"]).sort_values("Date").reset_index(drop=True)
+            if daily.empty:
+                raise ValueError("No valid daily sales records found.")
+            _daily_cache.update(key=key, daily=daily)
+        return _daily_cache["daily"]
 
-    if "Amount" not in eligible.columns:
-        raise ValueError(
-            "eligible_sales.csv must contain an Amount column."
-        )
 
-    if not {"Date", "Sales"}.issubset(daily.columns):
-        raise ValueError(
-            "daily_sales.csv must contain Date and Sales columns."
-        )
-
-    eligible["Amount"] = pd.to_numeric(
-        eligible["Amount"], errors="coerce"
-    )
-    daily["Sales"] = pd.to_numeric(
-        daily["Sales"], errors="coerce"
-    )
-    daily["Date"] = pd.to_datetime(
-        daily["Date"], errors="coerce"
-    )
-
-    eligible = eligible.dropna(subset=["Amount"])
-    daily = (
-        daily.dropna(subset=["Date", "Sales"])
-        .sort_values("Date")
-        .reset_index(drop=True)
-    )
-
-    if daily.empty:
-        raise ValueError("No valid daily sales records found.")
-
-    return eligible, daily
+def load_sales_aggregates() -> dict:
+    """Totals precomputed from eligible_sales.csv (see sales_data.py): no request reads the 65 MB CSV."""
+    try:
+        return sales_data.aggregates()
+    except sales_data.DataMissing as exc:
+        raise FileNotFoundError(str(exc)) from exc
 
 
 @app.get("/")
@@ -149,14 +173,15 @@ def sales_summary(dataset: str = "amazon"):
     if check_dataset(dataset) == "favorita":
         return favorita(favorita_api.summary)
     try:
-        eligible, daily = load_sales_data()
+        agg = load_sales_aggregates()
+        daily = load_daily()
         best_day = daily.loc[daily["Sales"].idxmax()]
 
         return {
             "total_sales": round(
-                float(eligible["Amount"].sum()), 2
+                float(agg["total_sales"]), 2
             ),
-            "eligible_rows": int(len(eligible)),
+            "eligible_rows": int(agg["eligible_rows"]),
             "average_daily_sales": round(
                 float(daily["Sales"].mean()), 2
             ),
@@ -243,8 +268,61 @@ def forecast_sales(
         return favorita(favorita_api.forecast, store, family, days)
     if store is not None or family:
         raise HTTPException(status_code=422, detail="store and family only apply to dataset=favorita.")
+    full = amazon_forecast_30()
+    rows = full["forecast"][:days]
+    return {
+        **full,
+        "forecast_days": days,
+        "forecast": rows,
+        "total_predicted_sales": round(sum(row["predicted_sales"] for row in rows), 2),
+    }
+
+
+# The Amazon forecast is recursive and deterministic: day k depends only on the history and days 1..k-1,
+# so a shorter forecast is the start of the 30-day one. The 30-day result is saved in FORECAST_CACHE_FILE
+# (python build_cache.py) so a server never has to import scikit-learn (~60 MB) just to answer /forecast.
+# It is used only while its inputs are byte-for-byte the files below; otherwise the forecast runs live.
+FORECAST_CACHE_FILE = MODEL_DIR / "forecast_cache.json"
+FORECAST_MAX_DAYS = 30
+_forecast_memo: dict = {}
+_forecast_lock = threading.Lock()
+
+
+def forecast_inputs_key() -> str:
+    import hashlib
+
+    h = hashlib.sha1(f"v1:{FORECAST_MAX_DAYS}".encode())
+    for path in (DAILY_FILE, MODEL_FILE, FEATURE_FILE, METRICS_FILE):
+        h.update(path.read_bytes() if path.exists() else b"<missing>")
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def amazon_forecast_30() -> dict:
+    key = forecast_inputs_key()
+    with _forecast_lock:
+        if _forecast_memo.get("key") != key:
+            try:
+                saved = json.loads(FORECAST_CACHE_FILE.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                saved = {}
+            result = saved.get("result") if saved.get("inputs") == key else None
+            _forecast_memo.update(key=key, result=result or compute_amazon_forecast(FORECAST_MAX_DAYS))
+        return _forecast_memo["result"]
+
+
+def write_forecast_cache() -> None:
+    """Save the 30-day forecast for the current data, model and metrics (run by build_cache.py)."""
+    key = forecast_inputs_key()
+    payload = {"inputs": key, "result": compute_amazon_forecast(FORECAST_MAX_DAYS)}
+    FORECAST_CACHE_FILE.write_text(json.dumps(payload, indent=1), encoding="utf-8")
+    _forecast_memo.clear()
+
+
+def compute_amazon_forecast(days: int) -> dict:
+    """Run the saved Random Forest recursively for `days` days (loads scikit-learn)."""
     try:
-        _, daily = load_sales_data()
+        daily = load_daily()
         model, feature_cols = load_forecast_model()
 
         history = daily["Sales"].astype(float).tolist()
@@ -339,28 +417,16 @@ def sales_by_category(dataset: str = "amazon"):
     if check_dataset(dataset) == "favorita":
         return favorita(favorita_api.categories)
     try:
-        eligible, _ = load_sales_data()
-
-        if "Category" not in eligible.columns:
-            raise ValueError(
-                "eligible_sales.csv must contain a Category column."
-            )
-
-        category_sales = (
-            eligible.dropna(subset=["Category"])
-            .groupby("Category")["Amount"]
-            .sum()
-            .sort_values(ascending=False)
-        )
+        totals = load_sales_aggregates()["category_totals"]   # already sorted, largest first
 
         return {
             "status": "success",
             "categories": [
                 {
-                    "category": str(category),
-                    "sales": round(float(sales), 2),
+                    "category": str(row["category"]),
+                    "sales": round(float(row["sales"]), 2),
                 }
-                for category, sales in category_sales.items()
+                for row in totals
             ],
         }
 
@@ -391,10 +457,12 @@ def sales_category_weekly(dataset: str = "amazon", top: int = 6):
     if check_dataset(dataset) == "favorita":
         return favorita(favorita_api.category_weekly, top)
     try:
-        eligible, daily = load_sales_data()
-        df = eligible.dropna(subset=["Category", "Amount"]).copy()
-        df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
-        df = df.dropna(subset=["Date"])
+        daily = load_daily()
+        df = pd.DataFrame(
+            [(c, d, v) for c, by_day in load_sales_aggregates()["category_daily"].items() for d, v in by_day.items()],
+            columns=["Category", "Date", "Amount"],
+        )
+        df["Date"] = pd.to_datetime(df["Date"])
         last_day = daily["Date"].max()
         df = df[df["Date"] <= last_day]          # same cut-off as the daily series (drops the partial last day)
         df["week"] = df["Date"].dt.to_period("W-SUN").dt.start_time
@@ -421,7 +489,7 @@ def sales_trends(dataset: str = "amazon"):
     if check_dataset(dataset) == "favorita":
         return favorita(favorita_api.trends)
     try:
-        _, daily = load_sales_data()
+        daily = load_daily()
 
         trends = daily.sort_values("Date")
 

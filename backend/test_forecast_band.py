@@ -71,6 +71,16 @@ class ForecastEndpointBandTests(unittest.TestCase):
         for row in body["forecast"]:
             self.assertEqual(set(row), {"date", "predicted_sales"})
 
+    def test_saved_forecast_matches_a_live_run_for_every_horizon(self):
+        """models/forecast_cache.json must give exactly what running the model gives."""
+        for days in (1, 7, 14, 30):
+            self.assertEqual(client.get(f"/forecast?days={days}").json(), main.compute_amazon_forecast(days))
+
+    def test_saved_forecast_is_for_the_current_model_and_data(self):
+        """Fails if the data, model or metrics changed but `python build_cache.py` was not run."""
+        saved = json.loads(main.FORECAST_CACHE_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(saved["inputs"], main.forecast_inputs_key())
+
     def test_the_saved_metrics_file_has_a_band(self):
         band = main.load_forecast_band()
         self.assertIsNotNone(band)

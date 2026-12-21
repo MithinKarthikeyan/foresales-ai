@@ -13,13 +13,12 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 
 from analytics import kpis as K
-from ai import analyst, insights as insights_mod
 from datasets import canonical, loader, schema_detect, store
 from ml.anomaly import detect_anomalies
-from ml.forecast import run_forecast
-from ml.segment import segment_customers
 from ml.series import build_series
-from reports import builder, excel as excel_report, pdf as pdf_report
+
+# scikit-learn, openpyxl and reportlab cost ~90 MB of memory just to import, so the modules that use them
+# (ai.analyst, ai.insights, ml.forecast, ml.segment, reports.*) are imported inside the routes that need them.
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
 DEMO_FILE = store.BASE.parent / "data" / "eligible_sales.csv"
@@ -188,6 +187,8 @@ def products(ds_id: str, x_session_id: str | None = Header(None)):
 
 @router.get("/{ds_id}/insights")
 def get_insights(ds_id: str, ai: bool = True, x_session_id: str | None = Header(None)):
+    from ai import insights as insights_mod
+
     return jsonable(insights_mod.generate(clean(sid(x_session_id), ds_id)[2], use_ai=ai))
 
 
@@ -199,6 +200,8 @@ class AskBody(BaseModel):
 def ask(ds_id: str, body: AskBody, x_session_id: str | None = Header(None)):
     if not body.question.strip():
         raise HTTPException(status_code=422, detail="Please type a question.")
+    from ai import analyst
+
     df = clean(sid(x_session_id), ds_id)[2]
     try:
         return jsonable(analyst.run(df, body.question.strip()))
@@ -212,6 +215,8 @@ def forecast(ds_id: str, days: int = Query(14, ge=1, le=30), tune: bool = False,
     s, info = build_series(df)
     if s is None:
         return dict(available=False, reason=info["reason"])
+    from ml.forecast import run_forecast
+
     res = run_forecast(s, info["freq"], days, do_tune=tune)
     res["series_notes"] = info.get("notes", [])
     return jsonable(res)
@@ -224,22 +229,30 @@ def anomalies(ds_id: str, x_session_id: str | None = Header(None)):
 
 @router.get("/{ds_id}/segments")
 def segments(ds_id: str, x_session_id: str | None = Header(None)):
+    from ml.segment import segment_customers
+
     return jsonable(segment_customers(clean(sid(x_session_id), ds_id)[3]))
 
 
 def _report(ds_id, session, ai):
+    from reports import builder
+
     meta, raw, df, _ = clean(session, ds_id)
     return builder.collect(df, raw, meta, meta["mapping"], use_ai=ai)
 
 
 @router.get("/{ds_id}/report.pdf")
 def report_pdf(ds_id: str, ai: bool = True, session: str | None = None, x_session_id: str | None = Header(None)):
+    from reports import pdf as pdf_report
+
     data = pdf_report.render(_report(ds_id, sid(x_session_id, session), ai))
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": 'attachment; filename="sales-report.pdf"'})
 
 
 @router.get("/{ds_id}/report.xlsx")
 def report_xlsx(ds_id: str, ai: bool = True, session: str | None = None, x_session_id: str | None = Header(None)):
+    from reports import excel as excel_report
+
     data = excel_report.render(_report(ds_id, sid(x_session_id, session), ai))
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": 'attachment; filename="sales-report.xlsx"'})

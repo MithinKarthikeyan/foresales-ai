@@ -1,0 +1,206 @@
+{
+ "inputs": "76907746477d373ce25e354218e48221383616d0",
+ "result": {
+  "status": "success",
+  "forecast_days": 30,
+  "forecast": [
+   {
+    "date": "2022-06-30",
+    "predicted_sales": 728315.84,
+    "lower": 530598.44,
+    "upper": 774736.08
+   },
+   {
+    "date": "2022-07-01",
+    "predicted_sales": 727900.01,
+    "lower": 530295.49,
+    "upper": 774293.74
+   },
+   {
+    "date": "2022-07-02",
+    "predicted_sales": 744699.76,
+    "lower": 542534.58,
+    "upper": 792164.25
+   },
+   {
+    "date": "2022-07-03",
+    "predicted_sales": 758103.81,
+    "lower": 552299.8,
+    "upper": 806422.62
+   },
+   {
+    "date": "2022-07-04",
+    "predicted_sales": 752915.04,
+    "lower": 548519.63,
+    "upper": 800903.13
+   },
+   {
+    "date": "2022-07-05",
+    "predicted_sales": 736597.17,
+    "lower": 536631.61,
+    "upper": 783545.22
+   },
+   {
+    "date": "2022-07-06",
+    "predicted_sales": 726322.03,
+    "lower": 529145.89,
+    "upper": 772615.19
+   },
+   {
+    "date": "2022-07-07",
+    "predicted_sales": 710875.51,
+    "lower": 517892.66,
+    "upper": 756184.16
+   },
+   {
+    "date": "2022-07-08",
+    "predicted_sales": 714425.37,
+    "lower": 520478.84,
+    "upper": 759960.28
+   },
+   {
+    "date": "2022-07-09",
+    "predicted_sales": 735324.19,
+    "lower": 535704.22,
+    "upper": 782191.12
+   },
+   {
+    "date": "2022-07-10",
+    "predicted_sales": 738093.04,
+    "lower": 537721.39,
+    "upper": 785136.43
+   },
+   {
+    "date": "2022-07-11",
+    "predicted_sales": 725419.79,
+    "lower": 528488.58,
+    "upper": 771655.44
+   },
+   {
+    "date": "2022-07-12",
+    "predicted_sales": 707122.96,
+    "lower": 515158.83,
+    "upper": 752192.43
+   },
+   {
+    "date": "2022-07-13",
+    "predicted_sales": 703183.68,
+    "lower": 512288.95,
+    "upper": 748002.08
+   },
+   {
+    "date": "2022-07-14",
+    "predicted_sales": 693383.98,
+    "lower": 505149.6,
+    "upper": 737577.78
+   },
+   {
+    "date": "2022-07-15",
+    "predicted_sales": 696483.36,
+    "lower": 507407.58,
+    "upper": 740874.7
+   },
+   {
+    "date": "2022-07-16",
+    "predicted_sales": 719564.75,
+    "lower": 524223.02,
+    "upper": 765427.22
+   },
+   {
+    "date": "2022-07-17",
+    "predicted_sales": 722770.85,
+    "lower": 526558.75,
+    "upper": 768837.67
+   },
+   {
+    "date": "2022-07-18",
+    "predicted_sales": 693584.72,
+    "lower": 505295.84,
+    "upper": 737791.32
+   },
+   {
+    "date": "2022-07-19",
+    "predicted_sales": 689892.96,
+    "lower": 502606.29,
+    "upper": 733864.25
+   },
+   {
+    "date": "2022-07-20",
+    "predicted_sales": 690310.46,
+    "lower": 502910.46,
+    "upper": 734308.37
+   },
+   {
+    "date": "2022-07-21",
+    "predicted_sales": 710591.36,
+    "lower": 517685.65,
+    "upper": 755881.9
+   },
+   {
+    "date": "2022-07-22",
+    "predicted_sales": 700836.38,
+    "lower": 510578.88,
+    "upper": 745505.18
+   },
+   {
+    "date": "2022-07-23",
+    "predicted_sales": 720750.88,
+    "lower": 525087.15,
+    "upper": 766688.95
+   },
+   {
+    "date": "2022-07-24",
+    "predicted_sales": 724352.69,
+    "lower": 527711.17,
+    "upper": 770520.32
+   },
+   {
+    "date": "2022-07-25",
+    "predicted_sales": 703533.65,
+    "lower": 512543.91,
+    "upper": 748374.35
+   },
+   {
+    "date": "2022-07-26",
+    "predicted_sales": 712055.21,
+    "lower": 518752.11,
+    "upper": 757439.05
+   },
+   {
+    "date": "2022-07-27",
+    "predicted_sales": 716748.27,
+    "lower": 522171.13,
+    "upper": 762431.23
+   },
+   {
+    "date": "2022-07-28",
+    "predicted_sales": 722676.7,
+    "lower": 526490.16,
+    "upper": 768737.52
+   },
+   {
+    "date": "2022-07-29",
+    "predicted_sales": 725136.42,
+    "lower": 528282.14,
+    "upper": 771354.01
+   }
+  ],
+  "total_predicted_sales": 21551970.84,
+  "interval": {
+   "level": 0.8,
+   "method": "Split-conformal: the 4th and 39th of 42 backtest misses, measured as actual / predicted over every forecast day of the rolling backtest. The forecast is multiplied by these ratios. Same width for every day ahead, because there are too few backtest days to measure each day ahead on its own.",
+   "misses_used": 42,
+   "backtest_coverage": 0.8571428571428571
+  },
+  "history_end": "2022-06-29",
+  "replaced_partial_days": [
+   {
+    "date": "2022-06-29",
+    "partial_actual": 115595.0,
+    "model_estimate": 714228.33,
+    "reason": "partial last day"
+   }
+  ],
+  "note": "Predictions are estimates, not actual sales. Forecasts use recursive predictions. The partial last day was replaced by the model's estimate before forecasting. lower/upper give a 80% band from backtest misses."
+ }
+}

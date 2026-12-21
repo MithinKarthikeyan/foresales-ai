@@ -6,6 +6,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 ENV AUTH_REQUIRED=true
+# Fewer glibc malloc arenas: stops RSS creeping up when the thread pool serves requests in parallel.
+ENV MALLOC_ARENA_MAX=2
 EXPOSE 8000
 # $PORT is set by Render/Railway/Fly; 8000 is the default
 CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]

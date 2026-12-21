@@ -1,24 +1,21 @@
 
-from pathlib import Path
 import pandas as pd
 
-# Locate the dataset relative to this file
-DATA_FILE = Path(__file__).resolve().parent / "data" / "eligible_sales.csv"
+import sales_data
 
-
-_cache = {"mtime": None, "df": None}
+DATA_FILE = sales_data.CSV_FILE
 
 
 def load_sales():
-    """Load the eligible Amazon sales records (cached until the file changes)."""
-    mtime = DATA_FILE.stat().st_mtime
+    """The eligible Amazon sales records: the one shared copy from sales_data (loaded once per process).
+    Read-only: the functions below never add or change columns on it."""
+    return sales_data.lines()
 
-    if _cache["mtime"] != mtime:
-        _cache["df"] = pd.read_csv(DATA_FILE, low_memory=False)
-        _cache["mtime"] = mtime
 
-    # Return a copy so callers can add columns safely.
-    return _cache["df"].copy()
+def _daily(df):
+    """Total sales per calendar day."""
+    dates = pd.to_datetime(df["Date"], errors="coerce")
+    return df["Amount"].groupby(dates).sum()
 
 
 def total_sales():
@@ -37,7 +34,7 @@ def category_sales():
     df = load_sales()
 
     result = (
-        df.groupby("Category")["Amount"]
+        df.groupby("Category", observed=True)["Amount"]
         .sum()
         .sort_values(ascending=False)
     )
@@ -54,7 +51,7 @@ def category_breakdown():
     total = float(df["Amount"].sum())
 
     grouped = (
-        df.groupby("Category")
+        df.groupby("Category", observed=True)
         .agg(sales=("Amount", "sum"), orders=("Order ID", "nunique"), units=("Qty", "sum"))
         .sort_values("sales", ascending=False)
     )
@@ -86,10 +83,7 @@ def date_range():
 
 def best_sales_day():
     """Find the historical day with the highest recorded sales."""
-    df = load_sales()
-    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
-
-    daily = df.groupby("Date")["Amount"].sum()
+    daily = _daily(load_sales())
     best_date = daily.idxmax()
 
     return {
@@ -100,9 +94,7 @@ def best_sales_day():
 
 def average_daily_sales():
     """Calculate average sales per historical day."""
-    df = load_sales()
-    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
-    daily = df.dropna(subset=["Date"]).groupby("Date")["Amount"].sum()
+    daily = _daily(load_sales())
 
     if daily.empty:
         return {"average_daily_sales": 0.0}
@@ -114,9 +106,7 @@ def average_daily_sales():
 
 def worst_sales_day():
     """Find the historical day with the lowest recorded sales."""
-    df = load_sales()
-    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
-    daily = df.dropna(subset=["Date"]).groupby("Date")["Amount"].sum()
+    daily = _daily(load_sales())
 
     if daily.empty:
         return {"date": None, "sales": 0.0}
