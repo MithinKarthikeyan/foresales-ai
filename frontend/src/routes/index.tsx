@@ -10,7 +10,7 @@ import { STATUS_TONE, tileClass } from "@/lib/store-ui";
 import { api, type StatusGroup } from "@/services/api";
 import { Reveal } from "@/components/foresales/motion";
 import { ThreeOrFallback } from "@/components/foresales/three/Gate";
-import { Kpi, Panel, Loading, ErrorState, Empty, GhostButton, Segmented, DataTable, DataNotice, StatusPill, IconChip, Glass, type Tone } from "@/components/foresales/ui";
+import { StoreError, isOutdatedBackend, Kpi, Panel, Loading, ErrorState, Empty, GhostButton, Segmented, DataTable, DataNotice, StatusPill, IconChip, Glass, type Tone } from "@/components/foresales/ui";
 import { LedNumber } from "@/components/foresales/Led";
 import { TickTimeline, Waveform, Gauge, GAUGE_COLORS } from "@/components/foresales/decor";
 import { OnDarkCtx, useHeroAnchor } from "@/components/foresales/hero";
@@ -114,7 +114,7 @@ function Overview() {
         <Reveal i={0}><Kpi label="Total sales" icon={Wallet} loading={summary.isLoading} value={fmt(s?.total ?? null)} hint={fav ? "Units sold, all stores" : "Sum of all eligible sales"} /></Reveal>
         <Reveal i={1}>{fav
           ? <Kpi label="Series" icon={Layers} loading={summary.isLoading} value={fmtNum(seriesCount)} hint="Store × product family" />
-          : <Kpi label="Orders" icon={Database} loading={summary.isLoading} value={fmtNum(s?.records ?? null)} hint="Eligible order rows" />}</Reveal>
+          : <Kpi label="Orders" icon={Database} loading={summary.isLoading && pulse.isLoading} value={fmtNum(pulse.data?.all_orders ?? s?.records ?? null)} hint={pulse.data ? "Unique order IDs" : "Eligible order rows"} />}</Reveal>
         <Reveal i={2}><Kpi label="Avg daily sales" icon={Activity} loading={summary.isLoading && trends.isLoading} value={fmt(avgDaily)} delta={delta}
           deltaLabel={skip.size ? "Last 7 full days vs the 7 before" : "Last 7 days vs the 7 before"} hint="Mean of daily totals" /></Reveal>
         <Reveal i={3}><Kpi label="Model accuracy" icon={GaugeIcon} loading={board.isLoading}
@@ -226,7 +226,7 @@ function Overview() {
         {trends.isLoading ? <Loading /> : points.length ? (
           <DataTable searchable={false} pageSize={7}
             rows={[...points].reverse().slice(0, 14).map((p) => ({ date: p.label, sales: p.value }))}
-            columns={[{ key: "date", label: "Date", render: (r) => fmtDate(r.date) }, { key: "sales", label: "Sales", align: "right", render: (r) => fmt(r.sales, false) }]} />
+            columns={[{ key: "date", label: "Date", render: (r) => <>{fmtDate(r.date)}{skip.has(r.date) && <StatusPill tone="warn" className="ml-2">Partial day</StatusPill>}</> }, { key: "sales", label: "Sales", align: "right", render: (r) => fmt(r.sales, false) }]} />
         ) : trends.isError ? <ErrorState error={trends.error} /> : <Empty />}
       </Panel>
 
@@ -372,6 +372,9 @@ function StorePulse() {
   const groups: { key: StatusGroup; label: string }[] = [{ key: "shipped", label: "Shipped" }, { key: "delivered", label: "Delivered" }, { key: "returned", label: "Returned" }, { key: "issue", label: "Lost or damaged" }];
   const all = useQuery({ queryKey: ["store-status-counts"], queryFn: () => api.orders({ limit: 1 }), retry: 0, staleTime: 5 * 60_000 });
   const counts = all.data?.counts;
+  // Old backend without /store/*: one plain notice instead of three error cards.
+  const outdated = [products.error, regions.error, pulse.error, all.error].some(isOutdatedBackend);
+  if (outdated) return <StoreError error={products.error ?? regions.error ?? pulse.error ?? all.error} onRetry={() => { void products.refetch(); void regions.refetch(); void pulse.refetch(); void all.refetch(); }} />;
   const bar: Record<StatusGroup, string> = { shipped: "bg-[var(--ai)]", delivered: "bg-[#1F9D55]", returned: "bg-[#E5484D]", issue: "bg-[#F5A524]" };
   return (
     <div className="grid gap-4 lg:grid-cols-3">

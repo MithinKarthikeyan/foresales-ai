@@ -33,3 +33,6 @@ also requires `forecast_model.joblib` and `feature_cols.json` in `backend/models
 The frontend accepts local backend origins on ports 8080 and 5173. To use another
 backend URL, set `VITE_API_BASE_URL` before starting Vite or change the URL in
 the app's Settings page.
+
+Production builds use `https://foresales-api.onrender.com` by default. Set
+`VITE_API_BASE_URL` to a different deployed backend URL when building the frontend.

@@ -93,7 +93,7 @@ function Forecast() {
       </PageHeader>
 
       <DataNotice>
-        {excluded.length > 0 && <span className="block pb-1">Left out of the history because the backend marks it incomplete: {excluded.map((e) => `${fmtDate(e.date)} (${e.reason})`).join(", ")}.</span>}
+        {excluded.length > 0 && <span className="block pb-1">Incomplete in the data, so the forecast uses the model’s estimate for it instead: {excluded.map((e) => `${fmtDate(e.date)} (${e.reason})`).join(", ")}.</span>}
         <strong>Historical dataset.</strong> Training data ends {lastHist ? fmtDate(lastHist) : "on the last date in the data"}. Everything in blue is a model estimate for the dates returned by the backend, not actual sales.
       </DataNotice>
 

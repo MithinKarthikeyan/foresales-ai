@@ -22,7 +22,9 @@ export function LedNumber({ text, className, symbolClassName, label }: {
     if (!ok || text == null) { setP(1); return; }
     if (!inView) { setP(0); return; }
     const c = animate(0, 1, { duration: 1.1, ease: "linear", onUpdate: setP });
-    return () => c.stop();
+    // Safety net: if the browser pauses animation frames (background tab, power saving), still land on the real number.
+    const t = setTimeout(() => { c.stop(); setP(1); }, 1600);
+    return () => { c.stop(); clearTimeout(t); };
   }, [text, ok, inView]);
   const shown = ledFrame(final, p);
   return (

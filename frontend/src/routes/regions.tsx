@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Building2, Download, MapPin, ShoppingBag, Store, Truck } from "lucide-react";
-import { PageHeader, Glass, StatusPill, ErrorState, Empty, SearchPill, PillSelect, GhostButton, Panel } from "@/components/foresales/ui";
+import { StoreError, PageHeader, Glass, StatusPill, ErrorState, Empty, SearchPill, PillSelect, GhostButton, Panel } from "@/components/foresales/ui";
 import { LedNumber } from "@/components/foresales/Led";
 import { useDatasetKey } from "@/hooks/use-foresales";
 import { useRegion, useRegions } from "@/hooks/use-store";
@@ -29,6 +29,7 @@ function Regions() {
   const navigate = useNavigate({ from: "/regions" });
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortKey>("revenue");
+  const detailRef = useRef<HTMLDivElement>(null);
   const data = regions.data;
   const list = useMemo(() => {
     let r = data?.rows ?? [];
@@ -59,11 +60,11 @@ function Regions() {
   return (
     <div className="space-y-5">
       <PageHeader flush
-        eyebrow={data ? `${data.states} states · ${fmtMoney(data.total_revenue, true)} shipped · spellings merged` : "Loading regions…"}
+        eyebrow={data ? `${data.states} states · ${fmtMoney(data.total_revenue, true)} shipped · spellings merged` : regions.isError ? "Regions unavailable" : "Loading regions…"}
         title="Regions"
-        led={{ label: top ? `${top.state} share` : "Top state share", text: top?.share != null ? `${top.share.toFixed(1)}%` : null, loading: regions.isLoading }} />
+        led={regions.isError ? undefined : { label: top ? `${top.state} share` : "Top state share", text: top?.share != null ? `${top.share.toFixed(1)}%` : null, loading: regions.isLoading }} />
 
-      {regions.isError ? <Glass><ErrorState error={regions.error} onRetry={() => void regions.refetch()} /></Glass> : (
+      {regions.isError ? <StoreError error={regions.error} onRetry={() => void regions.refetch()} /> : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <Glass className="flex flex-col p-0 lg:max-h-[calc(100vh-9rem)] lg:min-h-[640px]">
             <div className="flex flex-wrap items-center gap-2 p-4 pb-3">
@@ -75,8 +76,8 @@ function Regions() {
               {regions.isLoading && Array.from({ length: 9 }, (_, i) => <li key={i} className="p-2"><div className="skeleton h-12" /></li>)}
               {list.map((r, i) => (
                 <li key={r.key}>
-                  <button onClick={() => void navigate({ search: { state: r.state }, replace: true })} aria-current={r.key === selectedKey ? "true" : undefined}
-                    className={cn("row-in press grid w-full grid-cols-[28px_1fr_auto] items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors", r.key === selectedKey ? "bg-[#111113] text-white dark:bg-white dark:text-[#111113]" : "hover:bg-muted")}
+                  <button onClick={() => { void navigate({ search: { state: r.state }, replace: true }); if (window.innerWidth < 1024) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} aria-current={r.key === selectedKey ? "true" : undefined}
+                    className={cn(i < 12 && "row-in", "press grid w-full grid-cols-[28px_1fr_auto] items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors", r.key === selectedKey ? "bg-[#111113] text-white dark:bg-white dark:text-[#111113]" : "hover:bg-muted")}
                     style={{ animationDelay: `${Math.min(i, 14) * 20}ms` }}>
                     <span className={cn("num text-[12px] font-medium", r.key === selectedKey ? "opacity-70" : "text-muted-foreground")}>{(data?.rows.indexOf(r) ?? i) + 1}</span>
                     <span className="min-w-0">
@@ -96,7 +97,9 @@ function Regions() {
             </ol>
           </Glass>
 
-          {selected ? <RegionDetailPanel r={selected} /> : regions.isLoading ? <Glass className="p-6"><div className="skeleton h-96" /></Glass> : <Glass><Empty /></Glass>}
+          <div ref={detailRef} className="order-first scroll-mt-4 lg:order-none">
+            {selected ? <RegionDetailPanel r={selected} /> : regions.isLoading ? <Glass className="p-6"><div className="skeleton h-96" /></Glass> : <Glass><Empty /></Glass>}
+          </div>
         </div>
       )}
       {data && <p className="text-[12px] text-muted-foreground">Ship-to states from the Amazon report, with spellings such as “Rajshthan” and “RJ” merged. Change compares the last {data.window.days} full days (to {shortDate(data.window.end)}) with the {data.window.days} before.</p>}

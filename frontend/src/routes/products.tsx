@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowDownRight, ArrowUpRight, Copy, Download, MoreHorizontal, Package, Shirt, ShoppingBag, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { PageHeader, FilterChip, PillSelect, SearchPill, Glass, StatusPill, ErrorState, Empty, GhostButton } from "@/components/foresales/ui";
+import { StoreError, PageHeader, FilterChip, PillSelect, SearchPill, Glass, StatusPill, ErrorState, Empty, GhostButton } from "@/components/foresales/ui";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Drawer } from "@/components/foresales/Drawer";
 import { LedNumber } from "@/components/foresales/Led";
@@ -91,9 +91,9 @@ function Products() {
   return (
     <div className="space-y-5">
       <PageHeader flush
-        eyebrow={m ? `${m.all.toLocaleString("en-IN")} styles in the report · grouped by style code` : "Loading catalogue…"}
+        eyebrow={m ? `${m.all.toLocaleString("en-IN")} styles in the report · grouped by style code` : products.isError ? "Products unavailable" : "Loading catalogue…"}
         title="Products"
-        led={{ label: "Sizes gone quiet", text: m ? String(m.quiet.sizes).padStart(3, "0") : null, loading: !m }} />
+        led={products.isError ? undefined : { label: "Sizes gone quiet", text: m ? String(m.quiet.sizes).padStart(3, "0") : null, loading: !m }} />
 
       <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
         <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 py-1 2xl:mx-0 2xl:px-0" role="group" aria-label="Category">
@@ -126,7 +126,7 @@ function Products() {
         </div>
       )}
 
-      {products.isError ? <Glass><ErrorState error={products.error} onRetry={() => void products.refetch()} /></Glass> : (
+      {products.isError ? <StoreError error={products.error} onRetry={() => void products.refetch()} /> : (
         <>
           <div className={cn("grid grid-cols-2 gap-3 transition-opacity duration-200 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5", products.isPlaceholderData && "opacity-60")}>
             {products.isLoading && Array.from({ length: 10 }, (_, i) => <div key={i} className="glass p-2.5"><div className="skeleton aspect-[4/3] rounded-[18px]" /><div className="skeleton mt-3 h-4 w-2/3" /><div className="skeleton mt-2 h-8 w-1/2" /></div>)}
@@ -154,11 +154,11 @@ function ProductCard({ p, i, onOpen }: { p: StoreProduct; i: number; onOpen: () 
   const t = trendPct(p);
   const ask = () => { sessionStorage.setItem(PENDING_QUESTION_KEY, `How much revenue did ${p.category} make, and which product line should I focus on?`); void navigate({ to: "/assistant" }); };
   return (
-    <article className="glass card-lift row-in group flex flex-col p-2.5" style={{ animationDelay: `${Math.min(i % 24, 12) * 28}ms` }}>
+    <article className={cn("glass card-lift group flex flex-col p-2.5", i < 10 && "row-in")} style={i < 10 ? { animationDelay: `${i * 28}ms` } : undefined}>
       <button onClick={onOpen} className={cn("relative aspect-[4/3] overflow-hidden rounded-[18px] text-left text-white", tileClass(p.category))} aria-label={`Open ${p.style}`}>
-        <span className="absolute left-3 top-3 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium backdrop-blur-sm">{p.category}</span>
-        {t != null && <span className={cn("absolute right-3 top-3 inline-flex items-center gap-0.5 rounded-full px-2 py-1 text-[11px] font-semibold", t >= 0 ? "bg-white text-[#1F7A3F]" : "bg-black/35 text-white")}>{t >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{Math.abs(t).toFixed(0)}%</span>}
-        <Shirt className="absolute left-1/2 top-[44%] h-12 w-12 -translate-x-1/2 -translate-y-1/2 opacity-90 drop-shadow-[0_10px_20px_rgb(0_0_0/0.25)] transition-transform duration-500 ease-[var(--ease-out)] group-hover:-translate-y-[60%] group-hover:scale-110" strokeWidth={1.4} aria-hidden />
+        <span className="absolute left-2.5 top-2.5 max-w-[calc(100%-5.5rem)] truncate rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium backdrop-blur-sm sm:left-3 sm:top-3">{p.category}</span>
+        {t != null && <span className={cn("absolute right-2.5 top-2.5 inline-flex items-center gap-0.5 sm:right-3 sm:top-3 rounded-full px-2 py-1 text-[11px] font-semibold", t >= 0 ? "bg-white text-[#1F7A3F]" : "bg-black/35 text-white")}>{t >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{Math.abs(t).toFixed(0)}%</span>}
+        <Shirt className="absolute left-1/2 top-[48%] h-9 w-9 sm:top-[44%] sm:h-12 sm:w-12 -translate-x-1/2 -translate-y-1/2 opacity-90 drop-shadow-[0_10px_20px_rgb(0_0_0/0.25)] transition-transform duration-500 ease-[var(--ease-out)] group-hover:-translate-y-[60%] group-hover:scale-110" strokeWidth={1.4} aria-hidden />
         <span className="absolute inset-x-3 bottom-3 flex h-8 items-end gap-[3px]" aria-hidden>
           {bars.map((v, k) => <span key={k} className="flex-1 rounded-full bg-white/75" style={{ height: `${Math.round(v * 100)}%` }} />)}
         </span>

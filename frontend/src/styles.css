@@ -287,7 +287,9 @@ html.dark, .dark {
 @utility animate-sheen { background-image: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.5) 50%, transparent 70%); background-size: 200% 100%; animation: sheen 2.2s linear infinite; }
 /* Page entrance: sections below the header rise in with a small stagger, and so do cards in a grid.
    The header itself stays still because the dark hero layer measures where it ends. */
-.page-enter > * > *:not(:first-child), .page-enter .grid > .glass { animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Slide only (no fade): a paused off-screen animation must never leave a section invisible. */
+@keyframes section-in { from { transform: translate3d(0, 12px, 0); } to { transform: none; } }
+.page-enter > * > *:not(:first-child), .page-enter .grid > .glass { animation: section-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .page-enter > * > *:nth-child(2) { animation-delay: 40ms; }
 .page-enter > * > *:nth-child(3) { animation-delay: 100ms; }
 .page-enter > * > *:nth-child(4) { animation-delay: 160ms; }
@@ -326,7 +328,8 @@ html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation:
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* Rows that enter a list: transform + opacity only. */
-@keyframes row-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+/* Transform only, never opacity: if the browser pauses an off-screen animation, the row stays readable. */
+@keyframes row-in { from { transform: translate3d(0, 8px, 0); } to { transform: none; } }
 .row-in { animation: row-in 0.42s var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) { .row-in { animation: none; } }
 

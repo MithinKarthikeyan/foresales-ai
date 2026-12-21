@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, Download, MapPin, Package, Sparkles, Store, Tag, Truck, X, Building2 } from "lucide-react";
 import { toast } from "sonner";
-import { PageHeader, FilterChip, PillSelect, SearchPill, Glass, StatusPill, ErrorState, Empty, DataNotice, GhostButton } from "@/components/foresales/ui";
+import { StoreError, PageHeader, FilterChip, PillSelect, SearchPill, Glass, StatusPill, ErrorState, Empty, DataNotice, GhostButton } from "@/components/foresales/ui";
 import { Drawer } from "@/components/foresales/Drawer";
 import { LedNumber } from "@/components/foresales/Led";
 import { useMotionOk } from "@/components/foresales/motion";
@@ -99,9 +99,9 @@ function Orders() {
   return (
     <div className="space-y-5">
       <PageHeader flush
-        eyebrow={first ? `${first.total.toLocaleString("en-IN")} ${status === "all" ? "" : `${LABEL[status].toLowerCase()} `}orders · ${fmtMoney(first.revenue, true)}${first.range ? ` · ${shortDate(first.range.first)} – ${shortDate(first.range.last)}` : ""}` : "Loading orders…"}
+        eyebrow={first ? `${first.total.toLocaleString("en-IN")} ${status === "all" ? "" : `${LABEL[status].toLowerCase()} `}orders · ${fmtMoney(first.revenue, true)}${first.range ? ` · ${shortDate(first.range.first)} – ${shortDate(first.range.last)}` : ""}` : orders.isError ? "Orders unavailable" : "Loading orders…"}
         title="Orders"
-        led={{ label: pulse.data ? `Orders on ${shortDate(pulse.data.date)}` : "Last full day", text: pulse.data ? String(pulse.data.orders).padStart(3, "0") : null, loading: pulse.isLoading }} />
+        led={pulse.isError ? undefined : { label: pulse.data ? `Orders on ${shortDate(pulse.data.date)}` : "Last full day", text: pulse.data ? String(pulse.data.orders).padStart(3, "0") : null, loading: pulse.isLoading }} />
 
       {search.state && (
         <div className="flex items-center gap-2 text-[13px]">
@@ -124,7 +124,7 @@ function Orders() {
         </div>
       </div>
 
-      {orders.isError ? <Glass><ErrorState error={orders.error} onRetry={() => void orders.refetch()} /></Glass> : (
+      {orders.isError ? <StoreError error={orders.error} onRetry={() => void orders.refetch()} /> : (
         <Glass className={cn("overflow-hidden p-0 transition-opacity duration-200", orders.isPlaceholderData && "opacity-60")}>
           {/* Desktop table */}
           <div className="hidden md:block">
@@ -147,8 +147,8 @@ function Orders() {
                 {rows.map((r, i) => {
                   const on = selected.has(r.order_id);
                   return (
-                    <tr key={r.order_id} onClick={() => openOrder(r.order_id)} style={{ animationDelay: `${Math.min(i % 40, 14) * 18}ms` }}
-                      className={cn("row-in group cursor-pointer border-t border-border/70 transition-colors", on ? "bg-muted" : "hover:bg-muted/60")}>
+                    <tr key={r.order_id} onClick={() => openOrder(r.order_id)} style={i < 12 ? { animationDelay: `${i * 18}ms` } : undefined}
+                      className={cn(i < 12 && "row-in", "group cursor-pointer border-t border-border/70 transition-colors", on ? "bg-muted" : "hover:bg-muted/60")}>
                       <td className="py-3 pl-5" onClick={(e) => e.stopPropagation()}><Checkbox checked={on} onChange={() => toggle(r.order_id)} label={`Select order ${r.order_id}`} /></td>
                       <td className="py-3 pr-4"><div className="font-mono text-[12.5px] font-medium">#{r.order_id}</div><div className="text-[12px] text-muted-foreground">{fmtDate(r.date)}</div></td>
                       <td className="py-3 pr-4">
@@ -170,8 +170,8 @@ function Orders() {
           {/* Phone list */}
           <ul className="divide-y divide-border md:hidden">
             {orders.isLoading && Array.from({ length: 6 }, (_, i) => <li key={i} className="p-4"><div className="skeleton h-14" /></li>)}
-            {rows.map((r) => (
-              <li key={r.order_id} className="row-in flex items-start gap-3 p-4">
+            {rows.map((r, i) => (
+              <li key={r.order_id} className={cn(i < 8 && "row-in", "flex items-start gap-3 p-4")}>
                 <Checkbox checked={selected.has(r.order_id)} onChange={() => toggle(r.order_id)} label={`Select order ${r.order_id}`} />
                 <button onClick={() => openOrder(r.order_id)} className="min-w-0 flex-1 text-left">
                   <div className="flex items-center justify-between gap-2"><span className="font-mono text-[12.5px] font-medium">#{r.order_id}</span><span className="num font-semibold">{fmtMoney(r.total)}</span></div>

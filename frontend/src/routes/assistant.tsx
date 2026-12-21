@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bot, CalendarDays, Check, Copy, Database, Download, Gauge, MessageSquarePlus, Pin, PinOff, Plus, Send, Sparkle, Sparkles, Square, Trash2 } from "lucide-react";
+import { MessagesSquare, Bot, CalendarDays, Check, Copy, Database, Download, Gauge, MessageSquarePlus, Pin, PinOff, Plus, Send, Sparkle, Sparkles, Square, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Glass, IconChip, PageHeader, SearchPill, StatusDot, FilterChip } from "@/components/foresales/ui";
 import { BrandMark } from "@/components/foresales/Logo";
@@ -59,6 +59,7 @@ function Assistant() {
   const [copied, setCopied] = useState<number | null>(null);
   const [filter, setFilter] = useState<"all" | "pinned">("all");
   const [q, setQ] = useState("");
+  const [listOpen, setListOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const ctrl = useRef<AbortController | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -100,6 +101,7 @@ function Assistant() {
 
   function newChat() {
     if (busy) ctrl.current?.abort();
+    setListOpen(false);
     setActiveId(null);
     setInput("");
     inputRef.current?.focus();
@@ -162,14 +164,8 @@ function Assistant() {
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <div className="space-y-5">
-      <PageHeader eyebrow={`${threads.length} conversation${threads.length === 1 ? "" : "s"} · saved in this browser`} title="Assistant"
-        led={{ text: String(answers).padStart(3, "0"), label: "Answers so far" }} />
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[300px_minmax(0,1fr)_320px]">
-        {/* Conversations */}
-        <Glass className="hidden h-[min(78vh,800px)] min-h-[560px] flex-col p-3 xl:flex">
+  const threadPanel = (
+    <>
           <div className="flex items-center gap-2 p-1">
             <SearchPill value={q} onChange={setQ} placeholder="Search chats…" className="flex-1" />
             <button onClick={newChat} className="press grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fire text-white" aria-label="New chat"><MessageSquarePlus className="h-4 w-4" /></button>
@@ -185,12 +181,12 @@ function Assistant() {
                 return (
                   <motion.li key={t.id} layout={ok ? "position" : false} initial={ok ? { opacity: 0, y: -6 } : false} animate={{ opacity: 1, y: 0 }} exit={ok ? { opacity: 0, x: -20 } : { opacity: 0 }} transition={{ type: "spring", stiffness: 500, damping: 40 }}>
                     <div className={cn("group relative rounded-2xl transition-colors", t.id === activeId ? "bg-muted" : "hover:bg-muted/60")}>
-                      <button onClick={() => setActiveId(t.id)} className="block w-full px-3 py-3 pr-14 text-left" aria-current={t.id === activeId ? "true" : undefined}>
+                      <button onClick={() => { setActiveId(t.id); setListOpen(false); }} className="block w-full px-3 py-3 pr-14 text-left" aria-current={t.id === activeId ? "true" : undefined}>
                         <span className="flex items-center gap-1.5 text-[13.5px] font-semibold"><span className="truncate">{t.title}</span>{t.pinned && <Pin className="h-3 w-3 shrink-0 text-ember" aria-label="Pinned" />}</span>
                         <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">{last?.role === "assistant" ? "AI: " : ""}{last?.text.replace(/\s+/g, " ").slice(0, 80)}</span>
                       </button>
-                      <span className="absolute right-3 top-3 text-[11px] text-muted-foreground group-hover:opacity-0">{ago(t.updated, now)}</span>
-                      <span className="absolute right-2 top-2 flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                      <span className="absolute right-3 top-3 text-[11px] text-muted-foreground group-hover:opacity-0 [@media(hover:none)]:hidden">{ago(t.updated, now)}</span>
+                      <span className="absolute right-2 top-2 flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                         <button onClick={() => update((l) => l.map((x) => (x.id === t.id ? { ...x, pinned: !x.pinned } : x)))} className="grid h-7 w-7 place-items-center rounded-full hover:bg-card" aria-label={t.pinned ? "Unpin" : "Pin"}>{t.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}</button>
                         <button onClick={() => { update((l) => l.filter((x) => x.id !== t.id)); if (t.id === activeId) setActiveId(null); }} className="grid h-7 w-7 place-items-center rounded-full hover:bg-card hover:text-destructive" aria-label="Delete conversation"><Trash2 className="h-3.5 w-3.5" /></button>
                       </span>
@@ -201,6 +197,18 @@ function Assistant() {
             </AnimatePresence>
             {!shownThreads.length && <li className="px-3 py-10 text-center text-[12.5px] text-muted-foreground">{threads.length ? "No chats match." : "Your conversations will show up here."}</li>}
           </ul>
+    </>
+  );
+
+  return (
+    <div className="space-y-5">
+      <PageHeader eyebrow={`${threads.length} conversation${threads.length === 1 ? "" : "s"} · saved in this browser`} title="Assistant"
+        led={{ text: String(answers).padStart(3, "0"), label: "Answers so far" }} />
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[300px_minmax(0,1fr)_320px]">
+        {/* Conversations */}
+        <Glass className="hidden h-[min(78vh,800px)] min-h-[560px] flex-col p-3 xl:flex">
+          {threadPanel}
         </Glass>
 
         {/* Chat */}
@@ -212,7 +220,13 @@ function Assistant() {
               <div className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground"><span className={cn("h-1.5 w-1.5 rounded-full", ai === "ok" ? "bg-success" : ai === "down" ? "bg-destructive" : "bg-muted-foreground")} />{busy ? "AI is answering this chat…" : ai === "down" ? "AI unavailable" : "ForeSales AI · Gemini"}</div>
             </div>
             {active && <button onClick={exportThread} className="press hidden h-10 items-center gap-1.5 rounded-full px-3 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground sm:inline-flex" aria-label="Export conversation"><Download className="h-4 w-4" /></button>}
-            <button onClick={newChat} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-info-soft px-4 text-[13.5px] font-medium text-info-ink hover:brightness-95"><Plus className="h-4 w-4" />New chat</button>
+            <Popover open={listOpen} onOpenChange={setListOpen}>
+              <PopoverTrigger className="press inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[13px] font-medium hover:bg-accent xl:hidden" aria-label="Saved chats">
+                <MessagesSquare className="h-4 w-4" /><span className="num">{threads.length}</span>
+              </PopoverTrigger>
+              <PopoverContent align="end" sideOffset={8} className="flex h-[min(70vh,560px)] w-[min(92vw,360px)] flex-col rounded-[22px] p-2">{threadPanel}</PopoverContent>
+            </Popover>
+            <button onClick={newChat} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-info-soft px-3 text-[13.5px] font-medium text-info-ink hover:brightness-95 sm:px-4" aria-label="New chat"><Plus className="h-4 w-4" /><span className="hidden sm:inline">New chat</span></button>
           </div>
 
           <div ref={box} className="scroll-thin flex-1 space-y-5 overflow-y-auto p-4 md:p-6" aria-live="polite">
@@ -248,7 +262,7 @@ function Assistant() {
                     <div className={cn("mt-1 flex items-center gap-2 text-[11px] text-muted-foreground", m.role !== "user" && "justify-end")}>
                       {m.role === "user" && time(m.at)}
                       {m.role === "assistant" && (
-                        <button onClick={() => copy(m)} className="opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus:opacity-100" aria-label="Copy response">
+                        <button onClick={() => copy(m)} className="opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100" aria-label="Copy response">
                           {copied === m.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                         </button>
                       )}

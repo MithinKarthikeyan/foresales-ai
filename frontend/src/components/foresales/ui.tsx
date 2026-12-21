@@ -8,7 +8,7 @@ import { fmtDelta } from "@/lib/format";
 import { LedNumber } from "./Led";
 import { HERO_OVERLAP, OnDarkCtx, useHeroAnchor, useOnDark } from "./hero";
 
-export function Glass({ className, children }: { className?: string; children: ReactNode }) {
+export function Glass({ className, children }: { className?: string | undefined; children: ReactNode }) {
   return <div className={cn("glass", className)}>{children}</div>;
 }
 
@@ -305,5 +305,24 @@ export function DataTable<R extends Record<string, unknown>>({ rows, columns, pa
         </div>
       )}
     </div>
+  );
+}
+
+/** True when the backend is reachable but has no /store endpoints (started before they were added). */
+export const isOutdatedBackend = (e: unknown) => e instanceof ApiError && e.status === 404 && /\/store\//.test(e.message);
+
+/** Error card for the store pages. A 404 from /store/* means the backend is running old code: say so plainly. */
+export function StoreError({ error, onRetry, className }: { error: unknown; onRetry?: () => void; className?: string }) {
+  if (!isOutdatedBackend(error)) return <Glass className={className}><ErrorState error={error} {...(onRetry ? { onRetry } : {})} /></Glass>;
+  return (
+    <Glass className={cn("flex flex-col items-center gap-3 px-6 py-10 text-center", className)}>
+      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-warn-soft text-warn-ink"><RefreshCw className="h-5 w-5" aria-hidden /></span>
+      <h2 className="text-[17px] font-semibold">Your backend is out of date</h2>
+      <p className="max-w-lg text-[13.5px] leading-relaxed text-muted-foreground">
+        The API answered, but it does not have the orders, products and regions endpoints yet. Redeploy the backend
+        (on Railway: open the service and choose Redeploy), or restart it if it runs on your computer.
+      </p>
+      {onRetry && <GhostButton onClick={onRetry} className="mt-1"><RefreshCw className="h-4 w-4" />Try again</GhostButton>}
+    </Glass>
   );
 }
