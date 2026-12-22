@@ -78,11 +78,11 @@ function Tab({ item, path, badge, motionOk }: { item: Item; path: string; badge?
   const active = isActive(item.to, path);
   return (
     <Link to={item.to} aria-current={active ? "page" : undefined}
-      className={cn("press relative isolate inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium transition-colors 2xl:px-4",
+      className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium transition-colors xl:gap-1.5 xl:px-3.5 xl:text-[13.5px] 2xl:px-4",
         active ? "text-white" : "text-white/70 hover:bg-white/[0.08] hover:text-white")}>
       {active && <NavPill motionOk={motionOk} />}
       {item.label}
-      {badge != null && badge !== "" && <span className={cn(countBadge, active ? "bg-white/25 text-white" : "bg-white/12 text-white/80")}>{badge}</span>}
+      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", active ? "bg-white/25 text-white" : "bg-white/12 text-white/80")}>{badge}</span>}
     </Link>
   );
 }
@@ -91,8 +91,8 @@ function MenuTab({ label, groups, path, badge, motionOk }: { label: string; grou
   const active = groups.some((g) => g.items.some((i) => isActive(i.to, path)));
   const current = groups.flatMap((g) => g.items).find((i) => isActive(i.to, path));
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={cn("press relative isolate inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70",
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
         active ? "text-white" : "text-white/70 hover:bg-white/[0.08] hover:text-white data-[state=open]:bg-white/[0.08] data-[state=open]:text-white")}>
         {active && <NavPill motionOk={motionOk} />}
         {current ? current.label : label}
@@ -166,14 +166,14 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
   const name = email ? email.split("@")[0]!.replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "ForeSales";
   const role = me.data?.role === "admin" ? "Admin" : email ? "Member" : getToken() ? "Signed in" : "Local mode";
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={cn(pill, "h-11 gap-2.5 pl-1.5 pr-3")} aria-label="Account menu">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-fire text-xs font-semibold text-white ring-2 ring-white/25">{initials(email)}</span>
-        <span className="hidden max-w-[10rem] text-left leading-tight xl:block">
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger className={cn(pill, "h-10 shrink-0 gap-2 pl-1 pr-2.5 sm:h-11 sm:gap-2.5 sm:pl-1.5 sm:pr-3")} aria-label="Account menu">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-fire text-xs font-semibold text-white ring-2 ring-white/25">{initials(email)}</span>
+        <span className="hidden max-w-[10rem] text-left leading-tight 2xl:block">
           <span className="block truncate text-[13px] font-medium text-white">{name}</span>
           <span className="block text-[11px] text-white/55">{role}</span>
         </span>
-        <ChevronDown className="hidden h-3.5 w-3.5 text-white/60 sm:block" aria-hidden />
+        <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-white/60 sm:block" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={12} className="w-64 rounded-[20px] p-1.5">
         <DropdownMenuLabel className="truncate">{email ?? "Not signed in"}<span className="block text-xs font-normal text-muted-foreground">{role}</span></DropdownMenuLabel>
@@ -317,29 +317,29 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="grain" />
           </motion.div>
 
-          <header className="relative z-20 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
-            <div className="flex items-center gap-2 rounded-[24px] border border-white/10 bg-black/30 px-2.5 py-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md sm:px-3">
-              <Link to="/" className="press mr-1 shrink-0 rounded-full pr-2" aria-label="ForeSales home"><Wordmark /></Link>
+          <header className="relative z-30 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
+            <div className="flex min-w-0 items-center gap-2 rounded-[24px] border border-white/10 bg-black/30 px-2.5 py-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md sm:px-3">
+              <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <LayoutGroup id="main-nav">
-                <nav aria-label="Main" className="hidden items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.05] p-1 lg:flex">
+                <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.05] p-1 lg:flex">
                   {TABS.map((t) => <Tab key={t.to} item={t} path={path} badge={badges[t.to]} motionOk={motionOk} />)}
                   <MenuTab label="More" path={path} motionOk={motionOk} badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
                     groups={[{ title: "Analysis", items: more }, { title: "Your data", items: YOUR_DATA }]} />
                 </nav>
               </LayoutGroup>
 
-              <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-                <span className="hidden xl:inline-flex"><AiPill /></span>
-                <DatasetPill className="hidden md:inline-flex" />
-                <button onClick={openPalette} aria-label="Search or ask AI" className={cn(pill, "hidden sm:inline-flex")}>
+              <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+                <span className="hidden 2xl:inline-flex"><AiPill /></span>
+                <DatasetPill className="hidden shrink-0 md:inline-flex" />
+                <button onClick={openPalette} aria-label="Search or ask AI" className={cn(pill, "hidden shrink-0 xl:inline-flex")}>
                   <Search className="h-3.5 w-3.5" aria-hidden /><span className="hidden 2xl:inline">Search</span>
                   <kbd className="rounded-md bg-white/10 px-1.5 py-px font-sans text-[10.5px] text-white/70">{mac ? "⌘K" : "Ctrl K"}</kbd>
                 </button>
-                <button onClick={openPalette} aria-label="Search" className={cn(pill, "w-10 justify-center px-0 sm:hidden")}><Search className="h-4 w-4" /></button>
-                <BellMenu className={cn(pill, "w-10 justify-center px-0")} />
+                <button onClick={openPalette} aria-label="Search" className={cn(pill, "w-10 shrink-0 justify-center px-0 xl:hidden")}><Search className="h-4 w-4" /></button>
+                <BellMenu className={cn(pill, "w-10 shrink-0 justify-center px-0")} />
                 <UserMenu onShortcuts={openHelp} />
-                <button onClick={() => setMobile(true)} className={cn(pill, "w-10 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
+                <button onClick={() => setMobile(true)} className={cn(pill, "w-10 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
               </div>
             </div>
           </header>

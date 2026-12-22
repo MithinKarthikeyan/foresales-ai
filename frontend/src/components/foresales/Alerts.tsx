@@ -54,7 +54,7 @@ export function BellMenu({ className }: { className?: string }) {
     listeners.forEach((l) => l());
   };
   return (
-    <DropdownMenu open={open} onOpenChange={(o) => { setOpen(o); if (!o && unseen) markAll(); }}>
+    <DropdownMenu modal={false} open={open} onOpenChange={(o) => { setOpen(o); if (!o && unseen) markAll(); }}>
       <DropdownMenuTrigger className={cn("relative", className)} aria-label={unseen ? `Notifications, ${unseen} new` : "Notifications"}>
         <Bell className="h-4 w-4" aria-hidden />
         {unseen > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#E5484D] px-1 text-[10px] font-semibold text-white ring-2 ring-[#1a1410]">{unseen}</span>}
