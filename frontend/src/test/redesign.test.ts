@@ -40,7 +40,7 @@ describe("assistant threads", () => {
 describe("palette pages", () => {
   it("finds the new store pages", () => {
     expect(matchPages("orders")[0]?.to).toBe("/orders");
-    expect(matchPages("size")[0]?.to).toBe("/products");
+    expect(matchPages("size")[0]?.to).toBe("/sample-products");
     expect(matchPages("states")[0]?.to).toBe("/regions");
   });
 });

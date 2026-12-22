@@ -55,17 +55,16 @@ describe("Top navbar tab navigation", () => {
     render(<RouterProvider router={router} />);
 
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "Orders" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "No dataset open" })).toBeInTheDocument();
     });
     expect(router.state.location.pathname).toBe("/orders");
 
     const targets = [
-      { label: "Products", path: "/products", heading: "Products" },
-      { label: "Regions", path: "/regions", heading: "Regions" },
+      { label: "Products", path: "/products", heading: null },
+      { label: "Regions", path: "/regions", heading: null },
       { label: "Upload", path: "/", heading: "Upload your sales data and get instant insights" },
       { label: "Dashboard", path: "/dashboard", heading: null },
-      { label: "Forecast", path: "/forecast", heading: null },
-      { label: "Orders", path: "/orders", heading: "Orders" },
+      { label: "Orders", path: "/orders", heading: null },
     ];
 
     for (const t of targets) {

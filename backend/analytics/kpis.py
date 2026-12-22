@@ -253,3 +253,107 @@ def product_performance(df: pd.DataFrame, n=25):
         g["growth_pct"] = gr
     g = g.head(n).reset_index()
     return _records(g.replace({np.nan: None}))
+
+
+def dataset_orders(df: pd.DataFrame, q: str = "", sort: str = "newest", limit: int = 50, offset: int = 0) -> dict:
+    """Paginated orders (or rows when no order_id is mapped) from an uploaded dataset."""
+    work = df.copy()
+    has_order_id = "order_id" in work and work["order_id"].notna().any()
+    has_date = "date" in work and work["date"].notna().any()
+    has_rev = "revenue" in work
+
+    if q.strip():
+        needle = q.strip().lower()
+        str_cols = [c for c in ("order_id", "product", "category", "region", "country", "customer_name", "customer_id", "payment_method") if c in work]
+        if str_cols:
+            mask = pd.Series(False, index=work.index)
+            for c in str_cols:
+                mask |= work[c].astype(str).str.lower().str.contains(needle, regex=False, na=False)
+            work = work[mask]
+        else:
+            work = work.iloc[0:0]
+
+    if has_order_id:
+        work = work.dropna(subset=["order_id"])
+        agg_spec: dict = {"lines": ("order_id", "size")}
+        if has_date:
+            agg_spec["date"] = ("date", "min")
+        if has_rev:
+            agg_spec["total"] = ("revenue", "sum")
+        if "quantity" in work:
+            agg_spec["qty"] = ("quantity", "sum")
+        for c in ("product", "category", "region", "country", "customer_name", "customer_id", "payment_method"):
+            if c in work:
+                agg_spec[c] = (c, "first")
+        orders = work.groupby("order_id", sort=False).agg(**agg_spec).reset_index()
+    else:
+        orders = work.reset_index().rename(columns={"index": "_row"})
+        orders["order_id"] = (orders["_row"] + 1).astype(str)
+        orders["lines"] = 1
+        if has_rev:
+            orders["total"] = orders["revenue"]
+        if "quantity" in orders:
+            orders["qty"] = orders["quantity"]
+
+    if sort == "amount" and "total" in orders:
+        orders = orders.sort_values("total", ascending=False, na_position="last")
+    elif sort == "oldest" and has_date:
+        orders = orders.sort_values("date", ascending=True, na_position="last")
+    elif has_date:
+        orders = orders.sort_values("date", ascending=False, na_position="last")
+
+    total = int(len(orders))
+    total_rev = float(orders["total"].sum()) if "total" in orders and total else None
+    date_range = None
+    if has_date and orders["date"].notna().any():
+        date_range = dict(first=str(orders["date"].min().date()), last=str(orders["date"].max().date()))
+
+    page = orders.iloc[offset:offset + limit].copy()
+    if "date" in page:
+        page["date"] = page["date"].apply(lambda v: str(v.date()) if pd.notna(v) else None)
+    page = page.replace({np.nan: None})
+
+    items_by_id: dict[str, list[dict]] = {}
+    if has_order_id and len(page):
+        sub = work[work["order_id"].isin(page["order_id"])]
+        for _, r in sub.iterrows():
+            oid = str(r["order_id"])
+            items_by_id.setdefault(oid, []).append({
+                "product": None if pd.isna(r.get("product")) else str(r.get("product")) if "product" in sub else None,
+                "category": None if pd.isna(r.get("category")) else str(r.get("category")) if "category" in sub else None,
+                "qty": int(r["quantity"]) if "quantity" in sub and pd.notna(r["quantity"]) else None,
+                "revenue": round(float(r["revenue"]), 2) if "revenue" in sub and pd.notna(r["revenue"]) else None,
+            })
+
+    rows = []
+    for rec in _records(page):
+        oid = str(rec.get("order_id", ""))
+        rec["items"] = items_by_id.get(oid, [])
+        rows.append(rec)
+
+    return dict(total=total, offset=offset, limit=limit, revenue=total_rev, range=date_range, has_order_id=has_order_id, rows=rows)
+
+
+def dataset_regions(df: pd.DataFrame) -> dict:
+    """Regional sales breakdown from an uploaded dataset (uses region, or falls back to country)."""
+    field = "region" if "region" in df and df["region"].notna().any() else ("country" if "country" in df and df["country"].notna().any() else None)
+    if field is None:
+        return dict(available=False, reason="Needs a region or country column mapped.", rows=[])
+    if "revenue" not in df:
+        return dict(available=False, reason="Needs a revenue/sales column mapped.", rows=[])
+
+    sub = df.dropna(subset=[field])
+    agg_spec: dict = {"revenue": ("revenue", "sum"), "orders": ("order_id", "nunique") if "order_id" in sub else ("revenue", "size")}
+    if "quantity" in sub:
+        agg_spec["units"] = ("quantity", "sum")
+    if "category" in sub:
+        agg_spec["top_category"] = ("category", lambda s: str(s.mode().iat[0]) if len(s.dropna()) else None)
+    if "product" in sub:
+        agg_spec["top_product"] = ("product", lambda s: str(s.mode().iat[0]) if len(s.dropna()) else None)
+
+    g = sub.groupby(field).agg(**agg_spec).sort_values("revenue", ascending=False).reset_index()
+    total_rev = float(g["revenue"].sum()) if len(g) else 0.0
+    g["share"] = (g["revenue"] / total_rev * 100) if total_rev else 0.0
+    g = g.rename(columns={field: "region"})
+    rows = _records(g.replace({np.nan: None}))
+    return dict(available=True, field=field, total_revenue=total_rev, regions=len(rows), rows=rows)

@@ -185,6 +185,17 @@ def products(ds_id: str, x_session_id: str | None = Header(None)):
     return jsonable(dict(available=res is not None, products=res or [], reason=None if res else "Needs product and revenue columns."))
 
 
+@router.get("/{ds_id}/orders")
+def orders(ds_id: str, q: str = "", sort: str = "newest", limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0),
+           x_session_id: str | None = Header(None)):
+    return jsonable(K.dataset_orders(clean(sid(x_session_id), ds_id)[2], q=q, sort=sort, limit=limit, offset=offset))
+
+
+@router.get("/{ds_id}/regions")
+def regions(ds_id: str, x_session_id: str | None = Header(None)):
+    return jsonable(K.dataset_regions(clean(sid(x_session_id), ds_id)[2]))
+
+
 @router.get("/{ds_id}/insights")
 def get_insights(ds_id: str, ai: bool = True, x_session_id: str | None = Header(None)):
     from ai import insights as insights_mod

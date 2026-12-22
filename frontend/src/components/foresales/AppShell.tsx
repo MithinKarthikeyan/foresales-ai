@@ -24,25 +24,29 @@ import { threadCount } from "@/lib/threads";
 
 type Item = { to: string; label: string; icon: React.ElementType; hint?: string; key?: string };
 
-/** Main tabs, always visible on desktop. `key` is the "g then key" shortcut. */
+/** Main tabs, always visible on desktop (own uploaded data only). `key` is the "g then key" shortcut. */
 export const TABS: Item[] = [
   { to: "/", label: "Upload", icon: UploadCloud, key: "u" },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: "d" },
   { to: "/orders", label: "Orders", icon: ShoppingBag, key: "r" },
   { to: "/products", label: "Products", icon: Package, key: "p" },
   { to: "/regions", label: "Regions", icon: Map, key: "g" },
-  { to: "/forecast", label: "Forecast", icon: TrendingUp, key: "f" },
 ];
-/** Demo overview item shown in the More menu and mobile nav. */
+/** Sample/demo pages shown ONLY inside the expanded More menu. */
 export const DEMO_ITEMS: Item[] = [
-  { to: "/demo", label: "Demo: Amazon sales", icon: ShoppingBag, hint: "Explore the built-in Amazon demo dataset", key: "o" },
+  { to: "/demo", label: "Demo: Amazon sales", icon: ShoppingBag, hint: "Overview of the built-in Amazon demo dataset", key: "o" },
+  { to: "/sample-orders", label: "Sample orders", icon: ShoppingBag, hint: "Orders in the Amazon demo dataset" },
+  { to: "/sample-products", label: "Sample products", icon: Package, hint: "Styles & sizes in the Amazon demo dataset" },
+  { to: "/sample-regions", label: "Sample regions", icon: Map, hint: "Ship-to states in the Amazon demo dataset" },
+  { to: "/forecast", label: "Sample forecast", icon: TrendingUp, hint: "Amazon / Favorita forecast studio", key: "f" },
+  { to: "/assistant", label: "Sample AI assistant", icon: Bot, hint: "Ask questions about the Amazon demo", key: "a" },
 ];
 /** Routes backed by the built-in demo dataset (show the subtle "Demo data" badge). */
 const DEMO_ROUTES = new Set([
   "/demo",
-  "/orders",
-  "/products",
-  "/regions",
+  "/sample-orders",
+  "/sample-products",
+  "/sample-regions",
   "/forecast",
   "/assistant",
   "/analytics",
@@ -320,10 +324,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const height = (bottom ?? guess) + HERO_OVERLAP;
   const layer = Math.max(HERO_LAYER, height + 200);
 
-  const badges: Record<string, string | number | undefined> = {
-    "/orders": prefs.dataset === "amazon" && pulse.data ? pulse.data.orders : undefined,
-    "/assistant": threads || undefined,
-  };
+  const badges: Record<string, string | number | undefined> = {};
 
   const isDemo = DEMO_ROUTES.has(path);
 
@@ -345,7 +346,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 rounded-full border border-border bg-surface/80 p-1 lg:flex">
                   {TABS.map((t) => <Tab key={t.to} item={t} path={path} badge={badges[t.to]} motionOk={motionOk} />)}
                   <MenuTab label="More" path={path} motionOk={motionOk} badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
-                    groups={[{ title: "Demo", items: DEMO_ITEMS }, { title: "Analysis", items: more }, { title: "Your data", items: YOUR_DATA }]} />
+                    groups={[{ title: "Your data", items: YOUR_DATA }, { title: "Sample (Demo)", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]} />
                 </nav>
               </LayoutGroup>
 

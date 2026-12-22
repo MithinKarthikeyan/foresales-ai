@@ -15,6 +15,9 @@ export const useFilterOptions = (id: string | null) => useQuery({ queryKey: ["ws
 export const useKpis = (id: string | null, f: Filters) => useQuery({ queryKey: ["ws-kpis", id, f], queryFn: () => ws.kpis(id!, f), enabled: !!id, ...base, placeholderData: (p) => p });
 export const useCharts = (id: string | null, f: Filters) => useQuery({ queryKey: ["ws-charts", id, f], queryFn: () => ws.charts(id!, f), enabled: !!id, ...base, placeholderData: (p) => p });
 export const useProducts = (id: string | null) => useQuery({ queryKey: ["ws-products", id], queryFn: () => ws.products(id!), enabled: !!id, ...base });
+export const useDatasetOrders = (id: string | null, p: { q?: string; sort?: string; limit?: number; offset?: number }) =>
+  useQuery({ queryKey: ["ws-orders", id, p], queryFn: () => ws.orders(id!, p), enabled: !!id, ...base, placeholderData: (prev) => prev });
+export const useDatasetRegions = (id: string | null) => useQuery({ queryKey: ["ws-regions", id], queryFn: () => ws.regions(id!), enabled: !!id, ...base });
 export const useInsights = (id: string | null, ai: boolean) => useQuery({ queryKey: ["ws-insights", id, ai], queryFn: () => ws.insights(id!, ai), enabled: !!id, ...base });
 export const useAnomalies = (id: string | null) => useQuery({ queryKey: ["ws-anomalies", id], queryFn: () => ws.anomalies(id!), enabled: !!id, ...base });
 export const useSegments = (id: string | null) => useQuery({ queryKey: ["ws-segments", id], queryFn: () => ws.segments(id!), enabled: !!id, ...base });

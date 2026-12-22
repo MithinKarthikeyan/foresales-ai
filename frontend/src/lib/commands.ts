@@ -3,10 +3,14 @@ export type PageCommand = { to: string; label: string; keywords: string };
 
 export const PAGE_COMMANDS: PageCommand[] = [
   { to: "/", label: "Upload your data", keywords: "home landing csv excel upload" },
+  { to: "/dashboard", label: "Dashboard (your data)", keywords: "workspace kpi" },
+  { to: "/orders", label: "Orders (your data)", keywords: "order table" },
+  { to: "/products", label: "Products (your data)", keywords: "catalog abc" },
+  { to: "/regions", label: "Regions (your data)", keywords: "states countries map" },
   { to: "/demo", label: "Demo: Amazon sales", keywords: "demo amazon overview kpi" },
-  { to: "/orders", label: "Orders", keywords: "order shipped delivered returned status table" },
-  { to: "/products", label: "Products", keywords: "catalog style sku size quiet" },
-  { to: "/regions", label: "Regions", keywords: "states cities customers ship-to map" },
+  { to: "/sample-orders", label: "Sample Orders (Demo)", keywords: "demo amazon order shipped delivered" },
+  { to: "/sample-products", label: "Sample Products (Demo)", keywords: "demo amazon style sku size quiet" },
+  { to: "/sample-regions", label: "Sample Regions (Demo)", keywords: "demo amazon states cities" },
   { to: "/analytics", label: "Sales Analytics", keywords: "trend weekday moving average" },
   { to: "/forecast", label: "Sales Forecasting", keywords: "predict future horizon" },
   { to: "/assistant", label: "AI Assistant", keywords: "chat ask question gemini" },

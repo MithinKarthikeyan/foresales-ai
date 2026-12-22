@@ -100,7 +100,7 @@ function DemoOverview() {
           ticks: full.slice(-30).map((p) => p.value),
           tickLabels: full.length ? [shortDate(full.slice(-30)[0]!.label), "last 30 days", shortDate(full.at(-1)!.label)] : ["", "", ""],
         }}
-        tile={!fav && pulse.data ? { to: "/regions", icons: [MapPin, Truck, Store], text: `${pulse.data.states} states shipped` } : { to: "/analytics", icons: [CalendarDays, Database], text: points.length ? `${points.length} days of data` : "No data yet" }}
+        tile={!fav && pulse.data ? { to: "/sample-regions", icons: [MapPin, Truck, Store], text: `${pulse.data.states} states shipped` } : { to: "/analytics", icons: [CalendarDays, Database], text: points.length ? `${points.length} days of data` : "No data yet" }}
         predicted={{ text: predictedTotal != null ? fmt2(predictedTotal) : null, loading: forecast.isLoading, label: fav ? `Predicted, next ${HORIZON} days · store ${FAV_SERIES.store}, ${FAV_SERIES.family}` : `Predicted, next ${HORIZON} days` }}
         wave={{ actual: full.slice(-24).map((p) => p.value), forecast: rows.map((r) => r.predicted) }}
       />
@@ -377,14 +377,14 @@ function StorePulse() {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <Glass className="card-lift flex flex-col p-5 md:p-6">
-        <CardHead title="Top products" subtitle="Styles by revenue, whole report" right={<Link to="/products" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All products</Link>} />
+        <CardHead title="Top products" subtitle="Styles by revenue, whole report" right={<Link to="/sample-products" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All products</Link>} />
         {products.isLoading ? <Loading className="min-h-56" /> : products.isError ? <ErrorState error={products.error} /> : (
           <ul className="divide-y divide-border">
             {top.map((p) => {
               const t = p.prev_units > 0 ? (p.recent_units / p.prev_units - 1) * 100 : null;
               return (
                 <li key={p.style}>
-                  <Link to="/products" search={{ style: p.style } as never} className="flex items-center gap-3 py-2.5">
+                  <Link to="/sample-products" search={{ style: p.style } as never} className="flex items-center gap-3 py-2.5">
                     <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white", tileClass(p.category))}><ShoppingBag className="h-4 w-4" aria-hidden /></span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{p.style}</span><span className="block truncate text-[12px] text-muted-foreground">{p.category} · {p.units.toLocaleString("en-IN")} units</span></span>
                     <span className="text-right"><span className="num block text-[13.5px] font-semibold">{fmtMoney(p.revenue, true)}</span>{t != null && <span className={cn("num block text-[11.5px]", t >= 0 ? "text-ok-ink" : "text-danger-ink")}>{t >= 0 ? "+" : ""}{t.toFixed(0)}% · 14d</span>}</span>
@@ -397,7 +397,7 @@ function StorePulse() {
       </Glass>
 
       <Glass className="card-lift flex flex-col p-5 md:p-6">
-        <CardHead title="Order status" subtitle="Last status Amazon recorded, per order" right={<Link to="/orders" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All orders</Link>} />
+        <CardHead title="Order status" subtitle="Last status Amazon recorded, per order" right={<Link to="/sample-orders" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All orders</Link>} />
         {all.isLoading ? <Loading className="min-h-56" /> : !counts ? <Empty /> : (
           <>
             <div className="flex h-3 overflow-hidden rounded-full bg-muted" role="img" aria-label={groups.map((g) => `${g.label} ${counts[g.key]}`).join(", ")}>
@@ -406,7 +406,7 @@ function StorePulse() {
             <ul className="mt-4 grid gap-2">
               {groups.map((g) => (
                 <li key={g.key}>
-                  <Link to="/orders" search={{ status: g.key } as never} className="flex items-center justify-between gap-2 rounded-2xl px-2 py-2 transition-colors hover:bg-muted">
+                  <Link to="/sample-orders" search={{ status: g.key } as never} className="flex items-center justify-between gap-2 rounded-2xl px-2 py-2 transition-colors hover:bg-muted">
                     <span className="flex items-center gap-2.5 text-[13.5px]"><span className={cn("h-2.5 w-2.5 rounded-full", bar[g.key])} />{g.label}</span>
                     <span className="flex items-center gap-2"><span className="num text-[13.5px] font-semibold">{counts[g.key].toLocaleString("en-IN")}</span><StatusPill tone={STATUS_TONE[g.key]} className="num">{((counts[g.key] / counts.all) * 100).toFixed(1)}%</StatusPill></span>
                   </Link>
@@ -422,12 +422,12 @@ function StorePulse() {
       </Glass>
 
       <Glass className="card-lift flex flex-col p-5 md:p-6">
-        <CardHead title="Top regions" subtitle="Ship-to states by revenue" right={<Link to="/regions" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All regions</Link>} />
+        <CardHead title="Top regions" subtitle="Ship-to states by revenue" right={<Link to="/sample-regions" className="press rounded-full border border-border px-3 py-1 text-[12px] font-medium hover:bg-accent">All regions</Link>} />
         {regions.isLoading ? <Loading className="min-h-56" /> : regions.isError ? <ErrorState error={regions.error} /> : (
           <ul className="space-y-3">
             {reg.map((r, i) => (
               <li key={r.key}>
-                <Link to="/regions" search={{ state: r.state } as never} className="block rounded-2xl px-2 py-1.5 transition-colors hover:bg-muted">
+                <Link to="/sample-regions" search={{ state: r.state } as never} className="block rounded-2xl px-2 py-1.5 transition-colors hover:bg-muted">
                   <div className="flex items-baseline justify-between gap-2 text-[13.5px]"><span className="truncate font-semibold"><span className="num mr-2 text-muted-foreground">{i + 1}</span>{r.state}</span><span className="num text-muted-foreground">{fmtMoney(r.revenue, true)} · {r.share?.toFixed(1)}%</span></div>
                   <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted"><span className="block h-full origin-left rounded-full bg-[var(--orange-vivid)]" style={{ transform: `scaleX(${(r.share ?? 0) / maxShare})` }} /></span>
                 </Link>

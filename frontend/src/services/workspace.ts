@@ -68,6 +68,24 @@ export type SegmentResult = {
   segments?: { segment: string; customers: number; avg_days_since_last_purchase: number; avg_orders: number; avg_spend: number; total_revenue: number; share_of_revenue: number }[];
 };
 export type ProductRow = { product: string; revenue: number; share: number; abc: string; quantity?: number; profit?: number; growth_pct?: number | null };
+export type DatasetOrderItem = { product?: string | null; category?: string | null; qty?: number | null; revenue?: number | null };
+export type DatasetOrderRow = {
+  order_id: string; date?: string | null; total?: number | null; qty?: number | null; lines: number;
+  product?: string | null; category?: string | null; region?: string | null; country?: string | null;
+  customer_name?: string | null; customer_id?: string | null; payment_method?: string | null;
+  items: DatasetOrderItem[];
+};
+export type DatasetOrdersPage = {
+  total: number; offset: number; limit: number; revenue: number | null;
+  range: { first: string; last: string } | null; has_order_id: boolean; rows: DatasetOrderRow[];
+};
+export type DatasetRegionRow = {
+  region: string; revenue: number; share: number; orders: number; units?: number | null;
+  top_category?: string | null; top_product?: string | null;
+};
+export type DatasetRegionsResult = {
+  available: boolean; reason?: string; field?: string; total_revenue?: number; regions?: number; rows: DatasetRegionRow[];
+};
 
 /** Headers for every dataset call: the browser session id plus the login token.
  *  Content-Type is only set for JSON bodies; for FormData the browser sets it (with the boundary). */
@@ -121,6 +139,16 @@ export const ws = {
   kpis: (id: string, f?: Filters) => call<{ rows: number; kpis: Kpi[] }>(`/datasets/${id}/kpis${qs(f)}`),
   charts: (id: string, f?: Filters) => call<{ rows: number; charts: ChartSpec[] }>(`/datasets/${id}/charts${qs(f)}`),
   products: (id: string) => call<{ available: boolean; reason: string | null; products: ProductRow[] }>(`/datasets/${id}/products`),
+  orders: (id: string, p?: { q?: string; sort?: string; limit?: number; offset?: number }) => {
+    const u = new URLSearchParams();
+    if (p?.q) u.set("q", p.q);
+    if (p?.sort) u.set("sort", p.sort);
+    if (p?.limit != null) u.set("limit", String(p.limit));
+    if (p?.offset != null) u.set("offset", String(p.offset));
+    const s = u.toString();
+    return call<DatasetOrdersPage>(`/datasets/${id}/orders${s ? `?${s}` : ""}`);
+  },
+  regions: (id: string) => call<DatasetRegionsResult>(`/datasets/${id}/regions`),
   insights: (id: string, ai = true) => call<InsightsResult>(`/datasets/${id}/insights?ai=${ai}`, { timeoutMs: 120000 }),
   ask: (id: string, question: string) => call<AskResult>(`/datasets/${id}/ask`, { method: "POST", json: { question }, timeoutMs: 120000 }),
   forecast: (id: string, days: number, tune: boolean) => call<ForecastResult>(`/datasets/${id}/forecast?days=${days}&tune=${tune}`, { timeoutMs: 240000 }),

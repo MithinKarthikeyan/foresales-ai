@@ -28,6 +28,9 @@ import { Route as ProductsRouteImport } from './routes/products'
 import { Route as RegionsRouteImport } from './routes/regions'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SampleOrdersRouteImport } from './routes/sample-orders'
+import { Route as SampleProductsRouteImport } from './routes/sample-products'
+import { Route as SampleRegionsRouteImport } from './routes/sample-regions'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UploadRouteImport } from './routes/upload'
 
@@ -126,6 +129,21 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SampleOrdersRoute = SampleOrdersRouteImport.update({
+  id: '/sample-orders',
+  path: '/sample-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleProductsRoute = SampleProductsRouteImport.update({
+  id: '/sample-products',
+  path: '/sample-products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleRegionsRoute = SampleRegionsRouteImport.update({
+  id: '/sample-regions',
+  path: '/sample-regions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -157,6 +175,9 @@ export interface FileRoutesByFullPath {
   '/regions': typeof RegionsRoute
   '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
+  '/sample-orders': typeof SampleOrdersRoute
+  '/sample-products': typeof SampleProductsRoute
+  '/sample-regions': typeof SampleRegionsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
 }
@@ -180,6 +201,9 @@ export interface FileRoutesByTo {
   '/regions': typeof RegionsRoute
   '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
+  '/sample-orders': typeof SampleOrdersRoute
+  '/sample-products': typeof SampleProductsRoute
+  '/sample-regions': typeof SampleRegionsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
 }
@@ -204,6 +228,9 @@ export interface FileRoutesById {
   '/regions': typeof RegionsRoute
   '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
+  '/sample-orders': typeof SampleOrdersRoute
+  '/sample-products': typeof SampleProductsRoute
+  '/sample-regions': typeof SampleRegionsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
 }
@@ -229,6 +256,9 @@ export interface FileRouteTypes {
     | '/regions'
     | '/report'
     | '/reports'
+    | '/sample-orders'
+    | '/sample-products'
+    | '/sample-regions'
     | '/settings'
     | '/upload'
   fileRoutesByTo: FileRoutesByTo
@@ -252,6 +282,9 @@ export interface FileRouteTypes {
     | '/regions'
     | '/report'
     | '/reports'
+    | '/sample-orders'
+    | '/sample-products'
+    | '/sample-regions'
     | '/settings'
     | '/upload'
   id:
@@ -275,6 +308,9 @@ export interface FileRouteTypes {
     | '/regions'
     | '/report'
     | '/reports'
+    | '/sample-orders'
+    | '/sample-products'
+    | '/sample-regions'
     | '/settings'
     | '/upload'
   fileRoutesById: FileRoutesById
@@ -299,6 +335,9 @@ export interface RootRouteChildren {
   RegionsRoute: typeof RegionsRoute
   ReportRoute: typeof ReportRoute
   ReportsRoute: typeof ReportsRoute
+  SampleOrdersRoute: typeof SampleOrdersRoute
+  SampleProductsRoute: typeof SampleProductsRoute
+  SampleRegionsRoute: typeof SampleRegionsRoute
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
 }
@@ -438,6 +477,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sample-orders': {
+      id: '/sample-orders'
+      path: '/sample-orders'
+      fullPath: '/sample-orders'
+      preLoaderRoute: typeof SampleOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample-products': {
+      id: '/sample-products'
+      path: '/sample-products'
+      fullPath: '/sample-products'
+      preLoaderRoute: typeof SampleProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample-regions': {
+      id: '/sample-regions'
+      path: '/sample-regions'
+      fullPath: '/sample-regions'
+      preLoaderRoute: typeof SampleRegionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -475,6 +535,9 @@ const rootRouteChildren: RootRouteChildren = {
   RegionsRoute: RegionsRoute,
   ReportRoute: ReportRoute,
   ReportsRoute: ReportsRoute,
+  SampleOrdersRoute: SampleOrdersRoute,
+  SampleProductsRoute: SampleProductsRoute,
+  SampleRegionsRoute: SampleRegionsRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
 }
