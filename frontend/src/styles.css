@@ -77,26 +77,26 @@
    Every text/background pair maintains WCAG AA contrast (>= 4.5:1). */
 :root, html.light {
   --radius: 1.375rem;                     /* 22px sculpted glass radius */
-  --page: #EDF4F0;
-  --frame: rgb(247 251 248 / 0.72);
-  --background: #F4F9F6;
-  --surface: rgb(231 241 235 / 0.72);
-  --foreground: #09140D;
-  --ink: #09140D;
-  --card: rgb(255 255 255 / 0.68);
-  --card-gradient: linear-gradient(160deg, rgb(255 255 255 / 0.82) 0%, rgb(246 251 248 / 0.68) 100%);
-  --card-foreground: #09140D;
-  --popover: rgb(255 255 255 / 0.86);
-  --popover-foreground: #09140D;
+  --page: #F5EFE3;
+  --frame: rgb(250 245 235 / 0.54);
+  --background: #FAF5EA;
+  --surface: rgb(243 235 220 / 0.50);
+  --foreground: #231C14;
+  --ink: #231C14;
+  --card: rgb(251 246 236 / 0.44);
+  --card-gradient: linear-gradient(160deg, rgb(255 251 243 / 0.60) 0%, rgb(246 238 223 / 0.38) 100%);
+  --card-foreground: #231C14;
+  --popover: rgb(252 248 239 / 0.78);
+  --popover-foreground: #231C14;
 
-  --glass: rgb(255 255 255 / 0.68);
-  --glass-pill: rgb(255 255 255 / 0.70);
-  --glass-pill-hover: rgb(255 255 255 / 0.90);
-  --glass-well: rgb(233 243 237 / 0.65);
-  --glass-border: rgb(12 40 22 / 0.12);
+  --glass: rgb(251 246 236 / 0.44);
+  --glass-pill: rgb(255 250 241 / 0.48);
+  --glass-pill-hover: rgb(255 251 243 / 0.76);
+  --glass-well: rgb(240 231 215 / 0.42);
+  --glass-border: rgb(110 85 55 / 0.15);
   --glass-border-strong: rgb(21 128 61 / 0.30);
-  --glass-highlight: rgb(255 255 255 / 0.92);
-  --glass-blur: 24px;
+  --glass-highlight: rgb(255 252 245 / 0.86);
+  --glass-blur: 26px;
 
   --orange: #15803D;                      /* emerald-700 fill with white text: >= 5.02:1 WCAG AA */
   --orange-vivid: #16A34A;                /* vivid emerald accent, bars & rings */
@@ -105,32 +105,32 @@
   --amber-glow: rgb(217 119 6 / 0.20);
   --primary: var(--orange);
   --primary-foreground: #FFFFFF;
-  --ember: #15803D;                       /* readable emerald text on light glass: >= 4.8:1 AA */
-  --secondary: rgb(229 240 233 / 0.8);
-  --secondary-foreground: #09140D;
-  --muted: rgb(232 242 236 / 0.78);
-  --muted-foreground: #425648;            /* >= 7.0:1 on light glass */
+  --ember: #15803D;                       /* readable emerald text on cream glass: >= 4.8:1 AA */
+  --secondary: rgb(240 232 217 / 0.62);
+  --secondary-foreground: #231C14;
+  --muted: rgb(242 234 220 / 0.58);
+  --muted-foreground: #5C4F40;            /* >= 6.5:1 on cream glass */
   --accent: rgb(21 128 61 / 0.09);
-  --accent-foreground: #09140D;
+  --accent-foreground: #231C14;
   --destructive: #B91C1C;
   --destructive-foreground: #FFFFFF;
   --success: #15803D;
   --warning: #B45309;
-  --border: rgb(12 40 22 / 0.11);
-  --input: rgb(12 40 22 / 0.16);
+  --border: rgb(110 85 55 / 0.14);
+  --input: rgb(110 85 55 / 0.20);
   --ring: rgb(22 163 74 / 0.42);
   --chart-1: #16A34A;
   --chart-2: #D97706;
   --chart-3: #0D9488;
   --chart-4: #2563EB;
   --chart-5: #64748B;
-  --sidebar: rgb(240 247 242 / 0.82);
-  --sidebar-foreground: #09140D;
+  --sidebar: rgb(248 242 230 / 0.76);
+  --sidebar-foreground: #231C14;
   --sidebar-primary: var(--orange);
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: rgb(21 128 61 / 0.09);
-  --sidebar-accent-foreground: #09140D;
-  --sidebar-border: rgb(12 40 22 / 0.11);
+  --sidebar-accent-foreground: #231C14;
+  --sidebar-border: rgb(110 85 55 / 0.14);
   --sidebar-ring: var(--ring);
 
   --info-soft: rgb(14 165 233 / 0.13);  --info-ink: #075985;
@@ -142,12 +142,12 @@
   --predict-foreground: #FFFFFF;
   --ai: #15803D;
 
-  --hero-base: #E6F2EA;
-  --hero-mid: #DCF0E3;
-  --hero-glow: rgb(34 197 94 / 0.25);
-  --hero-ember: rgb(245 158 11 / 0.16);
-  --hero-text: #09140D;
-  --hero-muted: #425648;
+  --hero-base: #F3EBDD;
+  --hero-mid: #EDE2CE;
+  --hero-glow: rgb(34 197 94 / 0.20);
+  --hero-ember: rgb(217 119 6 / 0.18);
+  --hero-text: #231C14;
+  --hero-muted: #5C4F40;
   --surface-dark: #070C09;
 
   --gradient-fire: linear-gradient(180deg, #1FA352 0%, #15803D 58%, #116932 100%);
@@ -177,25 +177,25 @@
    (Replicating the exact palette, translucent smoked cards, and rim highlights from the reference video). */
 html.dark, .dark {
   --page: #020403;
-  --frame: rgb(5 8 6 / 0.55);
+  --frame: rgb(5 8 6 / 0.34);
   --background: #040705;
-  --surface: rgb(10 16 12 / 0.62);
+  --surface: rgb(10 16 12 / 0.38);
   --foreground: #F4F8F5;
   --ink: #F4F8F5;
-  --card: rgb(10 15 12 / 0.58);
-  --card-gradient: linear-gradient(162deg, rgb(22 32 25 / 0.56) 0%, rgb(10 15 12 / 0.68) 52%, rgb(7 11 8 / 0.78) 100%);
+  --card: rgb(14 22 17 / 0.32);
+  --card-gradient: linear-gradient(162deg, rgb(255 255 255 / 0.08) 0%, rgb(16 26 20 / 0.34) 52%, rgb(7 12 9 / 0.44) 100%);
   --card-foreground: #F4F8F5;
-  --popover: rgb(10 15 12 / 0.80);
+  --popover: rgb(10 16 12 / 0.64);
   --popover-foreground: #F4F8F5;
 
-  --glass: rgb(10 15 12 / 0.58);
-  --glass-pill: rgb(255 255 255 / 0.055);
-  --glass-pill-hover: rgb(255 255 255 / 0.105);
-  --glass-well: rgb(5 8 6 / 0.58);
-  --glass-border: rgb(255 255 255 / 0.13);
-  --glass-border-strong: rgb(74 222 128 / 0.34);
-  --glass-highlight: rgb(255 255 255 / 0.18);
-  --glass-blur: 26px;
+  --glass: rgb(14 22 17 / 0.32);
+  --glass-pill: rgb(255 255 255 / 0.07);
+  --glass-pill-hover: rgb(255 255 255 / 0.13);
+  --glass-well: rgb(5 8 6 / 0.36);
+  --glass-border: rgb(255 255 255 / 0.16);
+  --glass-border-strong: rgb(74 222 128 / 0.36);
+  --glass-highlight: rgb(255 255 255 / 0.24);
+  --glass-blur: 28px;
 
   --orange: #15803D;                      /* emerald-700 fill with white text: >= 5.02:1 WCAG AA */
   --orange-vivid: #22C55E;                /* electric emerald charts, glowing rims & bars */
@@ -302,7 +302,7 @@ html.dark, .dark {
 
 /* Outer translucent bento bezel wrapping inner glass modules (signature double-layered Detent card). */
 @utility glass-frame {
-  background: linear-gradient(165deg, rgb(255 255 255 / 0.07) 0%, rgb(14 22 17 / 0.24) 55%, rgb(6 10 8 / 0.38) 100%);
+  background: linear-gradient(165deg, rgb(255 255 255 / 0.08) 0%, rgb(14 22 17 / 0.14) 55%, rgb(6 10 8 / 0.22) 100%);
   backdrop-filter: blur(18px) saturate(155%);
   -webkit-backdrop-filter: blur(18px) saturate(155%);
   border: 1px solid var(--glass-border);
@@ -312,10 +312,10 @@ html.dark, .dark {
     0 28px 68px -24px rgb(0 0 0 / 0.80);
 }
 html.light .glass-frame {
-  background: linear-gradient(165deg, rgb(255 255 255 / 0.65) 0%, rgb(232 243 236 / 0.45) 100%);
+  background: linear-gradient(165deg, rgb(255 251 243 / 0.48) 0%, rgb(243 234 218 / 0.28) 100%);
   box-shadow:
-    inset 0 1px 0 0 #FFFFFF,
-    0 24px 56px -24px rgb(9 20 13 / 0.14);
+    inset 0 1px 0 0 rgb(255 252 245 / 0.90),
+    0 24px 56px -24px rgb(45 32 18 / 0.14);
 }
 
 /* Frosted floating overlay surface for dropdowns, modals, sheets, drawers & popovers. */
@@ -419,10 +419,10 @@ html.light .glass-frame {
 }
 html.light .ambient-canvas {
   background-image:
-    radial-gradient(62% 48% at 16% 18%, rgb(34 197 94 / 0.22), transparent 76%),
-    radial-gradient(52% 44% at 84% 28%, rgb(16 185 129 / 0.16), transparent 74%),
-    radial-gradient(50% 42% at 28% 58%, rgb(245 158 11 / 0.13), transparent 72%),
-    radial-gradient(58% 50% at 84% 78%, rgb(34 197 94 / 0.18), transparent 76%);
+    radial-gradient(62% 48% at 16% 18%, rgb(34 197 94 / 0.16), transparent 76%),
+    radial-gradient(52% 44% at 84% 28%, rgb(217 119 6 / 0.14), transparent 74%),
+    radial-gradient(50% 42% at 28% 58%, rgb(245 158 11 / 0.16), transparent 72%),
+    radial-gradient(58% 50% at 84% 78%, rgb(21 128 61 / 0.14), transparent 76%);
 }
 
 /* Flowing diagonal silk ribbons (GPU-composited translate3d + rotate + scale only). */
