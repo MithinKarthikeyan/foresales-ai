@@ -54,7 +54,12 @@ function Orders() {
   const first = orders.data?.pages[0];
   const rows = useMemo(() => orders.data?.pages.flatMap((p) => p.rows) ?? [], [orders.data]);
 
-  useEffect(() => { void navigate({ search: (s: Search) => ({ ...s, q: dq || undefined }), replace: true }); }, [dq, navigate]);
+  const syncedQ = useRef(search.q ?? "");
+  useEffect(() => {
+    if (dq === syncedQ.current) return;
+    syncedQ.current = dq;
+    void navigate({ search: (s: Search) => ({ ...s, q: dq || undefined }), replace: true });
+  }, [dq, navigate]);
   useEffect(() => { setSelected(new Set()); }, [status, dq, fulfilment, sort, search.state]);
 
   // Infinite scroll: load the next page when the sentinel comes into view.

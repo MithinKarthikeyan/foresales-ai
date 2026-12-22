@@ -51,7 +51,12 @@ function Products() {
   const first = products.data?.pages[0];
   const rows = useMemo(() => products.data?.pages.flatMap((p) => p.rows) ?? [], [products.data]);
   const set = (patch: Partial<Search>) => void navigate({ search: (p: Search) => ({ ...p, ...patch }) });
-  useEffect(() => { void navigate({ search: (s: Search) => ({ ...s, q: dq || undefined }), replace: true }); }, [dq, navigate]);
+  const syncedQ = useRef(search.q ?? "");
+  useEffect(() => {
+    if (dq === syncedQ.current) return;
+    syncedQ.current = dq;
+    void navigate({ search: (s: Search) => ({ ...s, q: dq || undefined }), replace: true });
+  }, [dq, navigate]);
 
   // Keep the first page's category counts and quiet totals even while a filter narrows the list.
   const [meta, setMeta] = useState<{ categories: { category: string; styles: number }[]; all: number; quiet: { sizes: number; styles: number; examples: string[] } } | null>(null);
