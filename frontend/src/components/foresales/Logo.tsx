@@ -31,13 +31,20 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
-/** Round orange brand mark with a white rising-chart glyph (header and login). */
+/** Rounded-square emerald-obsidian brand mark with a white rising-chart glyph (header and login). */
 export function BrandMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 36 36" className={className} aria-hidden>
-      <circle cx="18" cy="18" r="18" fill="var(--orange)" />
-      <rect x="9.5" y="20" width="3.4" height="6.5" rx="1.2" fill="#fff" opacity=".6" />
-      <rect x="15.3" y="16.5" width="3.4" height="10" rx="1.2" fill="#fff" opacity=".8" />
+      <defs>
+        <linearGradient id="fs-brand" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#22C55E" />
+          <stop offset="55%" stopColor="#15803D" />
+          <stop offset="100%" stopColor="#0F5326" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="34" height="34" rx="10" fill="url(#fs-brand)" stroke="rgb(255 255 255 / 0.24)" strokeWidth="1" />
+      <rect x="9.5" y="20" width="3.4" height="6.5" rx="1.2" fill="#fff" opacity=".62" />
+      <rect x="15.3" y="16.5" width="3.4" height="10" rx="1.2" fill="#fff" opacity=".82" />
       <rect x="21.1" y="18.5" width="3.4" height="8" rx="1.2" fill="#fff" />
       <path d="M10 15.5 L16 11.2 L19.6 13.8 L26 8.5" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M21.8 8.2 h4.6 v4.6" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
@@ -50,7 +57,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={`flex items-center gap-2.5 ${className ?? ""}`}>
       <BrandMark />
-      <span className="font-display text-[20px] font-semibold tracking-tight text-foreground max-[419px]:sr-only">ForeSales</span>
+      <span className="font-display text-[19px] font-semibold tracking-[-0.03em] text-foreground max-[419px]:sr-only">ForeSales</span>
     </span>
   );
 }

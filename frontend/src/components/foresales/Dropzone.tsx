@@ -28,27 +28,27 @@ export function Dropzone({ busy, onFile, onReject, className }: { busy: boolean;
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) take(e.dataTransfer.files[0]); }}
       className={cn(
-        "group relative flex cursor-pointer flex-col items-center justify-center gap-4 rounded-[22px] border-2 border-dashed px-6 py-14 text-center outline-none transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring md:py-16",
+        "group relative flex cursor-pointer flex-col items-center justify-center gap-4 rounded-[22px] border border-dashed px-6 py-14 text-center outline-none transition-all duration-300 focus-visible:ring-2 focus-visible:ring-ring md:py-16",
         over
-          ? "scale-[1.01] border-primary bg-primary/8 shadow-lift"
-          : "border-input bg-surface/65 hover:border-primary/60 hover:bg-surface",
+          ? "scale-[1.01] border-ember bg-primary/10 shadow-lift"
+          : "border-input bg-surface/70 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] hover:border-ember/60 hover:bg-surface/95",
         busy && "pointer-events-none opacity-85",
         className,
       )}>
       <input ref={input} type="file" accept=".csv,.xlsx,.xls" className="sr-only" tabIndex={-1} onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
-      <div className={cn("grid h-16 w-16 place-items-center rounded-2xl bg-fire shadow-lift transition-transform duration-300", over ? "-translate-y-1 scale-105" : "group-hover:-translate-y-0.5")}>
-        {busy ? <Loader2 className="h-7 w-7 animate-spin text-primary-foreground" aria-hidden /> : <UploadCloud className="h-7 w-7 text-primary-foreground" aria-hidden />}
+      <div className={cn("grid h-16 w-16 place-items-center rounded-2xl bg-fire shadow-lift transition-transform duration-300", over ? "-translate-y-1.5 scale-105" : "group-hover:-translate-y-1")}>
+        {busy ? <Loader2 className="h-7 w-7 animate-spin text-white" aria-hidden /> : <UploadCloud className="h-7 w-7 text-white" aria-hidden />}
       </div>
       <div>
-        <p className="font-display text-[20px] font-medium tracking-tight text-foreground">
+        <p className="font-display text-[20px] font-semibold tracking-[-0.02em] text-foreground">
           {busy ? "Reading and analysing your file…" : over ? "Drop your file to upload" : "Drag and drop your sales file here"}
         </p>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {busy ? "Detecting columns, checking quality and preparing your dashboard" : "or click anywhere in this box to browse your computer"}
         </p>
       </div>
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
-        <FileSpreadsheet className="h-3.5 w-3.5 text-ember" aria-hidden /> CSV, XLSX or XLS · up to {MAX_MB} MB
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-card/90 px-3.5 py-1.5 font-mono text-[11.5px] font-medium text-muted-foreground shadow-card">
+        <FileSpreadsheet className="h-3.5 w-3.5 text-ember" aria-hidden /> CSV · XLSX · XLS · up to {MAX_MB} MB
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Download, Info, MapPin } from "lucide-react";
 import { toast } from "sonner";
+import { AnimatedMeter } from "@/components/foresales/motion";
 import { Empty, ErrorState, GhostButton, Glass, Loading, PageHeader, PillSelect, SearchPill } from "@/components/foresales/ui";
 import { DatasetGuard } from "@/components/foresales/workspace";
 import { useDatasetRegions } from "@/hooks/use-workspace";
@@ -80,30 +81,25 @@ function UploadedRegions({ id }: { id: string }) {
           {!rows.length ? (
             <Glass className="p-8"><Empty label={`No regions match "${q}"`} /></Glass>
           ) : (
-            <Glass className="divide-y divide-border p-2">
+            <Glass className="divide-y divide-border/70 p-2">
               {rows.map((r, i) => (
-                <div key={r.region} className="grid grid-cols-[28px_1fr_auto] items-center gap-4 px-3 py-3.5">
-                  <span className="num text-xs font-medium text-muted-foreground">{i + 1}</span>
+                <div key={r.region} className="row-in grid grid-cols-[34px_1fr_auto] items-center gap-4 rounded-xl px-3.5 py-3.5 transition-colors hover:bg-accent/65">
+                  <span className="num font-mono text-xs font-medium text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-ember" aria-hidden />
-                      <span className="truncate font-semibold">{r.region}</span>
+                      <span className="truncate font-display text-[15px] font-semibold tracking-[-0.015em] text-foreground">{r.region}</span>
                       {(r.top_category || r.top_product) && (
-                        <span className="hidden truncate text-xs text-muted-foreground sm:inline">
+                        <span className="hidden truncate font-mono text-[11.5px] text-muted-foreground sm:inline">
                           · Top: {r.top_category ?? r.top_product}
                         </span>
                       )}
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
-                      <div
-                        className="h-full rounded-full bg-[var(--orange-vivid)]"
-                        style={{ width: `${Math.max(4, (r.share / maxShare) * 100)}%` }}
-                      />
-                    </div>
+                    <AnimatedMeter pct={(r.share / maxShare) * 100} tone={i < 3 ? "emerald" : "amber"} className="mt-2.5" />
                   </div>
                   <div className="text-right">
-                    <div className="num font-semibold">{fmtNum(r.revenue, true)}</div>
-                    <div className="num text-xs text-muted-foreground">
+                    <div className="num font-display text-[16px] font-semibold tracking-[-0.02em] text-foreground">{fmtNum(r.revenue, true)}</div>
+                    <div className="num mt-0.5 font-mono text-[11.5px] text-muted-foreground">
                       {r.share.toFixed(1)}% · {r.orders.toLocaleString()} orders
                     </div>
                   </div>

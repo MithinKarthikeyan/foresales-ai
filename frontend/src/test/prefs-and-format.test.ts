@@ -32,7 +32,7 @@ describe("prefs parsing (3D toggle persistence)", () => {
     expect(parsePrefs("{not json")).toEqual(DEFAULT_PREFS);
   });
   it("reads a saved 3D toggle and ignores unknown values", () => {
-    expect(parsePrefs(JSON.stringify({ fx3d: false, theme: "light", dataset: "nope" }))).toMatchObject({ fx3d: false, theme: "light", dataset: "amazon" });
+    expect(parsePrefs(JSON.stringify({ fx3d: false, theme: "dark", dataset: "nope" }))).toMatchObject({ fx3d: false, theme: "dark", dataset: "amazon" });
   });
 });
 

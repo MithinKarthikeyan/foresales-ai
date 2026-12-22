@@ -19,7 +19,7 @@ import { CommandPalette } from "./CommandPalette";
 import { BellMenu } from "./Alerts";
 import { setPrefs, usePrefs, type DatasetKey } from "@/lib/prefs";
 import { HERO_OVERLAP, HeroCtx } from "./hero";
-import { useMotionOk } from "./motion";
+import { PILL_SPRING, useMotionOk } from "./motion";
 import { threadCount } from "@/lib/threads";
 
 type Item = { to: string; label: string; icon: React.ElementType; hint?: string; key?: string };
@@ -85,14 +85,13 @@ function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: adminApi.me, retry: 0, enabled: !!getToken(), staleTime: 60_000 });
 }
 
-const pill = "press inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3.5 text-[13px] text-foreground transition-colors hover:bg-accent";
-const countBadge = "num rounded-full px-1.5 py-px text-[11px] font-medium";
-const SPRING = { type: "spring", stiffness: 520, damping: 40, mass: 0.7 } as const;
+const pill = "press inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-glass-border bg-surface/85 px-3.5 text-[13px] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-colors hover:border-primary/35 hover:bg-accent";
+const countBadge = "num rounded-full px-1.5 py-px font-mono text-[11px] font-medium";
 
 function NavPill({ motionOk }: { motionOk: boolean }) {
   return (
     <motion.span layoutId="nav-pill" aria-hidden className="absolute inset-0 -z-10 rounded-full bg-fire"
-      transition={motionOk ? SPRING : { duration: 0 }} />
+      transition={motionOk ? PILL_SPRING : { duration: 0 }} />
   );
 }
 
@@ -121,15 +120,15 @@ function MenuTab({ label, groups, path, badge, motionOk }: { label: string; grou
         {badge != null && badge > 0 && <span className={cn(countBadge, active ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
         <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={12} className="max-h-[70vh] w-[320px] overflow-y-auto rounded-[20px] p-1.5">
+      <DropdownMenuContent align="end" sideOffset={12} className="max-h-[70vh] w-[328px] overflow-y-auto rounded-[22px] border-glass-border bg-popover/95 p-1.5 shadow-lift backdrop-blur-xl">
         {groups.map((g, gi) => (
           <div key={gi}>
             {gi > 0 && <DropdownMenuSeparator />}
-            {g.title && <DropdownMenuLabel className="px-2.5 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">{g.title}</DropdownMenuLabel>}
+            {g.title && <DropdownMenuLabel className="mono-eyebrow px-2.5 pb-1 pt-2 text-muted-foreground">{g.title}</DropdownMenuLabel>}
             {g.items.map((i) => (
-              <DropdownMenuItem key={i.to} asChild className={cn("rounded-xl px-2.5 py-2", isActive(i.to, path) && "bg-accent")}>
+              <DropdownMenuItem key={i.to} asChild className={cn("rounded-xl px-2.5 py-2 transition-colors", isActive(i.to, path) && "bg-accent")}>
                 <Link to={i.to} className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted"><i.icon className="h-4 w-4 text-ember" aria-hidden /></span>
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-glass-border bg-surface"><i.icon className="h-4 w-4 text-ember" aria-hidden /></span>
                   <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{i.label}</span>{i.hint && <span className="block text-xs text-muted-foreground">{i.hint}</span>}</span>
                 </Link>
               </DropdownMenuItem>
@@ -146,10 +145,10 @@ function AiPill({ compact }: { compact?: boolean }) {
   const h = useHealth();
   const raw = JSON.stringify(h.data ?? {}).toLowerCase();
   const ai = h.isLoading ? "loading" : !h.isSuccess ? "down" : /healthy/.test(raw) ? "ok" : "warn";
-  const dot = { ok: "bg-success", warn: "bg-warning", down: "bg-destructive", loading: "bg-muted-foreground/50 animate-pulse-dot" }[ai];
+  const dot = { ok: "bg-success shadow-[0_0_8px_var(--success)]", warn: "bg-warning shadow-[0_0_8px_var(--warning)]", down: "bg-destructive", loading: "bg-muted-foreground/50 animate-pulse-dot" }[ai];
   const text = { ok: "Live", warn: "Degraded", down: "API offline", loading: "Checking" }[ai];
   return (
-    <span className={cn(pill, "cursor-default hover:bg-card")} title={h.isSuccess ? "Backend reachable. Model and data files checked by /health." : "Backend not reachable"}>
+    <span className={cn(pill, "cursor-default hover:border-glass-border hover:bg-surface/85")} title={h.isSuccess ? "Backend reachable. Model and data files checked by /health." : "Backend not reachable"}>
       <span className={cn("h-2 w-2 rounded-full", ai === "ok" && "animate-pulse-dot", dot)} aria-hidden />
       <span className="font-medium text-foreground">{text}</span>
       {!compact && h.isSuccess && <span className="hidden text-muted-foreground 2xl:inline">· API healthy</span>}
@@ -204,7 +203,7 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
         <DropdownMenuItem asChild className="rounded-lg"><Link to="/model"><Gauge className="mr-2 h-4 w-4" />Model info</Link></DropdownMenuItem>
         {me.data?.role === "admin" && <DropdownMenuItem asChild className="rounded-lg"><Link to="/admin"><ShieldCheck className="mr-2 h-4 w-4" />Admin</Link></DropdownMenuItem>}
         <DropdownMenuItem className="rounded-lg" onSelect={() => setPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" })}>
-          {prefs.theme === "dark" ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}{prefs.theme === "dark" ? "Light theme" : "Dim theme"}
+          {prefs.theme === "dark" ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}{prefs.theme === "dark" ? "Light theme" : "Obsidian dark theme"}
         </DropdownMenuItem>
         <DropdownMenuItem className="rounded-lg" onSelect={onShortcuts}><Keyboard className="mr-2 h-4 w-4" />Keyboard shortcuts<kbd className="ml-auto rounded bg-muted px-1.5 text-[11px]">?</kbd></DropdownMenuItem>
         {getToken() && <><DropdownMenuSeparator /><DropdownMenuItem className="rounded-lg" onSelect={() => { setToken(null); qc.clear(); }}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem></>}
@@ -331,7 +330,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <HeroCtx.Provider value={hero}>
       <div className="min-h-screen sm:p-3 lg:p-5" style={{ background: "var(--page)" }}>
-        <div ref={frame} className="relative mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-border/70 bg-frame shadow-[0_24px_70px_-40px_rgb(43_33_24/0.18)] sm:rounded-[28px] lg:rounded-[34px]">
+        <div ref={frame} className="relative mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-glass-border bg-frame shadow-[0_1px_0_rgb(255_255_255/0.07)_inset,0_28px_84px_-36px_rgb(0_0_0/0.75)] sm:rounded-[28px] lg:rounded-[34px]">
           <motion.div aria-hidden className="hero-bg pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: layer }}
             initial={false} animate={{ y: height - layer }} transition={motionOk ? { type: "spring", stiffness: 170, damping: 26, mass: 0.9 } : { duration: 0 }}>
             <div className="aurora aurora-3" /><div className="aurora aurora-1" /><div className="aurora aurora-2" />
@@ -339,11 +338,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </motion.div>
 
           <header className="relative z-30 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
-            <div className="flex min-w-0 items-center gap-2 rounded-[24px] border border-border bg-card/90 px-2.5 py-2 shadow-card backdrop-blur-md sm:px-3">
+            <div className="flex min-w-0 items-center gap-2 rounded-[24px] border border-glass-border bg-card/85 px-2.5 py-2 shadow-card backdrop-blur-xl sm:px-3.5">
               <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <LayoutGroup id="main-nav">
-                <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 rounded-full border border-border bg-surface/80 p-1 lg:flex">
+                <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 rounded-full border border-glass-border bg-surface/85 p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] lg:flex">
                   {TABS.map((t) => <Tab key={t.to} item={t} path={path} badge={badges[t.to]} motionOk={motionOk} />)}
                   <MenuTab label="More" path={path} motionOk={motionOk} badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
                     groups={[{ title: "Your data", items: YOUR_DATA }, { title: "Sample (Demo)", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]} />

@@ -31,15 +31,15 @@ describe("LED count-up frames", () => {
 });
 
 describe("theme default (redesign)", () => {
-  it("is light by default", () => {
-    expect(DEFAULT_PREFS.theme).toBe("light");
-    expect(parsePrefs(null).theme).toBe("light");
+  it("is dark obsidian by default", () => {
+    expect(DEFAULT_PREFS.theme).toBe("dark");
+    expect(parsePrefs(null).theme).toBe("dark");
   });
-  it("ignores a dark theme saved before the redesign", () => {
-    expect(parsePrefs(JSON.stringify({ theme: "dark", fx3d: false })).theme).toBe("light");
-    expect(parsePrefs(JSON.stringify({ theme: "dark", fx3d: false })).fx3d).toBe(false);
+  it("ignores a light theme saved before the obsidian redesign", () => {
+    expect(parsePrefs(JSON.stringify({ theme: "light", fx3d: false })).theme).toBe("dark");
+    expect(parsePrefs(JSON.stringify({ theme: "light", fx3d: false })).fx3d).toBe(false);
   });
-  it("keeps dark when it was chosen after the redesign", () => {
-    expect(parsePrefs(JSON.stringify({ theme: "dark", v: PREFS_VERSION })).theme).toBe("dark");
+  it("keeps light when it was chosen after the obsidian redesign", () => {
+    expect(parsePrefs(JSON.stringify({ theme: "light", v: PREFS_VERSION })).theme).toBe("light");
   });
 });

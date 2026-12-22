@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Download, MapPin, Package, ShoppingBag, User } from "lucide-react";
+import { ArrowUpRight, Download, MapPin, Package, ShoppingBag, User } from "lucide-react";
 import { toast } from "sonner";
 import { Drawer } from "@/components/foresales/Drawer";
 import { LedNumber } from "@/components/foresales/Led";
@@ -101,14 +101,14 @@ function UploadedOrders({ id }: { id: string }) {
           <div className="overflow-x-auto">
             <table className="w-full text-[13.5px]">
               <thead>
-                <tr className="border-b border-border bg-muted/60 text-left text-[12px] font-medium text-muted-foreground">
-                  <th className="py-3 pl-5 pr-4">{data?.has_order_id ? "Order ID" : "Row"}</th>
-                  <th className="py-3 pr-4">Date</th>
-                  <th className="py-3 pr-4">Product / Category</th>
-                  <th className="py-3 pr-4">Region</th>
-                  <th className="py-3 pr-4">Customer</th>
-                  <th className="py-3 pr-4 text-right">Qty</th>
-                  <th className="py-3 pr-5 text-right">Total</th>
+                <tr className="border-b border-glass-border bg-surface/85 text-left font-mono text-[11px] uppercase tracking-[0.09em] text-muted-foreground">
+                  <th className="py-3.5 pl-5 pr-4">{data?.has_order_id ? "Order ID" : "Row"}</th>
+                  <th className="py-3.5 pr-4">Date</th>
+                  <th className="py-3.5 pr-4">Product / Category</th>
+                  <th className="py-3.5 pr-4">Region</th>
+                  <th className="py-3.5 pr-4">Customer</th>
+                  <th className="py-3.5 pr-4 text-right">Qty</th>
+                  <th className="py-3.5 pr-5 text-right">Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -116,27 +116,32 @@ function UploadedOrders({ id }: { id: string }) {
                   <tr
                     key={r.order_id}
                     onClick={() => setOpen(r)}
-                    className="cursor-pointer border-t border-border/60 transition-colors hover:bg-muted/50"
+                    className="group cursor-pointer border-t border-border/60 transition-colors hover:bg-accent/70"
                   >
-                    <td className="py-3 pl-5 pr-4 font-mono text-[12.5px] font-medium">#{r.order_id}</td>
-                    <td className="py-3 pr-4 text-muted-foreground">{r.date ? fmtDate(r.date) : "—"}</td>
-                    <td className="max-w-[260px] py-3 pr-4">
-                      <div className="truncate font-medium">{r.product ?? r.category ?? "—"}</div>
+                    <td className="py-3.5 pl-5 pr-4 font-mono text-[12.5px] font-medium text-ember">
+                      <span className="inline-flex items-center gap-1">
+                        #{r.order_id}
+                        <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+                      </span>
+                    </td>
+                    <td className="py-3.5 pr-4 font-mono text-[12px] text-muted-foreground">{r.date ? fmtDate(r.date) : "—"}</td>
+                    <td className="max-w-[260px] py-3.5 pr-4">
+                      <div className="truncate font-medium text-foreground">{r.product ?? r.category ?? "—"}</div>
                       {r.product && r.category && <div className="truncate text-[12px] text-muted-foreground">{r.category}</div>}
                     </td>
-                    <td className="py-3 pr-4 text-muted-foreground">{r.region ?? r.country ?? "—"}</td>
-                    <td className="py-3 pr-4 text-muted-foreground">{r.customer_name ?? r.customer_id ?? "—"}</td>
-                    <td className="num py-3 pr-4 text-right">{r.qty != null ? fmtNum(r.qty) : "—"}</td>
-                    <td className="num py-3 pr-5 text-right font-semibold">{r.total != null ? fmtNum(r.total) : "—"}</td>
+                    <td className="py-3.5 pr-4 text-muted-foreground">{r.region ?? r.country ?? "—"}</td>
+                    <td className="py-3.5 pr-4 text-muted-foreground">{r.customer_name ?? r.customer_id ?? "—"}</td>
+                    <td className="num py-3.5 pr-4 text-right font-mono text-[12.5px]">{r.qty != null ? fmtNum(r.qty) : "—"}</td>
+                    <td className="num py-3.5 pr-5 text-right font-semibold text-foreground">{r.total != null ? fmtNum(r.total) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-border px-5 py-3 text-xs text-muted-foreground">
+            <div className="flex items-center justify-between border-t border-glass-border bg-surface/50 px-5 py-3 font-mono text-xs text-muted-foreground">
               <span>Page {page + 1} of {totalPages} · {data?.total.toLocaleString()} total</span>
-              <div className="flex gap-2">
+              <div className="flex gap-2 font-sans">
                 <GhostButton className="h-8 px-3 text-xs" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Previous</GhostButton>
                 <GhostButton className="h-8 px-3 text-xs" disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</GhostButton>
               </div>
@@ -153,22 +158,22 @@ function UploadedOrders({ id }: { id: string }) {
       >
         {open && (
           <div className="space-y-4">
-            <Glass className="bg-surface p-5">
+            <Glass className="bg-surface/90 p-5">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-muted-foreground">Order total</span>
-                <StatusPill tone="neutral">{open.lines} line{open.lines === 1 ? "" : "s"}</StatusPill>
+                <span className="mono-eyebrow text-muted-foreground">Order total</span>
+                <StatusPill tone="ok" dot>{open.lines} line{open.lines === 1 ? "" : "s"}</StatusPill>
               </div>
               <LedNumber text={open.total != null ? fmtNum(open.total) : "—"} label="Order total" className="mt-3 text-[44px]" />
             </Glass>
             <Glass className="space-y-2.5 p-4 text-sm">
               {(open.customer_name || open.customer_id) && (
-                <div className="flex items-center gap-2.5"><User className="h-4 w-4 text-muted-foreground" /><span>{open.customer_name ?? open.customer_id}</span></div>
+                <div className="flex items-center gap-2.5"><User className="h-4 w-4 text-ember" /><span>{open.customer_name ?? open.customer_id}</span></div>
               )}
               {(open.region || open.country) && (
-                <div className="flex items-center gap-2.5"><MapPin className="h-4 w-4 text-muted-foreground" /><span>{[open.region, open.country].filter(Boolean).join(", ")}</span></div>
+                <div className="flex items-center gap-2.5"><MapPin className="h-4 w-4 text-ember" /><span>{[open.region, open.country].filter(Boolean).join(", ")}</span></div>
               )}
               {open.payment_method && (
-                <div className="flex items-center gap-2.5"><ShoppingBag className="h-4 w-4 text-muted-foreground" /><span>{open.payment_method}</span></div>
+                <div className="flex items-center gap-2.5"><ShoppingBag className="h-4 w-4 text-ember" /><span>{open.payment_method}</span></div>
               )}
             </Glass>
             {open.items.length > 0 && (
@@ -176,10 +181,10 @@ function UploadedOrders({ id }: { id: string }) {
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><Package className="h-4 w-4 text-ember" />Items</div>
                 <ul className="divide-y divide-border text-sm">
                   {open.items.map((it, i) => (
-                    <li key={i} className="flex items-center justify-between gap-3 py-2">
+                    <li key={i} className="flex items-center justify-between gap-3 py-2.5">
                       <div className="min-w-0">
                         <div className="truncate font-medium">{it.product ?? "Item"}</div>
-                        <div className="text-xs text-muted-foreground">{[it.category, it.qty != null ? `Qty ${it.qty}` : null].filter(Boolean).join(" · ")}</div>
+                        <div className="font-mono text-[11.5px] text-muted-foreground">{[it.category, it.qty != null ? `Qty ${it.qty}` : null].filter(Boolean).join(" · ")}</div>
                       </div>
                       <span className="num font-semibold">{it.revenue != null ? fmtNum(it.revenue) : "—"}</span>
                     </li>

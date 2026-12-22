@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { LayoutGroup, motion } from "motion/react";
-import { useMotionOk } from "./motion";
+import { PILL_SPRING, useMotionOk } from "./motion";
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Inbox, RefreshCw, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/services/api";
@@ -17,8 +17,8 @@ export function Panel({ title, subtitle, action, className, children }: { title:
     <Glass className={cn("p-5 md:p-6", className)}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-[13px] text-muted-foreground">{subtitle}</p>}
+          <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+          {subtitle && <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{subtitle}</p>}
         </div>
         {action}
       </div>
@@ -41,16 +41,21 @@ export function PageHeader({ title, subtitle, children, led, eyebrow, flush }: {
     <OnDarkCtx.Provider value={false}>
       <div ref={ref} className="hero-scrim flex flex-col gap-5 pb-8 pt-8 text-[var(--hero-text)] md:flex-row md:items-end md:justify-between md:pt-10 lg:px-2">
         <div className="min-w-0">
-          {eyebrow && <div className="mb-2 text-[13px] font-medium uppercase tracking-[0.1em] text-[var(--hero-muted)]">{eyebrow}</div>}
-          <h1 className="font-display text-[38px] font-semibold leading-[1.03] tracking-[-0.03em] text-[var(--hero-text)] md:text-[54px]">{title}</h1>
+          {eyebrow && (
+            <div className="mono-eyebrow mb-2.5 inline-flex items-center gap-2 text-[var(--hero-muted)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-ember shadow-[0_0_8px_var(--ember)]" aria-hidden />
+              <span>{eyebrow}</span>
+            </div>
+          )}
+          <h1 className="font-display text-[36px] font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--hero-text)] md:text-[52px]">{title}</h1>
           {subtitle && <p className="mt-3 max-w-2xl text-[14.5px] leading-relaxed text-[var(--hero-muted)]">{subtitle}</p>}
           {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
         </div>
         {led && (
-          <div className="shrink-0 text-left md:text-right">
-            <div className="text-[13px] font-medium text-[var(--hero-muted)]">{led.label}</div>
-            {led.loading ? <div className="mt-2 h-12 w-36 animate-pulse rounded-lg bg-foreground/10 md:ml-auto" /> :
-              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1 text-[42px] text-[var(--hero-text)] md:text-[58px]" />}
+          <div className="shrink-0 rounded-2xl border border-glass-border bg-card/65 px-4 py-3 text-left shadow-card backdrop-blur-lg md:text-right">
+            <div className="mono-eyebrow text-[var(--hero-muted)]">{led.label}</div>
+            {led.loading ? <div className="mt-2 h-11 w-32 animate-pulse rounded-lg bg-foreground/10 md:ml-auto" /> :
+              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1.5 text-[36px] text-[var(--hero-text)] md:text-[48px]" />}
           </div>
         )}
       </div>
@@ -74,9 +79,9 @@ export function FilterChip({ active, onClick, label, count, tone = "fire", disab
 /** Rounded select that matches the chips. */
 export function PillSelect<T extends string>({ value, onChange, options, label, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string; className?: string }) {
   return (
-    <label className={cn("press relative inline-flex h-10 items-center rounded-full border border-border bg-card pl-4 pr-9 text-[13.5px] font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-[var(--ring)]", className)}>
+    <label className={cn("press relative inline-flex h-10 items-center rounded-full border border-glass-border bg-card pl-4 pr-9 text-[13.5px] font-medium shadow-card backdrop-blur-md hover:border-primary/35 hover:bg-accent focus-within:ring-2 focus-within:ring-[var(--ring)]", className)}>
       <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="cursor-pointer appearance-none bg-transparent outline-none">
+      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="cursor-pointer appearance-none bg-transparent outline-none [&>option]:bg-popover [&>option]:text-popover-foreground">
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       <ChevronDown className="pointer-events-none absolute right-3.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
@@ -90,7 +95,7 @@ export function SearchPill({ value, onChange, placeholder, className, inputRef }
     <div className={cn("relative", className)}>
       <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
       <input ref={inputRef} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-        className="h-10 w-full rounded-full border border-border bg-card pl-10 pr-9 text-[13.5px] outline-none transition-shadow placeholder:text-muted-foreground focus:border-[color-mix(in_srgb,var(--orange-vivid)_50%,transparent)] focus:shadow-[0_0_0_4px_rgb(255_106_19/0.12)]" />
+        className="h-10 w-full rounded-full border border-glass-border bg-card pl-10 pr-9 text-[13.5px] shadow-card backdrop-blur-md outline-none transition-all placeholder:text-muted-foreground focus:border-[color-mix(in_srgb,var(--orange-vivid)_55%,transparent)] focus:shadow-[0_0_0_4px_rgb(34_197_94/0.14)]" />
       {value && <button type="button" onClick={() => onChange("")} className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent" aria-label="Clear search"><X className="h-3.5 w-3.5" /></button>}
     </div>
   );
@@ -98,19 +103,22 @@ export function SearchPill({ value, onChange, placeholder, className, inputRef }
 
 /** Small rounded square holding an icon (KPI cards, list rows). */
 export function IconChip({ icon: Icon, className }: { icon: React.ElementType; className?: string }) {
-  return <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border bg-muted text-foreground/80", className)}><Icon className="h-[18px] w-[18px]" aria-hidden /></span>;
+  return <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-glass-border bg-surface text-ember shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]", className)}><Icon className="h-[18px] w-[18px]" aria-hidden /></span>;
 }
 
 export type Tone = "info" | "danger" | "warn" | "ok" | "neutral";
 const TONE: Record<Tone, string> = {
-  info: "bg-info-soft text-info-ink", danger: "bg-danger-soft text-danger-ink", warn: "bg-warn-soft text-warn-ink",
-  ok: "bg-ok-soft text-ok-ink", neutral: "bg-muted text-muted-foreground",
+  info: "border border-info-ink/20 bg-info-soft text-info-ink",
+  danger: "border border-danger-ink/20 bg-danger-soft text-danger-ink",
+  warn: "border border-warn-ink/20 bg-warn-soft text-warn-ink",
+  ok: "border border-ok-ink/20 bg-ok-soft text-ok-ink",
+  neutral: "border border-glass-border bg-surface text-muted-foreground",
 };
 /** Soft status pill: Rising / Watch / Falling / Live... */
 export function StatusPill({ tone = "neutral", dot, children, className }: { tone?: Tone; dot?: boolean; children: ReactNode; className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-medium", TONE[tone], className)}>
-      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}{children}
+      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current shadow-[0_0_6px_currentColor]" aria-hidden />}{children}
     </span>
   );
 }
@@ -191,7 +199,7 @@ export function Empty({ label = "No data returned", className }: { label?: strin
 
 export function FireButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-fire px-5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
+    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-fire px-5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
       {children}
     </button>
   );
@@ -200,8 +208,8 @@ export function FireButton({ className, children, ...p }: React.ButtonHTMLAttrib
 export function GhostButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const dark = useOnDark();
   return (
-    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-50",
-      dark ? "border-white/15 bg-white/10 text-white hover:bg-white/20" : "border-border bg-card text-foreground hover:bg-accent", className)}>
+    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium shadow-card backdrop-blur-md transition-colors disabled:opacity-50",
+      dark ? "border-white/15 bg-white/10 text-white hover:bg-white/20" : "border-glass-border bg-card text-foreground hover:border-primary/35 hover:bg-accent", className)}>
       {children}
     </button>
   );
@@ -213,13 +221,13 @@ export function Segmented<T extends string | number>({ value, options, onChange 
   const ok = useMotionOk();
   return (
     <LayoutGroup id={id}>
-      <div className={cn("inline-flex flex-wrap rounded-full border p-1", dark ? "border-white/15 bg-white/10" : "border-border bg-muted")} role="group">
+      <div className={cn("inline-flex flex-wrap rounded-full border p-1", dark ? "border-white/15 bg-white/10" : "border-glass-border bg-surface")} role="group">
         {options.map((o) => {
           const on = value === o.value;
           return (
             <button key={String(o.value)} onClick={() => onChange(o.value)} aria-pressed={on}
               className={cn("press relative isolate rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors", on ? "text-white" : dark ? "text-white/80 hover:text-white" : "text-muted-foreground hover:text-foreground")}>
-              {on && <motion.span layoutId="seg" aria-hidden className="absolute inset-0 -z-10 rounded-full bg-fire" transition={ok ? { type: "spring", stiffness: 520, damping: 38 } : { duration: 0 }} />}
+              {on && <motion.span layoutId="seg" aria-hidden className="absolute inset-0 -z-10 rounded-full bg-fire" transition={ok ? PILL_SPRING : { duration: 0 }} />}
               {o.label}
             </button>
           );
@@ -262,22 +270,22 @@ export function DataTable<R extends Record<string, unknown>>({ rows, columns, pa
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {searchable && (
             <div className="relative flex-1 min-w-48">
-              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="h-10 w-full rounded-full border border-input bg-muted pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/50" />
+              <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="h-10 w-full rounded-full border border-glass-border bg-surface pl-9 pr-3 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-[color-mix(in_srgb,var(--orange-vivid)_55%,transparent)] focus:shadow-[0_0_0_4px_rgb(34_197_94/0.12)]" />
             </div>
           )}
           {toolbar}
         </div>
       )}
-      <div className="overflow-x-auto rounded-2xl border border-border">
+      <div className="overflow-x-auto rounded-2xl border border-glass-border bg-surface/40">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted text-left text-xs text-muted-foreground">
+            <tr className="border-b border-glass-border bg-surface/80 text-left font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
               {columns.map((c) => (
-                <th key={c.key} className={cn("px-4 py-2.5 font-medium", c.align === "right" && "text-right")}>
-                  <button className="inline-flex items-center gap-1 hover:text-foreground" onClick={() => setSort((s) => (s?.key === c.key ? { key: c.key, dir: (s.dir * -1) as 1 | -1 } : { key: c.key, dir: -1 }))}>
+                <th key={c.key} className={cn("px-4 py-3 font-medium", c.align === "right" && "text-right")}>
+                  <button className="inline-flex items-center gap-1 transition-colors hover:text-foreground" onClick={() => setSort((s) => (s?.key === c.key ? { key: c.key, dir: (s.dir * -1) as 1 | -1 } : { key: c.key, dir: -1 }))}>
                     {c.label}
-                    {sort?.key === c.key && (sort.dir === 1 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
+                    {sort?.key === c.key && (sort.dir === 1 ? <ArrowUp className="h-3 w-3 text-ember" /> : <ArrowDown className="h-3 w-3 text-ember" />)}
                   </button>
                 </th>
               ))}
@@ -285,7 +293,7 @@ export function DataTable<R extends Record<string, unknown>>({ rows, columns, pa
           </thead>
           <tbody>
             {slice.map((r, i) => (
-              <tr key={i} className="border-b border-border/60 last:border-0 transition-colors hover:bg-accent/50">
+              <tr key={i} className="border-b border-border/60 last:border-0 transition-colors hover:bg-accent/70">
                 {columns.map((c) => (
                   <td key={c.key} className={cn("px-4 py-2.5", c.align === "right" && "num text-right")}>{c.render ? c.render(r) : String(r[c.key] ?? "—")}</td>
                 ))}
