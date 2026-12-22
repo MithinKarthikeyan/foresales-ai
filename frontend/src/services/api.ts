@@ -7,7 +7,7 @@ import { authHeaders, handleUnauthorized } from "./session";
 
 const DEFAULT_URL =
   (import.meta.env["VITE_API_BASE_URL"] as string | undefined) ||
-  (import.meta.env.PROD ? "https://foresales-api.onrender.com" : "http://127.0.0.1:8000");
+  (import.meta.env.PROD ? "https://foresales-api-production.up.railway.app" : "http://127.0.0.1:8000");
 const URL_KEY = "foresales.apiBaseUrl";
 const CHAT_KEY = "foresales.chatPath";
 
