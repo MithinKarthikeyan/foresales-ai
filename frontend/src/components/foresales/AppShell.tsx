@@ -18,8 +18,9 @@ import { adminApi, getToken, setToken } from "@/services/auth";
 import { CommandPalette } from "./CommandPalette";
 import { BellMenu } from "./Alerts";
 import { setPrefs, usePrefs, type DatasetKey } from "@/lib/prefs";
-import { HERO_OVERLAP, HeroCtx } from "./hero";
+import { HeroCtx } from "./hero";
 import { PILL_SPRING, useMotionOk } from "./motion";
+import { NorthernLightsCanvas } from "./NorthernLightsCanvas";
 import { threadCount } from "@/lib/threads";
 
 type Item = { to: string; label: string; icon: React.ElementType; hint?: string; key?: string };
@@ -332,9 +333,6 @@ function useShortcuts(openPalette: () => void, openHelp: () => void) {
 
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
-/** Tall hero layer; we move it with translateY (compositor only) instead of animating its height. */
-const HERO_LAYER = 1600;
-
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobile, setMobile] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -354,11 +352,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => { setMac(isMac()); }, []);
   useEffect(() => { setThreads(threadCount()); }, [path]);
 
-  // Bottom edge of the dark layer = bottom of the page header + overlap. Before the header reports,
-  // use a guess for this route so the server render already looks right.
   const frame = useRef<HTMLDivElement>(null);
-  const [bottom, setBottom] = useState<number | null>(null);
-  const report = useCallback((b: number) => setBottom((old) => (old === b ? old : b)), []);
+  const report = useCallback((_b: number) => {}, []);
   const hero = useMemo(() => ({ report, frame }), [report]);
   useEffect(() => { setMobile(false); }, [path]);
   const openPalette = useCallback(() => setPalette(true), []);
@@ -368,9 +363,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     window.addEventListener("foresales:palette", openPalette);
     return () => window.removeEventListener("foresales:palette", openPalette);
   }, [openPalette]);
-  const guess = path === "/" ? 600 : 250;
-  const height = (bottom ?? guess) + HERO_OVERLAP;
-  const layer = Math.max(HERO_LAYER, height + 200);
 
   const badges: Record<string, string | number | undefined> = {};
 
@@ -378,21 +370,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <HeroCtx.Provider value={hero}>
-      <div className="min-h-screen sm:p-3 lg:p-5" style={{ background: "var(--page)" }}>
-        <div ref={frame} className="relative mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-glass-border bg-frame shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_32px_96px_-36px_rgb(0_0_0/0.85)] sm:rounded-[28px] lg:rounded-[34px]">
-          <div aria-hidden className="ambient-canvas">
-            <div className="silk-ribbon silk-emerald-top" />
-            <div className="silk-ribbon silk-amber-mid" />
-            <div className="silk-ribbon silk-emerald-low" />
-            <div className="grain" />
-          </div>
-
-          <motion.div aria-hidden className="hero-bg pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: layer }}
-            initial={false} animate={{ y: height - layer }} transition={motionOk ? { type: "spring", stiffness: 170, damping: 26, mass: 0.9 } : { duration: 0 }}>
-            <div className="aurora aurora-3" /><div className="aurora aurora-1" /><div className="aurora aurora-2" />
-          </motion.div>
-
-          <header className="relative z-30 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
+      <div className="relative min-h-screen sm:p-3 lg:p-5" style={{ background: "var(--page)" }}>
+        <NorthernLightsCanvas fixed />
+        <div ref={frame} className="relative z-10 mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-glass-border bg-frame shadow-[0_1px_0_rgb(255_255_255/0.16)_inset,0_32px_96px_-36px_rgb(0_0_0/0.85)] sm:rounded-[28px] lg:rounded-[34px]">
+          <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
             <div className="glass flex min-w-0 items-center gap-2 rounded-[24px] px-2.5 py-2 sm:px-3.5">
               <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 

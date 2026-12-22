@@ -78,25 +78,37 @@
 :root, html.light {
   --radius: 1.375rem;                     /* 22px sculpted glass radius */
   --page: #F5EFE3;
-  --frame: rgb(250 245 235 / 0.54);
+  --frame: rgb(250 245 235 / 0.32);
   --background: #FAF5EA;
-  --surface: rgb(243 235 220 / 0.50);
+  --surface: rgb(243 235 220 / 0.48);
   --foreground: #231C14;
   --ink: #231C14;
-  --card: rgb(251 246 236 / 0.38);
-  --card-gradient: linear-gradient(150deg, rgb(255 252 246 / 0.72) 0%, rgb(249 242 228 / 0.36) 55%, rgb(243 234 216 / 0.44) 100%);
+  --card: rgb(251 246 236 / 0.48);
+  --card-gradient: linear-gradient(155deg, rgb(255 253 248 / 0.72) 0%, rgb(249 242 228 / 0.38) 55%, rgb(243 234 216 / 0.48) 100%);
   --card-foreground: #231C14;
-  --popover: rgb(252 248 239 / 0.74);
+  --popover: rgb(252 248 239 / 0.82);
   --popover-foreground: #231C14;
 
-  --glass: rgb(251 246 236 / 0.38);
-  --glass-pill: rgb(255 250 241 / 0.44);
-  --glass-pill-hover: rgb(255 251 243 / 0.76);
-  --glass-well: rgb(240 231 215 / 0.38);
+  --glass: rgb(251 246 236 / 0.48);
+  --glass-pill: rgb(255 250 241 / 0.48);
+  --glass-pill-hover: rgb(255 251 243 / 0.78);
+  --glass-well: rgb(240 231 215 / 0.42);
   --glass-border: rgb(110 85 55 / 0.16);
-  --glass-border-strong: rgb(21 128 61 / 0.34);
-  --glass-highlight: rgb(255 253 248 / 0.92);
-  --glass-blur: 28px;
+  --glass-border-strong: rgb(21 128 61 / 0.36);
+  --glass-highlight: rgb(255 253 248 / 0.94);
+  --glass-blur: 18px;
+  --proximity-rim: radial-gradient(
+    250px circle at var(--mx, -999px) var(--my, -999px),
+    rgb(21 128 61 / 0.74) 0%,
+    rgb(217 119 6 / 0.46) 44%,
+    transparent 76%
+  );
+  --proximity-sheen: radial-gradient(
+    320px circle at var(--mx, -999px) var(--my, -999px),
+    rgb(255 255 255 / 0.52) 0%,
+    rgb(34 197 94 / 0.08) 40%,
+    transparent 72%
+  );
 
   --orange: #15803D;                      /* emerald-700 fill with white text: >= 5.02:1 WCAG AA */
   --orange-vivid: #16A34A;                /* vivid emerald accent, bars & rings */
@@ -176,26 +188,39 @@
 /* Default theme: Pitch Obsidian + Electric Emerald & Warm Amber Silk Aurora + Smoked Specular Glass
    (Replicating the exact palette, translucent smoked cards, and rim highlights from the reference video). */
 html.dark, .dark {
-  --page: #020403;
-  --frame: rgb(5 8 6 / 0.28);
-  --background: #040705;
-  --surface: rgb(10 16 12 / 0.32);
+  --page: #020302;
+  --frame: rgb(3 5 4 / 0.16);
+  --background: #030604;
+  --surface: rgb(10 15 12 / 0.44);
   --foreground: #F4F8F5;
   --ink: #F4F8F5;
-  --card: rgb(14 22 17 / 0.26);
-  --card-gradient: linear-gradient(150deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 38%, rgb(10 18 13 / 0.34) 100%);
+  --card: rgb(8 12 10 / 0.56);
+  --card-gradient: linear-gradient(155deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.015) 36%, rgb(5 9 7 / 0.46) 100%);
   --card-foreground: #F4F8F5;
-  --popover: rgb(10 16 12 / 0.58);
+  --popover: rgb(8 13 10 / 0.74);
   --popover-foreground: #F4F8F5;
 
-  --glass: rgb(14 22 17 / 0.26);
-  --glass-pill: rgb(255 255 255 / 0.08);
-  --glass-pill-hover: rgb(255 255 255 / 0.15);
-  --glass-well: rgb(5 8 6 / 0.30);
-  --glass-border: rgb(255 255 255 / 0.19);
-  --glass-border-strong: rgb(74 222 128 / 0.42);
-  --glass-highlight: rgb(255 255 255 / 0.30);
-  --glass-blur: 30px;
+  --glass: rgb(8 12 10 / 0.56);
+  --glass-pill: rgb(255 255 255 / 0.065);
+  --glass-pill-hover: rgb(255 255 255 / 0.13);
+  --glass-well: rgb(4 7 5 / 0.46);
+  --glass-border: rgb(255 255 255 / 0.15);
+  --glass-border-strong: rgb(110 245 154 / 0.44);
+  --glass-highlight: rgb(255 255 255 / 0.28);
+  --glass-blur: 18px;
+  --proximity-rim: radial-gradient(
+    270px circle at var(--mx, -999px) var(--my, -999px),
+    rgb(255 255 255 / 0.96) 0%,
+    rgb(138 255 172 / 0.66) 28%,
+    rgb(245 158 11 / 0.28) 58%,
+    transparent 78%
+  );
+  --proximity-sheen: radial-gradient(
+    340px circle at var(--mx, -999px) var(--my, -999px),
+    rgb(255 255 255 / 0.085) 0%,
+    rgb(46 232 108 / 0.055) 36%,
+    transparent 72%
+  );
 
   --orange: #15803D;                      /* emerald-700 fill with white text: >= 5.02:1 WCAG AA */
   --orange-vivid: #22C55E;                /* electric emerald charts, glowing rims & bars */
@@ -253,10 +278,11 @@ html.dark, .dark {
   --gradient-cta: linear-gradient(180deg, #FFFFFF 0%, #E7EEE9 100%);
   --cta-fg: #050907;
   --shadow-card:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.26),
-    inset 0 -1px 0 0 rgb(255 255 255 / 0.06),
-    0 2px 8px rgb(0 0 0 / 0.35),
-    0 20px 50px -16px rgb(0 0 0 / 0.72);
+    inset 0 1px 0 0 rgb(255 255 255 / 0.25),
+    inset 0 -1px 0 0 rgb(255 255 255 / 0.07),
+    inset 0 0 24px 0 rgb(255 255 255 / 0.038),
+    0 4px 12px rgb(0 0 0 / 0.45),
+    0 24px 58px -16px rgb(0 0 0 / 0.84);
   --shadow-lift:
     inset 0 1px 0 0 rgb(255 255 255 / 0.26),
     0 0 0 1px rgb(74 222 128 / 0.34),
@@ -293,8 +319,8 @@ html.dark, .dark {
 @utility glass {
   background-color: var(--card);
   background-image: var(--card-gradient);
-  backdrop-filter: blur(var(--glass-blur)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
@@ -302,20 +328,56 @@ html.dark, .dark {
 
 /* Outer translucent bento bezel wrapping inner glass modules (signature double-layered Detent card). */
 @utility glass-frame {
-  background: linear-gradient(155deg, rgb(255 255 255 / 0.11) 0%, rgb(16 26 20 / 0.14) 55%, rgb(6 10 8 / 0.20) 100%);
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.065) 0%, rgb(8 13 10 / 0.16) 52%, rgb(4 7 5 / 0.26) 100%);
+  backdrop-filter: blur(11px) saturate(145%);
+  -webkit-backdrop-filter: blur(11px) saturate(145%);
   border: 1px solid var(--glass-border);
-  border-radius: calc(var(--radius) + 10px);
+  border-radius: calc(var(--radius) + 8px);
   box-shadow:
-    inset 0 1px 0 0 var(--glass-highlight),
-    0 28px 68px -24px rgb(0 0 0 / 0.76);
+    inset 0 1px 0 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 0 rgb(255 255 255 / 0.09),
+    inset 0 0 30px 0 rgb(255 255 255 / 0.045),
+    0 28px 68px -24px rgb(0 0 0 / 0.84);
 }
 html.light .glass-frame {
-  background: linear-gradient(155deg, rgb(255 252 245 / 0.56) 0%, rgb(243 234 218 / 0.28) 100%);
+  background: linear-gradient(155deg, rgb(255 252 245 / 0.42) 0%, rgb(243 234 218 / 0.22) 100%);
   box-shadow:
     inset 0 1px 0 0 rgb(255 253 248 / 0.94),
+    inset 0 0 26px 0 rgb(255 252 245 / 0.42),
     0 24px 56px -24px rgb(45 32 18 / 0.14);
+}
+
+/* Cursor-proximity specular border spotlight (::before) and soft glass refraction sheen (::after).
+   Uses :where() (zero specificity) so absolute/fixed/sticky utilities always win if ever combined. */
+:where(.glass, .glass-frame, .glass-pill) {
+  position: relative;
+}
+:where(.glass, .glass-frame, .glass-pill)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.3px;
+  background: var(--proximity-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: var(--mp, 0);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.18s ease-out;
+}
+:where(.glass, .glass-frame)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--proximity-sheen);
+  opacity: var(--mp, 0);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.22s ease-out, box-shadow 0.34s var(--ease-out);
 }
 
 /* Frosted floating overlay surface for dropdowns, modals, sheets, drawers & popovers. */
@@ -346,24 +408,20 @@ html.light .glass-frame {
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25), inset 0 -1px 0 rgb(255 255 255 / 0.05);
 }
 
-/* Silky GPU-composited spring hover lift: only transform & ::after opacity animate (120 Hz safe). */
+/* Silky GPU-composited cursor-proximity magnetic glide + spring hover lift (120 Hz safe). */
 @utility card-lift {
   position: relative;
   will-change: transform;
-  transition: transform 0.42s var(--ease-spring);
-  &::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    pointer-events: none;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transition: transform 0.36s var(--ease-spring), box-shadow 0.34s var(--ease-out);
+  &:hover {
+    transform: translate3d(var(--px, 0px), calc(var(--py, 0px) - 3px), 0);
     box-shadow: var(--shadow-lift);
-    opacity: 0;
-    transition: opacity 0.34s var(--ease-out);
   }
-  &:hover { transform: translate3d(0, -4px, 0); }
-  &:hover::after { opacity: 1; }
-  &:active { transform: translate3d(0, -1px, 0) scale(0.994); transition-duration: 0.12s; }
+  &:active {
+    transform: translate3d(0, -1px, 0) scale(0.994);
+    transition-duration: 0.12s;
+  }
 }
 
 /* Jewel-like emerald glass primary fill (maintains >= 5:1 WCAG AA contrast with white text). */

@@ -17,6 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthGate } from "@/components/foresales/AuthGate";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { applyTheme, getPrefs, usePrefs } from "@/lib/prefs";
+import { CursorProximityEffect } from "@/components/foresales/CursorProximity";
 
 function NotFoundComponent() {
   return (
@@ -98,6 +99,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={150}>
+        <CursorProximityEffect />
         <AuthGate>
           <AppShell>
             <Outlet />

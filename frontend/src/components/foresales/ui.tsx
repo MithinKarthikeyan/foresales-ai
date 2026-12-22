@@ -14,16 +14,18 @@ export function Glass({ className, children }: { className?: string | undefined;
 
 export function Panel({ title, subtitle, action, className, children }: { title: string; subtitle?: string | undefined; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <Glass className={cn("p-5 md:p-6", className)}>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
-          {subtitle && <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{subtitle}</p>}
+    <div className={cn("glass-frame p-2 sm:p-2.5", className)}>
+      <Glass className="p-4 sm:p-5 md:p-6">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+            {subtitle && <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{subtitle}</p>}
+          </div>
+          {action}
         </div>
-        {action}
-      </div>
-      {children}
-    </Glass>
+        {children}
+      </Glass>
+    </div>
   );
 }
 

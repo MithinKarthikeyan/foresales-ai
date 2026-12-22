@@ -163,16 +163,18 @@ export function UploadLanding() {
       <section className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((f, i) => (
           <Reveal key={f.t} i={i + 1}>
-            <Glass className="card-lift flex h-full flex-col justify-between p-5">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <IconChip icon={f.icon} />
-                  <span className="mono-eyebrow text-muted-foreground/80">{f.tag}</span>
+            <div className="glass-frame h-full p-1.5">
+              <Glass className="card-lift flex h-full flex-col justify-between p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <IconChip icon={f.icon} />
+                    <span className="mono-eyebrow text-muted-foreground/80">{f.tag}</span>
+                  </div>
+                  <div className="mt-4 font-display text-[17px] font-semibold tracking-[-0.02em] text-foreground">{f.t}</div>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{f.d}</p>
                 </div>
-                <div className="mt-4 font-display text-[17px] font-semibold tracking-[-0.02em] text-foreground">{f.t}</div>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{f.d}</p>
-              </div>
-            </Glass>
+              </Glass>
+            </div>
           </Reveal>
         ))}
       </section>

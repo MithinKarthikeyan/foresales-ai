@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole } from "lucide-react";
 import { Wordmark } from "./Logo";
 import { FireButton } from "./ui";
+import { NorthernLightsCanvas } from "./NorthernLightsCanvas";
 import { authApi, getToken, onAuthChange, setToken, takeSignOutReason } from "@/services/auth";
 
 const useToken = () => useSyncExternalStore(onAuthChange, getToken, () => null);
@@ -41,17 +42,23 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   };
 
   return (
-    <div className="hero-bg relative grid min-h-screen place-items-center overflow-hidden p-4 sm:p-8">
-      <div className="aurora aurora-3" /><div className="aurora aurora-1" /><div className="aurora aurora-2" />
-      <div className="grain" />
+    <div className="relative grid min-h-screen place-items-center overflow-hidden p-4 sm:p-8" style={{ background: "var(--page)" }}>
+      <NorthernLightsCanvas fixed />
       <div className="relative z-10 grid w-full max-w-5xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
         <div className="hero-scrim text-[var(--hero-text)]">
           <Wordmark />
           <h1 className="mt-8 font-display text-[52px] font-bold leading-[0.95] tracking-[-0.045em] sm:text-[76px]">Fore<br />Sales</h1>
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[var(--hero-muted)]">Sales intelligence: understand performance, anticipate demand and make smarter decisions.</p>
         </div>
-        <div className="glass-frame w-full max-w-sm p-2 lg:justify-self-end">
-          <div className="glass rounded-[24px] p-6 text-foreground sm:p-7">
+        <div className="glass-frame w-full max-w-sm p-2.5 lg:justify-self-end">
+          <div className="mono-eyebrow flex items-center justify-between px-3 pb-2 pt-0.5 text-muted-foreground">
+            <span>ACCESS · WORKSPACE</span>
+            <span className="inline-flex items-center gap-1.5 text-ember">
+              <span className="h-1.5 w-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" aria-hidden />
+              Encrypted
+            </span>
+          </div>
+          <div className="glass card-lift rounded-[22px] p-6 text-foreground sm:p-7">
             <div className="flex items-center gap-2.5">
               <span className="grid h-10 w-10 place-items-center rounded-xl border border-glass-border bg-surface text-ember"><LockKeyhole className="h-[18px] w-[18px]" aria-hidden /></span>
               <div><h2 className="font-display text-[18px] font-semibold tracking-tight">{mode === "login" ? "Sign in" : "Create account"}</h2><p className="text-[12.5px] text-muted-foreground">{mode === "login" ? "Use the account your admin gave you" : "An admin approves new accounts"}</p></div>
