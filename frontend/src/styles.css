@@ -6,7 +6,7 @@
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-led: "Doto", "JetBrains Mono", ui-monospace, monospace;
   --color-predict: var(--predict);
@@ -73,76 +73,76 @@
   --color-hero-muted: var(--hero-muted);
 }
 
-/* ForeSales: light grey page, one rounded app frame, white cards, warm dark hero, orange accent.
-   Light is the default; html.dark is the "dim" variant. */
+/* ForeSales: warm cream and beige editorial palette with deep espresso ink and terracotta accent.
+   Light cream is the default; html.dark is a cohesive espresso-and-cream variant. */
 :root {
-  --radius: 1.5rem;                       /* 24px cards */
-  --page: #E7E7EA;
-  --frame: #F3F3F5;
-  --background: #F3F3F5;
-  --surface: #FFFFFF;
-  --foreground: #111113;
-  --ink: #111113;
-  --card: #FFFFFF;
-  --card-foreground: #111113;
-  --popover: #FFFFFF;
-  --popover-foreground: #111113;
-  --orange: #D24404;                      /* fills with white text: 4.6:1 */
-  --orange-vivid: #FF6A13;                /* decoration only, never carries text */
-  --orange-glow: rgb(255 106 19 / 0.55);
+  --radius: 1.5rem;                       /* 24px soft rounded cards */
+  --page: #FAF6EE;
+  --frame: #FAF6EE;
+  --background: #FAF6EE;
+  --surface: #F3EBDD;
+  --foreground: #2B2118;
+  --ink: #2B2118;
+  --card: #FFFDF8;
+  --card-foreground: #2B2118;
+  --popover: #FFFDF8;
+  --popover-foreground: #2B2118;
+  --orange: #B85630;                      /* warm terracotta fill with white text: >= 4.6:1 AA */
+  --orange-vivid: #C2603A;                /* terracotta decoration, rings & charts */
+  --orange-glow: rgb(194 96 58 / 0.28);
   --primary: var(--orange);
-  --primary-foreground: #FFFFFF;
-  --ember: #C2410C;                       /* orange text on white: 5.2:1 */
-  --secondary: #F0F0F2;
-  --secondary-foreground: #111113;
-  --muted: #F0F0F2;
-  --muted-foreground: #5F5F67;            /* 6.1:1 on white, 5.6:1 on the frame */
-  --accent: #EAEAED;
-  --accent-foreground: #111113;
-  --destructive: #B42318;
-  --destructive-foreground: #FFFFFF;
-  --success: #1F7A3F;
-  --warning: #8A5300;
-  --glass: #FFFFFF;
-  --glass-border: rgb(17 17 19 / 0.06);
-  --border: rgb(17 17 19 / 0.08);
-  --input: rgb(17 17 19 / 0.12);
-  --ring: rgb(234 88 12 / 0.6);
-  --chart-1: #FF6A13;
-  --chart-2: #2E62F0;
-  --chart-3: #D99A2B;
-  --chart-4: #1F7A3F;
-  --chart-5: #8E8E96;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #111113;
+  --primary-foreground: #FFFDF8;
+  --ember: #A34724;                       /* terracotta text on cream/beige: >= 5.5:1 AA */
+  --secondary: #F3EBDD;
+  --secondary-foreground: #2B2118;
+  --muted: #F3EBDD;
+  --muted-foreground: #6B5B4B;            /* warm taupe: >= 5.4:1 on cream, >= 4.9:1 on beige */
+  --accent: #EAE0CE;
+  --accent-foreground: #2B2118;
+  --destructive: #A63A2E;
+  --destructive-foreground: #FFFDF8;
+  --success: #3E6B47;
+  --warning: #8C5E1A;
+  --glass: #FFFDF8;
+  --glass-border: #E4D8C3;
+  --border: #E4D8C3;
+  --input: #D8C9B0;
+  --ring: rgb(194 96 58 / 0.45);
+  --chart-1: #C2603A;                     /* terracotta */
+  --chart-2: #5B6B47;                     /* deep olive */
+  --chart-3: #C48F35;                     /* warm ochre */
+  --chart-4: #3E7A5C;                     /* sage */
+  --chart-5: #8C7A68;                     /* taupe */
+  --sidebar: #F3EBDD;
+  --sidebar-foreground: #2B2118;
   --sidebar-primary: var(--orange);
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F0F0F2;
-  --sidebar-accent-foreground: #111113;
-  --sidebar-border: rgb(17 17 19 / 0.08);
+  --sidebar-primary-foreground: #FFFDF8;
+  --sidebar-accent: #EAE0CE;
+  --sidebar-accent-foreground: #2B2118;
+  --sidebar-border: #E4D8C3;
   --sidebar-ring: var(--ring);
 
-  --info-soft: #E6EDFF;   --info-ink: #2450D6;
-  --danger-soft: #FDECEC; --danger-ink: #B42318;
-  --warn-soft: #FFF4D6;   --warn-ink: #8A5300;
-  --ok-soft: #E4F4E9;     --ok-ink: #1F7A3F;
+  --info-soft: #E9EFE2;   --info-ink: #3D5230;
+  --danger-soft: #F7E5E1; --danger-ink: #993226;
+  --warn-soft: #F7ECD5;   --warn-ink: #7F5312;
+  --ok-soft: #E5EFE6;     --ok-ink: #2E5C38;
 
-  --predict: #2E62F0;                     /* forecasts and AI bubbles: 5.1:1 with white */
-  --predict-foreground: #FFFFFF;
-  --ai: #2E62F0;                          /* AI message bubbles, white text 5.1:1, same in both themes */
+  --predict: #4D6240;                     /* deep olive for forecasts & AI bubbles: >= 6.4:1 with white */
+  --predict-foreground: #FFFDF8;
+  --ai: #4D6240;
 
-  /* Hero: warm charcoal into an amber glow. Text sits on a scrim, see .hero-scrim. */
-  --hero-base: #14100E;
-  --hero-mid: #2B1E16;
-  --hero-glow: #C9A46A;
-  --hero-ember: #8A5A2B;
-  --hero-text: #FFFFFF;
-  --hero-muted: #EDE4DA;
-  --surface-dark: #0F0F11;
+  /* Hero: warm cream fading softly into beige sand. */
+  --hero-base: #F3EBDD;
+  --hero-mid: #ECE1CD;
+  --hero-glow: #E7D5BA;
+  --hero-ember: #DFC7A5;
+  --hero-text: #2B2118;
+  --hero-muted: #6B5B4B;
+  --surface-dark: #2B2118;
 
-  --gradient-fire: linear-gradient(180deg, #E0520C 0%, var(--orange) 55%, #C43E02 100%);
-  --shadow-card: 0 1px 2px rgb(17 17 19 / 0.04), 0 8px 24px -12px rgb(17 17 19 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(17 17 19 / 0.06), 0 22px 44px -18px rgb(17 17 19 / 0.26);
+  --gradient-fire: linear-gradient(180deg, #C8633C 0%, var(--orange) 60%, #A94B28 100%);
+  --shadow-card: 0 1px 2px rgb(43 33 24 / 0.04), 0 8px 24px -14px rgb(43 33 24 / 0.12);
+  --shadow-lift: 0 4px 10px rgb(43 33 24 / 0.06), 0 20px 38px -18px rgb(43 33 24 / 0.18);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --shadow-glass: var(--shadow-card);
@@ -150,53 +150,56 @@
   color-scheme: light;
 }
 
-/* Dim variant (Settings > Theme > Dark). Same hero, darker frame and cards.
-   Also usable on any element (class "dark") for dark islands: command palette, action card, 3D stage. */
+/* Dim variant (Settings > Theme > Dark). Warm espresso & cream. */
 html.dark, .dark {
-  --page: #0B0B0D;
-  --frame: #141416;
-  --background: #141416;
-  --surface: #1C1C1F;
-  --foreground: #F4F4F5;
-  --ink: #F4F4F5;
-  --card: #1C1C1F;
-  --card-foreground: #F4F4F5;
-  --popover: #1C1C1F;
-  --popover-foreground: #F4F4F5;
-  --orange: #D24404;
-  --orange-vivid: #FF7A2E;
-  --ember: #FF8A4C;                       /* orange text on dark: 7.3:1 */
-  --secondary: #26262A;
-  --secondary-foreground: #F4F4F5;
-  --muted: #26262A;
-  --muted-foreground: #A6A6AE;
-  --accent: #2C2C31;
-  --accent-foreground: #F4F4F5;
-  --destructive: #F97066;
-  --success: #4ADE80;
-  --warning: #FBBF24;
-  --glass: #1C1C1F;
-  --glass-border: rgb(255 255 255 / 0.07);
-  --border: rgb(255 255 255 / 0.08);
-  --input: rgb(255 255 255 / 0.12);
-  --chart-1: #FF7A2E;
-  --chart-2: #7C9CFF;
-  --chart-3: #F2C14E;
-  --chart-4: #4ADE80;
-  --chart-5: #8E8E96;
-  --sidebar: #1C1C1F;
-  --sidebar-foreground: #F4F4F5;
-  --sidebar-accent: #26262A;
-  --sidebar-accent-foreground: #F4F4F5;
-  --sidebar-border: rgb(255 255 255 / 0.08);
-  --info-soft: rgb(124 156 255 / 0.14);  --info-ink: #A9BEFF;
-  --danger-soft: rgb(249 112 102 / 0.14); --danger-ink: #FCA49C;
-  --warn-soft: rgb(251 191 36 / 0.14);   --warn-ink: #FCD679;
-  --ok-soft: rgb(74 222 128 / 0.14);     --ok-ink: #86EFAC;
-  --predict: #7C9CFF;
-  --predict-foreground: #0B0B0D;
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 28px -16px rgb(0 0 0 / 0.7);
-  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 22px 44px -18px rgb(0 0 0 / 0.8);
+  --page: #18130E;
+  --frame: #1F1913;
+  --background: #1F1913;
+  --surface: #282018;
+  --foreground: #F5EFE4;
+  --ink: #F5EFE4;
+  --card: #282018;
+  --card-foreground: #F5EFE4;
+  --popover: #282018;
+  --popover-foreground: #F5EFE4;
+  --orange: #C2603A;
+  --orange-vivid: #D97A54;
+  --ember: #E08A67;
+  --secondary: #31271E;
+  --secondary-foreground: #F5EFE4;
+  --muted: #31271E;
+  --muted-foreground: #C2B4A2;
+  --accent: #3A2F24;
+  --accent-foreground: #F5EFE4;
+  --destructive: #E07A6E;
+  --success: #7AB383;
+  --warning: #E0B262;
+  --glass: #282018;
+  --glass-border: rgb(245 239 228 / 0.1);
+  --border: rgb(245 239 228 / 0.12);
+  --input: rgb(245 239 228 / 0.16);
+  --chart-1: #D97A54;
+  --chart-2: #8CA676;
+  --chart-3: #E0B262;
+  --chart-4: #6FA68A;
+  --chart-5: #A89A8A;
+  --sidebar: #282018;
+  --sidebar-foreground: #F5EFE4;
+  --sidebar-accent: #31271E;
+  --sidebar-accent-foreground: #F5EFE4;
+  --sidebar-border: rgb(245 239 228 / 0.12);
+  --info-soft: rgb(140 166 118 / 0.18);  --info-ink: #C5D9B4;
+  --danger-soft: rgb(224 122 110 / 0.18); --danger-ink: #F2B5AD;
+  --warn-soft: rgb(224 178 98 / 0.18);   --warn-ink: #F0D29C;
+  --ok-soft: rgb(122 179 131 / 0.18);    --ok-ink: #B3DCB9;
+  --predict: #8CA676;
+  --predict-foreground: #18130E;
+  --hero-base: #282018;
+  --hero-mid: #231C15;
+  --hero-text: #F5EFE4;
+  --hero-muted: #C2B4A2;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 28px -16px rgb(0 0 0 / 0.65);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 22px 44px -18px rgb(0 0 0 / 0.78);
   color-scheme: dark;
 }
 
@@ -255,25 +258,31 @@ html.dark, .dark {
   &:active { transform: scale(0.96); }
 }
 
-/* The warm hero: a static base gradient plus three soft "aurora" glows that drift.
-   The glows move with transform only (GPU), never background-position, so nothing repaints per frame. */
+/* The warm editorial hero: cream into soft sand with gentle drifting warmth. */
 @utility hero-bg {
   background-color: var(--hero-base);
   background-image:
-    radial-gradient(70% 60% at 20% 100%, rgb(92 44 20 / 0.9), transparent 70%),
-    linear-gradient(165deg, #0E0A08 0%, var(--hero-base) 30%, var(--hero-mid) 70%, #3D2416 100%);
+    radial-gradient(70% 60% at 18% 95%, rgb(223 199 165 / 0.45), transparent 72%),
+    linear-gradient(165deg, var(--page) 0%, var(--hero-base) 48%, var(--hero-mid) 100%);
   color: var(--hero-text);
 }
 .aurora { position: absolute; border-radius: 9999px; pointer-events: none; will-change: transform; }
-.aurora-1 { width: 70%; height: 90%; right: 8%; bottom: -25%; background: radial-gradient(closest-side, rgb(232 170 92 / 0.55), rgb(232 170 92 / 0.18) 55%, transparent); animation: aurora-a 22s ease-in-out infinite alternate; }
-.aurora-2 { width: 55%; height: 80%; right: -12%; bottom: 10%; background: radial-gradient(closest-side, rgb(255 106 19 / 0.42), rgb(255 106 19 / 0.12) 55%, transparent); animation: aurora-b 26s ease-in-out infinite alternate; }
-.aurora-3 { width: 50%; height: 70%; left: -10%; bottom: -30%; background: radial-gradient(closest-side, rgb(176 58 32 / 0.45), transparent 70%); animation: aurora-c 30s ease-in-out infinite alternate; }
-.grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.18; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>"); }
+.aurora-1 { width: 65%; height: 85%; right: 6%; bottom: -25%; background: radial-gradient(closest-side, rgb(228 205 170 / 0.48), rgb(228 205 170 / 0.12) 55%, transparent); animation: aurora-a 24s ease-in-out infinite alternate; }
+.aurora-2 { width: 50%; height: 75%; right: -10%; bottom: 10%; background: radial-gradient(closest-side, rgb(194 96 58 / 0.12), rgb(194 96 58 / 0.03) 55%, transparent); animation: aurora-b 28s ease-in-out infinite alternate; }
+.aurora-3 { width: 48%; height: 68%; left: -8%; bottom: -28%; background: radial-gradient(closest-side, rgb(91 107 71 / 0.1), transparent 72%); animation: aurora-c 32s ease-in-out infinite alternate; }
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.08; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.45'/></svg>"); }
+html.dark .hero-bg {
+  background-color: var(--hero-base);
+  background-image:
+    radial-gradient(70% 60% at 20% 95%, rgb(194 96 58 / 0.16), transparent 70%),
+    linear-gradient(165deg, #1A140F 0%, var(--hero-base) 45%, #2D231A 100%);
+}
+html.dark .grain { opacity: 0.14; mix-blend-mode: overlay; }
 @keyframes aurora-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-14%, -8%, 0) scale(1.12); } }
 @keyframes aurora-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-10%, 12%, 0) scale(0.92); } }
 @keyframes aurora-c { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(18%, -6%, 0) scale(1.15); } }
-@utility hero-scrim { text-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 0 24px rgb(20 16 14 / 0.55); }
+@utility hero-scrim { text-shadow: none; }
 
 @keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
 @utility animate-pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }

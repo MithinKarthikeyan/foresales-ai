@@ -45,12 +45,12 @@ export function BrandMark({ className = "h-9 w-9" }: { className?: string }) {
   );
 }
 
-/** Brand for dark backgrounds: mark + white wordmark. */
+/** Brand mark + wordmark using theme foreground ink. */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={`flex items-center gap-2.5 ${className ?? ""}`}>
       <BrandMark />
-      <span className="text-[19px] font-extrabold uppercase tracking-tight text-white max-[419px]:sr-only">ForeSales</span>
+      <span className="font-display text-[20px] font-semibold tracking-tight text-foreground max-[419px]:sr-only">ForeSales</span>
     </span>
   );
 }

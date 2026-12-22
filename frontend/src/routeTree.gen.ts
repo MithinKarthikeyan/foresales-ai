@@ -17,6 +17,7 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DatasetRouteImport } from './routes/dataset'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ExplorerRouteImport } from './routes/explorer'
 import { Route as ForecastRouteImport } from './routes/forecast'
 import { Route as InsightsRouteImport } from './routes/insights'
@@ -68,6 +69,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const DatasetRoute = DatasetRouteImport.update({
   id: '/dataset',
   path: '/dataset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExplorerRoute = ExplorerRouteImport.update({
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/categories': typeof CategoriesRoute
   '/dashboard': typeof DashboardRoute
   '/dataset': typeof DatasetRoute
+  '/demo': typeof DemoRoute
   '/explorer': typeof ExplorerRoute
   '/forecast': typeof ForecastRoute
   '/insights': typeof InsightsRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/categories': typeof CategoriesRoute
   '/dashboard': typeof DashboardRoute
   '/dataset': typeof DatasetRoute
+  '/demo': typeof DemoRoute
   '/explorer': typeof ExplorerRoute
   '/forecast': typeof ForecastRoute
   '/insights': typeof InsightsRoute
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/categories': typeof CategoriesRoute
   '/dashboard': typeof DashboardRoute
   '/dataset': typeof DatasetRoute
+  '/demo': typeof DemoRoute
   '/explorer': typeof ExplorerRoute
   '/forecast': typeof ForecastRoute
   '/insights': typeof InsightsRoute
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/dashboard'
     | '/dataset'
+    | '/demo'
     | '/explorer'
     | '/forecast'
     | '/insights'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/dashboard'
     | '/dataset'
+    | '/demo'
     | '/explorer'
     | '/forecast'
     | '/insights'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/dashboard'
     | '/dataset'
+    | '/demo'
     | '/explorer'
     | '/forecast'
     | '/insights'
@@ -276,6 +288,7 @@ export interface RootRouteChildren {
   CategoriesRoute: typeof CategoriesRoute
   DashboardRoute: typeof DashboardRoute
   DatasetRoute: typeof DatasetRoute
+  DemoRoute: typeof DemoRoute
   ExplorerRoute: typeof ExplorerRoute
   ForecastRoute: typeof ForecastRoute
   InsightsRoute: typeof InsightsRoute
@@ -346,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/dataset'
       fullPath: '/dataset'
       preLoaderRoute: typeof DatasetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/explorer': {
@@ -444,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoriesRoute: CategoriesRoute,
   DashboardRoute: DashboardRoute,
   DatasetRoute: DatasetRoute,
+  DemoRoute: DemoRoute,
   ExplorerRoute: ExplorerRoute,
   ForecastRoute: ForecastRoute,
   InsightsRoute: InsightsRoute,

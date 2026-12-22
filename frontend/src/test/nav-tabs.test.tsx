@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
@@ -62,14 +62,15 @@ describe("Top navbar tab navigation", () => {
     const targets = [
       { label: "Products", path: "/products", heading: "Products" },
       { label: "Regions", path: "/regions", heading: "Regions" },
-      { label: "Overview", path: "/", heading: null },
-      { label: "Assistant", path: "/assistant", heading: null },
+      { label: "Upload", path: "/", heading: "Upload your sales data and get instant insights" },
+      { label: "Dashboard", path: "/dashboard", heading: null },
       { label: "Forecast", path: "/forecast", heading: null },
       { label: "Orders", path: "/orders", heading: "Orders" },
     ];
 
     for (const t of targets) {
-      const link = screen.getByRole("link", { name: new RegExp(`^${t.label}`) });
+      const nav = screen.getByRole("navigation", { name: "Main" });
+      const link = within(nav).getByRole("link", { name: new RegExp(`^${t.label}`) });
       fireEvent.click(link);
       await waitFor(
         () => {

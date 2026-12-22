@@ -38,19 +38,19 @@ export type HeaderLed = { text: string | null | undefined; label: string; loadin
 export function PageHeader({ title, subtitle, children, led, eyebrow, flush }: { title: string; subtitle?: string | undefined; children?: ReactNode; led?: HeaderLed | undefined; eyebrow?: string | undefined; flush?: boolean }) {
   const ref = useHeroAnchor<HTMLDivElement>(flush ? -HERO_OVERLAP + 4 : 0);
   return (
-    <OnDarkCtx.Provider value={true}>
-      <div ref={ref} className="hero-scrim flex flex-col gap-5 pb-8 pt-8 text-white md:flex-row md:items-end md:justify-between md:pt-10 lg:px-2">
+    <OnDarkCtx.Provider value={false}>
+      <div ref={ref} className="hero-scrim flex flex-col gap-5 pb-8 pt-8 text-[var(--hero-text)] md:flex-row md:items-end md:justify-between md:pt-10 lg:px-2">
         <div className="min-w-0">
-          {eyebrow && <div className="mb-2 text-[13.5px] font-medium text-[var(--hero-muted)]">{eyebrow}</div>}
-          <h1 className="text-[36px] font-bold leading-[1] tracking-[-0.04em] text-white md:text-[54px]">{title}</h1>
-          {subtitle && <p className="mt-3 max-w-2xl text-[13.5px] leading-relaxed text-[var(--hero-muted)]">{subtitle}</p>}
+          {eyebrow && <div className="mb-2 text-[13px] font-medium uppercase tracking-[0.1em] text-[var(--hero-muted)]">{eyebrow}</div>}
+          <h1 className="font-display text-[38px] font-semibold leading-[1.03] tracking-[-0.03em] text-[var(--hero-text)] md:text-[54px]">{title}</h1>
+          {subtitle && <p className="mt-3 max-w-2xl text-[14.5px] leading-relaxed text-[var(--hero-muted)]">{subtitle}</p>}
           {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
         </div>
         {led && (
           <div className="shrink-0 text-left md:text-right">
             <div className="text-[13px] font-medium text-[var(--hero-muted)]">{led.label}</div>
-            {led.loading ? <div className="mt-2 h-12 w-36 animate-pulse rounded-lg bg-white/10 md:ml-auto" /> :
-              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1 text-[42px] text-white md:text-[58px]" />}
+            {led.loading ? <div className="mt-2 h-12 w-36 animate-pulse rounded-lg bg-foreground/10 md:ml-auto" /> :
+              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1 text-[42px] text-[var(--hero-text)] md:text-[58px]" />}
           </div>
         )}
       </div>

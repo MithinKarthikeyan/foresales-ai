@@ -26,13 +26,31 @@ type Item = { to: string; label: string; icon: React.ElementType; hint?: string;
 
 /** Main tabs, always visible on desktop. `key` is the "g then key" shortcut. */
 export const TABS: Item[] = [
-  { to: "/", label: "Overview", icon: LayoutDashboard, key: "o" },
-  { to: "/assistant", label: "Assistant", icon: Bot, key: "a" },
+  { to: "/", label: "Upload", icon: UploadCloud, key: "u" },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: "d" },
   { to: "/orders", label: "Orders", icon: ShoppingBag, key: "r" },
   { to: "/products", label: "Products", icon: Package, key: "p" },
   { to: "/regions", label: "Regions", icon: Map, key: "g" },
   { to: "/forecast", label: "Forecast", icon: TrendingUp, key: "f" },
 ];
+/** Demo overview item shown in the More menu and mobile nav. */
+export const DEMO_ITEMS: Item[] = [
+  { to: "/demo", label: "Demo: Amazon sales", icon: ShoppingBag, hint: "Explore the built-in Amazon demo dataset", key: "o" },
+];
+/** Routes backed by the built-in demo dataset (show the subtle "Demo data" badge). */
+const DEMO_ROUTES = new Set([
+  "/demo",
+  "/orders",
+  "/products",
+  "/regions",
+  "/forecast",
+  "/assistant",
+  "/analytics",
+  "/categories",
+  "/model",
+  "/explorer",
+  "/reports",
+]);
 /** Pages that work on a file you uploaded. */
 export const YOUR_DATA: Item[] = [
   { to: "/upload", label: "Upload & datasets", icon: UploadCloud, hint: "Add a CSV or Excel file" },
@@ -63,7 +81,7 @@ function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: adminApi.me, retry: 0, enabled: !!getToken(), staleTime: 60_000 });
 }
 
-const pill = "press inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.07] px-3.5 text-[13px] text-white/90 transition-colors hover:bg-white/[0.13]";
+const pill = "press inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3.5 text-[13px] text-foreground transition-colors hover:bg-accent";
 const countBadge = "num rounded-full px-1.5 py-px text-[11px] font-medium";
 const SPRING = { type: "spring", stiffness: 520, damping: 40, mass: 0.7 } as const;
 
@@ -79,10 +97,10 @@ function Tab({ item, path, badge, motionOk }: { item: Item; path: string; badge?
   return (
     <Link to={item.to} aria-current={active ? "page" : undefined}
       className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium transition-colors xl:gap-1.5 xl:px-3.5 xl:text-[13.5px] 2xl:px-4",
-        active ? "text-white" : "text-white/70 hover:bg-white/[0.08] hover:text-white")}>
+        active ? "text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground")}>
       {active && <NavPill motionOk={motionOk} />}
       {item.label}
-      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", active ? "bg-white/25 text-white" : "bg-white/12 text-white/80")}>{badge}</span>}
+      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", active ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
     </Link>
   );
 }
@@ -92,11 +110,11 @@ function MenuTab({ label, groups, path, badge, motionOk }: { label: string; grou
   const current = groups.flatMap((g) => g.items).find((i) => isActive(i.to, path));
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
-        active ? "text-white" : "text-white/70 hover:bg-white/[0.08] hover:text-white data-[state=open]:bg-white/[0.08] data-[state=open]:text-white")}>
+      <DropdownMenuTrigger className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
+        active ? "text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground")}>
         {active && <NavPill motionOk={motionOk} />}
         {current ? current.label : label}
-        {badge != null && badge > 0 && <span className={cn(countBadge, "bg-white/15 text-white/85")}>{badge}</span>}
+        {badge != null && badge > 0 && <span className={cn(countBadge, active ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
         <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={12} className="max-h-[70vh] w-[320px] overflow-y-auto rounded-[20px] p-1.5">
@@ -124,13 +142,13 @@ function AiPill({ compact }: { compact?: boolean }) {
   const h = useHealth();
   const raw = JSON.stringify(h.data ?? {}).toLowerCase();
   const ai = h.isLoading ? "loading" : !h.isSuccess ? "down" : /healthy/.test(raw) ? "ok" : "warn";
-  const dot = { ok: "bg-[#A3E635] shadow-[0_0_10px_#A3E635]", warn: "bg-[#FBBF24]", down: "bg-[#F97066]", loading: "bg-white/50 animate-pulse-dot" }[ai];
+  const dot = { ok: "bg-success", warn: "bg-warning", down: "bg-destructive", loading: "bg-muted-foreground/50 animate-pulse-dot" }[ai];
   const text = { ok: "Live", warn: "Degraded", down: "API offline", loading: "Checking" }[ai];
   return (
-    <span className={cn(pill, "cursor-default hover:bg-white/[0.07]")} title={h.isSuccess ? "Backend reachable. Model and data files checked by /health." : "Backend not reachable"}>
+    <span className={cn(pill, "cursor-default hover:bg-card")} title={h.isSuccess ? "Backend reachable. Model and data files checked by /health." : "Backend not reachable"}>
       <span className={cn("h-2 w-2 rounded-full", ai === "ok" && "animate-pulse-dot", dot)} aria-hidden />
-      <span className="font-medium text-white">{text}</span>
-      {!compact && h.isSuccess && <span className="hidden text-white/55 2xl:inline">· API healthy</span>}
+      <span className="font-medium text-foreground">{text}</span>
+      {!compact && h.isSuccess && <span className="hidden text-muted-foreground 2xl:inline">· API healthy</span>}
     </span>
   );
 }
@@ -139,14 +157,14 @@ function DatasetPill({ className }: { className?: string }) {
   const prefs = usePrefs();
   const qc = useQueryClient();
   return (
-    <label className={cn(pill, "relative cursor-pointer pr-8 focus-within:ring-2 focus-within:ring-white/70", className)}>
+    <label className={cn(pill, "relative cursor-pointer pr-8 focus-within:ring-2 focus-within:ring-ring", className)}>
       <span className="sr-only">Dataset</span>
       <select value={prefs.dataset} onChange={(e) => { setPrefs({ dataset: e.target.value as DatasetKey }); void qc.invalidateQueries(); }}
-        className="cursor-pointer appearance-none bg-transparent text-[13px] font-medium text-white outline-none [&>option]:text-black">
+        className="cursor-pointer appearance-none bg-transparent text-[13px] font-medium text-foreground outline-none [&>option]:text-black">
         <option value="amazon">Amazon</option>
         <option value="favorita">Favorita</option>
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3 h-3.5 w-3.5 text-white/60" aria-hidden />
+      <ChevronDown className="pointer-events-none absolute right-3 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
     </label>
   );
 }
@@ -168,12 +186,12 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger className={cn(pill, "h-10 shrink-0 gap-2 pl-1 pr-2.5 sm:h-11 sm:gap-2.5 sm:pl-1.5 sm:pr-3")} aria-label="Account menu">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-fire text-xs font-semibold text-white ring-2 ring-white/25">{initials(email)}</span>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-fire text-xs font-semibold text-white ring-2 ring-border">{initials(email)}</span>
         <span className="hidden max-w-[10rem] text-left leading-tight 2xl:block">
-          <span className="block truncate text-[13px] font-medium text-white">{name}</span>
-          <span className="block text-[11px] text-white/55">{role}</span>
+          <span className="block truncate text-[13px] font-medium text-foreground">{name}</span>
+          <span className="block text-[11px] text-muted-foreground">{role}</span>
         </span>
-        <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-white/60 sm:block" aria-hidden />
+        <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground sm:block" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={12} className="w-64 rounded-[20px] p-1.5">
         <DropdownMenuLabel className="truncate">{email ?? "Not signed in"}<span className="block text-xs font-normal text-muted-foreground">{role}</span></DropdownMenuLabel>
@@ -307,10 +325,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     "/assistant": threads || undefined,
   };
 
+  const isDemo = DEMO_ROUTES.has(path);
+
   return (
     <HeroCtx.Provider value={hero}>
       <div className="min-h-screen sm:p-3 lg:p-5" style={{ background: "var(--page)" }}>
-        <div ref={frame} className="relative mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip bg-frame shadow-[0_30px_80px_-40px_rgb(17_17_19/0.35)] sm:rounded-[28px] lg:rounded-[34px]">
+        <div ref={frame} className="relative mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-border/70 bg-frame shadow-[0_24px_70px_-40px_rgb(43_33_24/0.18)] sm:rounded-[28px] lg:rounded-[34px]">
           <motion.div aria-hidden className="hero-bg pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: layer }}
             initial={false} animate={{ y: height - layer }} transition={motionOk ? { type: "spring", stiffness: 170, damping: 26, mass: 0.9 } : { duration: 0 }}>
             <div className="aurora aurora-3" /><div className="aurora aurora-1" /><div className="aurora aurora-2" />
@@ -318,23 +338,23 @@ export function AppShell({ children }: { children: ReactNode }) {
           </motion.div>
 
           <header className="relative z-30 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
-            <div className="flex min-w-0 items-center gap-2 rounded-[24px] border border-white/10 bg-black/30 px-2.5 py-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md sm:px-3">
+            <div className="flex min-w-0 items-center gap-2 rounded-[24px] border border-border bg-card/90 px-2.5 py-2 shadow-card backdrop-blur-md sm:px-3">
               <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <LayoutGroup id="main-nav">
-                <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.05] p-1 lg:flex">
+                <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 rounded-full border border-border bg-surface/80 p-1 lg:flex">
                   {TABS.map((t) => <Tab key={t.to} item={t} path={path} badge={badges[t.to]} motionOk={motionOk} />)}
                   <MenuTab label="More" path={path} motionOk={motionOk} badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
-                    groups={[{ title: "Analysis", items: more }, { title: "Your data", items: YOUR_DATA }]} />
+                    groups={[{ title: "Demo", items: DEMO_ITEMS }, { title: "Analysis", items: more }, { title: "Your data", items: YOUR_DATA }]} />
                 </nav>
               </LayoutGroup>
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
                 <span className="hidden 2xl:inline-flex"><AiPill /></span>
-                <DatasetPill className="hidden shrink-0 md:inline-flex" />
+                {isDemo && <DatasetPill className="hidden shrink-0 md:inline-flex" />}
                 <button onClick={openPalette} aria-label="Search or ask AI" className={cn(pill, "hidden shrink-0 xl:inline-flex")}>
                   <Search className="h-3.5 w-3.5" aria-hidden /><span className="hidden 2xl:inline">Search</span>
-                  <kbd className="rounded-md bg-white/10 px-1.5 py-px font-sans text-[10.5px] text-white/70">{mac ? "⌘K" : "Ctrl K"}</kbd>
+                  <kbd className="rounded-md bg-surface px-1.5 py-px font-sans text-[10.5px] text-muted-foreground">{mac ? "⌘K" : "Ctrl K"}</kbd>
                 </button>
                 <button onClick={openPalette} aria-label="Search" className={cn(pill, "w-10 shrink-0 justify-center px-0 xl:hidden")}><Search className="h-4 w-4" /></button>
                 <BellMenu className={cn(pill, "w-10 shrink-0 justify-center px-0")} />
@@ -342,17 +362,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button onClick={() => setMobile(true)} className={cn(pill, "w-10 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
               </div>
             </div>
+            {isDemo && (
+              <div className="mt-2.5 flex justify-center">
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-warn-ink/20 bg-warn-soft px-3.5 py-1 text-[12px] font-medium text-warn-ink shadow-card">
+                  <span className="h-1.5 w-1.5 rounded-full bg-warn-ink" aria-hidden />
+                  Demo data — viewing the built-in {prefs.dataset === "favorita" ? "Favorita" : "Amazon"} sample dataset.
+                  <Link to="/" className="font-semibold underline underline-offset-2 hover:opacity-80">Upload your own file</Link>
+                </div>
+              </div>
+            )}
           </header>
 
           <Sheet open={mobile} onOpenChange={setMobile}>
             <SheetContent side="right" className="w-[86vw] max-w-sm overflow-y-auto p-5">
               <SheetTitle className="sr-only">Navigation</SheetTitle>
-              <div className="relative mb-5 flex flex-wrap items-center gap-2 overflow-hidden rounded-2xl hero-bg p-3">
+              <div className="relative mb-5 flex flex-wrap items-center gap-2 overflow-hidden rounded-2xl border border-border bg-surface p-3">
                 <AiPill compact />
                 <DatasetPill />
               </div>
               <MobileNav path={path} onNavigate={() => setMobile(false)}
-                items={[{ title: "Main", list: TABS }, { title: "Analysis", list: more }, { title: "Your data", list: YOUR_DATA }]} />
+                items={[{ title: "Main", list: TABS }, { title: "Demo", list: DEMO_ITEMS }, { title: "Analysis", list: more }, { title: "Your data", list: YOUR_DATA }]} />
             </SheetContent>
           </Sheet>
           <CommandPalette open={palette} onOpenChange={setPalette} />
