@@ -5,18 +5,27 @@
  */
 import { authHeaders, handleUnauthorized } from "./session";
 
-const DEFAULT_URL =
+function normalizeApiUrl(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, "");
+  if (!trimmed) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return /^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(trimmed) ? `http://${trimmed}` : `https://${trimmed}`;
+}
+
+const DEFAULT_URL = normalizeApiUrl(
   (import.meta.env["VITE_API_BASE_URL"] as string | undefined) ||
-  (import.meta.env.PROD ? "https://foresales-api-production.up.railway.app" : "http://127.0.0.1:8000");
+    (import.meta.env.PROD ? "https://foresales-api-production.up.railway.app" : "http://127.0.0.1:8000"),
+);
 const URL_KEY = "foresales.apiBaseUrl";
 const CHAT_KEY = "foresales.chatPath";
 
 export function getApiBaseUrl(): string {
   if (typeof window === "undefined") return DEFAULT_URL;
-  return localStorage.getItem(URL_KEY) || DEFAULT_URL;
+  const saved = localStorage.getItem(URL_KEY);
+  return saved ? normalizeApiUrl(saved) || DEFAULT_URL : DEFAULT_URL;
 }
 export function setApiBaseUrl(url: string) {
-  localStorage.setItem(URL_KEY, url.replace(/\/+$/, ""));
+  localStorage.setItem(URL_KEY, normalizeApiUrl(url));
 }
 export function getChatPath(): string {
   if (typeof window === "undefined") return "/chat";
