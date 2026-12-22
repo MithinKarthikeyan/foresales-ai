@@ -69,7 +69,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="dark top-[14%] max-w-[600px] translate-y-0 overflow-hidden rounded-[24px] border border-white/10 bg-[#111113]/95 p-0 text-white shadow-[0_40px_120px_-30px_rgb(0_0_0/0.85)] backdrop-blur-xl [&>button]:hidden">
+      <DialogContent className="dark glass-popover top-[14%] max-w-[600px] translate-y-0 overflow-hidden rounded-[24px] p-0 text-white [&>button]:hidden">
         <DialogTitle className="sr-only">Command palette</DialogTitle>
         <Command shouldFilter={false} value={selected} onValueChange={setSelected} className="bg-transparent text-white [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-white/45 [&_[cmdk-input-wrapper]]:border-white/10 [&_[cmdk-input-wrapper]]:px-4 [&_[cmdk-input]]:h-14 [&_[cmdk-input]]:text-[15px] [&_[cmdk-input]]:text-white [&_[cmdk-input]]:caret-[var(--orange-vivid)] [&_[cmdk-input]]:outline-none [&_[cmdk-input]]:placeholder:text-white/40">
           <div className="relative">

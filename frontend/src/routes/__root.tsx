@@ -21,11 +21,11 @@ import { applyTheme, getPrefs, usePrefs } from "@/lib/prefs";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-fire text-7xl font-bold">404</h1>
+      <div className="glass max-w-md p-8 text-center">
+        <h1 className="text-fire font-display text-7xl font-bold">404</h1>
         <h2 className="mt-4 text-xl font-semibold">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">The page you're looking for doesn't exist.</p>
-        <Link to="/" className="mt-6 inline-flex rounded-lg bg-fire px-4 py-2 text-sm font-medium text-primary-foreground">Go to Overview</Link>
+        <p className="mt-2 text-sm text-muted-foreground">The page you&apos;re looking for doesn&apos;t exist.</p>
+        <Link to="/" className="press mt-6 inline-flex rounded-full bg-fire px-5 py-2.5 text-sm font-semibold text-white">Go to Overview</Link>
       </div>
     </div>
   );
@@ -39,12 +39,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight">This page didn't load</h1>
+      <div className="glass max-w-md p-8 text-center">
+        <h1 className="text-xl font-semibold tracking-tight">This page didn&apos;t load</h1>
         <p className="mt-2 text-sm text-muted-foreground">Something went wrong. Try refreshing or head back home.</p>
-        <div className="mt-6 flex justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="rounded-lg bg-fire px-4 py-2 text-sm font-medium text-primary-foreground">Try again</button>
-          <a href="/" className="rounded-lg border border-input px-4 py-2 text-sm">Go home</a>
+        <div className="mt-6 flex justify-center gap-2.5">
+          <button onClick={() => { router.invalidate(); reset(); }} className="press rounded-full bg-fire px-5 py-2.5 text-sm font-semibold text-white">Try again</button>
+          <a href="/" className="press glass-pill rounded-full px-5 py-2.5 text-sm font-medium">Go home</a>
         </div>
       </div>
     </div>
@@ -58,7 +58,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ForeSales — AI Sales Intelligence" },
       { name: "description", content: "AI-powered sales forecasting and analytics platform by MITHN." },
-      { name: "theme-color", content: "#050806" },
+      { name: "theme-color", content: "#020403" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -83,14 +83,14 @@ function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: adminApi.me, retry: 0, enabled: !!getToken(), staleTime: 60_000 });
 }
 
-const pill = "press inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-glass-border bg-surface/85 px-3.5 text-[13px] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md transition-colors hover:border-primary/35 hover:bg-accent";
+const pill = "press glass-pill inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] text-foreground transition-colors hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)]";
 const countBadge = "num rounded-full px-1.5 py-px font-mono text-[11px] font-medium";
 
 function NavPill({ motionOk }: { motionOk: boolean }) {
   return (
     <motion.span layoutId="nav-pill" aria-hidden
-      className="absolute inset-0 -z-10 rounded-full bg-fire shadow-[0_6px_18px_-6px_var(--orange-glow)]"
-      transition={motionOk ? { type: "spring", stiffness: 380, damping: 32, mass: 0.8 } : { duration: 0 }} />
+      className="absolute inset-0 -z-10 rounded-full bg-fire"
+      transition={motionOk ? PILL_SPRING : { duration: 0 }} />
   );
 }
 
@@ -137,7 +137,7 @@ function DraggableNav({ children, path }: { children: ReactNode; path: string })
       onPointerLeave={stopDrag}
       onPointerCancel={stopDrag}
       onClickCapture={onClickCapture}
-      className="no-scrollbar hidden min-w-0 cursor-grab select-none items-center gap-0.5 overflow-x-auto rounded-full border border-glass-border bg-surface/85 p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] active:cursor-grabbing lg:flex"
+      className="glass-well no-scrollbar hidden min-w-0 cursor-grab select-none items-center gap-0.5 overflow-x-auto rounded-full p-1 active:cursor-grabbing lg:flex"
     >
       {children}
     </nav>
@@ -149,7 +149,7 @@ function Tab({ item, path, badge, motionOk }: { item: Item; path: string; badge?
   return (
     <Link to={item.to} aria-current={active ? "page" : undefined}
       className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium transition-colors xl:gap-1.5 xl:px-3.5 xl:text-[13.5px] 2xl:px-4",
-        active ? "text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground")}>
+        active ? "text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground")}>
       {active && <NavPill motionOk={motionOk} />}
       {item.label}
       {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", active ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
@@ -163,13 +163,13 @@ function MenuTab({ label, groups, path, badge, motionOk }: { label: string; grou
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
-        active ? "text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground")}>
+        active ? "text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground")}>
         {active && <NavPill motionOk={motionOk} />}
         {current ? current.label : label}
         {badge != null && badge > 0 && <span className={cn(countBadge, active ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
         <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={12} className="max-h-[70vh] w-[328px] overflow-y-auto rounded-[22px] border-glass-border bg-popover/95 p-1.5 shadow-lift backdrop-blur-xl">
+      <DropdownMenuContent align="end" sideOffset={12} className="glass-popover max-h-[70vh] w-[328px] overflow-y-auto rounded-[22px] p-1.5">
         {groups.map((g, gi) => (
           <div key={gi}>
             {gi > 0 && <DropdownMenuSeparator />}
@@ -245,7 +245,7 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
         </span>
         <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground sm:block" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={12} className="w-64 rounded-[20px] p-1.5">
+      <DropdownMenuContent align="end" sideOffset={12} className="glass-popover w-64 rounded-[20px] p-1.5">
         <DropdownMenuLabel className="truncate">{email ?? "Not signed in"}<span className="block text-xs font-normal text-muted-foreground">{role}</span></DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="rounded-lg"><Link to="/settings"><Settings className="mr-2 h-4 w-4" />Settings</Link></DropdownMenuItem>
@@ -291,7 +291,7 @@ const SHORTCUTS: [string, string][] = [
 function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-[24px] p-6">
+      <DialogContent className="glass-popover max-w-md rounded-[24px] p-6">
         <DialogTitle className="text-[17px] font-semibold">Keyboard shortcuts</DialogTitle>
         <ul className="mt-2 divide-y divide-border">
           {SHORTCUTS.map(([k, d]) => (
@@ -379,15 +379,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <HeroCtx.Provider value={hero}>
       <div className="min-h-screen sm:p-3 lg:p-5" style={{ background: "var(--page)" }}>
-        <div ref={frame} className="relative mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-glass-border bg-frame shadow-[0_1px_0_rgb(255_255_255/0.07)_inset,0_28px_84px_-36px_rgb(0_0_0/0.75)] sm:rounded-[28px] lg:rounded-[34px]">
+        <div ref={frame} className="relative mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-glass-border bg-frame shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_32px_96px_-36px_rgb(0_0_0/0.85)] sm:rounded-[28px] lg:rounded-[34px]">
+          <div aria-hidden className="ambient-canvas">
+            <div className="silk-ribbon silk-emerald-top" />
+            <div className="silk-ribbon silk-amber-mid" />
+            <div className="silk-ribbon silk-emerald-low" />
+            <div className="grain" />
+          </div>
+
           <motion.div aria-hidden className="hero-bg pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: layer }}
             initial={false} animate={{ y: height - layer }} transition={motionOk ? { type: "spring", stiffness: 170, damping: 26, mass: 0.9 } : { duration: 0 }}>
             <div className="aurora aurora-3" /><div className="aurora aurora-1" /><div className="aurora aurora-2" />
-            <div className="grain" />
           </motion.div>
 
           <header className="relative z-30 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
-            <div className="flex min-w-0 items-center gap-2 rounded-[24px] border border-glass-border bg-card/85 px-2.5 py-2 shadow-card backdrop-blur-xl sm:px-3.5">
+            <div className="glass flex min-w-0 items-center gap-2 rounded-[24px] px-2.5 py-2 sm:px-3.5">
               <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <LayoutGroup id="main-nav">
@@ -423,9 +429,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
 
           <Sheet open={mobile} onOpenChange={setMobile}>
-            <SheetContent side="right" className="w-[86vw] max-w-sm overflow-y-auto p-5">
+            <SheetContent side="right" className="glass-popover w-[86vw] max-w-sm overflow-y-auto p-5">
               <SheetTitle className="sr-only">Navigation</SheetTitle>
-              <div className="relative mb-5 flex flex-wrap items-center gap-2 overflow-hidden rounded-2xl border border-border bg-surface p-3">
+              <div className="glass-well relative mb-5 flex flex-wrap items-center gap-2 overflow-hidden rounded-2xl p-3">
                 <AiPill compact />
                 <DatasetPill />
               </div>

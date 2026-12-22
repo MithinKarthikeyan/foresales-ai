@@ -167,12 +167,12 @@ export function MultiFilter({ label, values, total, selected, onChange }: { labe
   const toggle = (v: string) => onChange(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]);
   return (
     <Popover>
-      <PopoverTrigger className="press inline-flex h-9 items-center gap-2 rounded-full border border-glass-border bg-card px-3.5 text-[13px] font-medium shadow-card backdrop-blur-md hover:border-primary/40 hover:bg-accent">
+      <PopoverTrigger className="press glass-pill inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)]">
         {label}{selected.length > 0 && <span className="rounded-full bg-fire px-1.5 py-px font-mono text-[10.5px] font-semibold text-white">{selected.length}</span>}
         <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 rounded-2xl border-glass-border bg-popover/95 p-2 shadow-lift backdrop-blur-xl">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${label.toLowerCase()}…`} className="mb-2 h-8 w-full rounded-lg border border-glass-border bg-surface px-2.5 text-sm outline-none focus:border-primary/50" />
+      <PopoverContent align="start" className="glass-popover w-64 rounded-2xl p-2">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${label.toLowerCase()}…`} className="glass-well mb-2 h-8 w-full rounded-lg px-2.5 text-sm outline-none focus:border-[var(--glass-border-strong)]" />
         <div className="max-h-56 overflow-y-auto">
           {shown.map((v) => (
             <button key={v} onClick={() => toggle(v)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent">
@@ -195,7 +195,7 @@ export function FilterBar({ options, filters, onChange }: { options: FilterOptio
   if (!options) return null;
   const date = options["date"];
   const active = !!(filters.date_from || filters.date_to || filters.product?.length || filters.category?.length || filters.region?.length || filters.country?.length);
-  const dateInput = "h-9 rounded-full border border-glass-border bg-card px-3 text-[13px] shadow-card backdrop-blur-md outline-none focus:border-primary/50";
+  const dateInput = "glass-pill h-9 rounded-full px-3 text-[13px] outline-none focus:border-[var(--glass-border-strong)]";
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2">
       {date?.min && (

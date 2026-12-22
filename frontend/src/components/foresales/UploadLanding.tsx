@@ -79,7 +79,7 @@ export function UploadLanding() {
   return (
     <div className="space-y-9 pb-6">
       <section ref={heroRef} className="hero-scrim mx-auto max-w-3xl pb-8 pt-10 text-center md:pb-10 md:pt-14">
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-glass-border bg-card/80 px-3.5 py-1.5 font-mono text-[11.5px] font-medium tracking-wide text-muted-foreground shadow-card backdrop-blur-lg">
+        <div className="glass-pill mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11.5px] font-medium tracking-wide text-muted-foreground">
           <span className="h-2 w-2 rounded-full bg-ember shadow-[0_0_8px_var(--ember)] animate-pulse-dot" aria-hidden />
           <ShieldCheck className="h-3.5 w-3.5 text-ember" aria-hidden />
           Private to this browser session · CSV, XLSX &amp; XLS

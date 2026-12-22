@@ -2,9 +2,10 @@ import { animate, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePrefs } from "@/lib/prefs";
 
-/** Shared spring physics matching the crisp Detent pill & surface transitions. */
-export const PILL_SPRING = { type: "spring", stiffness: 500, damping: 38, mass: 0.72 } as const;
-export const SOFT_SPRING = { type: "spring", stiffness: 260, damping: 28, mass: 0.85 } as const;
+/** Silky spring & cubic-bezier presets (GPU-composited transform/opacity only). */
+export const PILL_SPRING = { type: "spring", stiffness: 410, damping: 33, mass: 0.76 } as const;
+export const HOVER_SPRING = { type: "spring", stiffness: 360, damping: 26, mass: 0.7 } as const;
+export const SOFT_SPRING = { type: "spring", stiffness: 220, damping: 28, mass: 0.88 } as const;
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /** True when animation is allowed (OS setting and the in-app Motion toggle). */
@@ -14,45 +15,43 @@ export function useMotionOk() {
   return !reduced && pref;
 }
 
-/** Fade + rise on mount with crisp cubic-bezier easing. `i` staggers siblings by 50ms each. */
+/** GPU-composited fade + gentle rise on mount. `i` staggers siblings by 45ms each. */
 export function Reveal({ children, i = 0, y = 12, className }: { children: ReactNode; i?: number; y?: number; className?: string }) {
   const ok = useMotionOk();
   if (!ok) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.42, ease: EASE_OUT, delay: Math.min(i, 10) * 0.045 }}
+      initial={{ opacity: 0, y, scale: 0.992 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.44, ease: EASE_OUT, delay: Math.min(i, 10) * 0.045 }}
     >
       {children}
     </motion.div>
   );
 }
 
-/** Animated horizontal meter bar (confidence/share bars like the video's 78% / 81% threshold meters). */
+/** GPU-composited horizontal meter bar (scaleX on compositor, matching the video's threshold meters). */
 export function AnimatedMeter({ pct, tone = "emerald", className }: { pct: number; tone?: "emerald" | "amber"; className?: string }) {
   const ok = useMotionOk();
   const clamped = Math.max(3, Math.min(100, pct));
   const fill =
     tone === "amber"
-      ? "bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#FBBF24] shadow-[0_0_14px_rgb(245_158_11/0.4)]"
-      : "bg-gradient-to-r from-[#15803D] via-[#22C55E] to-[#4ADE80] shadow-[0_0_14px_rgb(34_197_94/0.4)]";
-  if (!ok) {
-    return (
-      <div className={`h-1.5 overflow-hidden rounded-full bg-surface ${className ?? ""}`}>
-        <div className={`h-full rounded-full ${fill}`} style={{ width: `${clamped}%` }} />
-      </div>
-    );
-  }
+      ? "bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#FBBF24] shadow-[0_0_14px_rgb(245_158_11/0.45)]"
+      : "bg-gradient-to-r from-[#15803D] via-[#22C55E] to-[#4ADE80] shadow-[0_0_14px_rgb(34_197_94/0.45)]";
   return (
-    <div className={`h-1.5 overflow-hidden rounded-full bg-surface ${className ?? ""}`}>
-      <motion.div
-        className={`h-full rounded-full ${fill}`}
-        initial={{ width: 0 }}
-        animate={{ width: `${clamped}%` }}
-        transition={{ duration: 0.7, ease: EASE_OUT }}
-      />
+    <div className={`glass-well h-1.5 overflow-hidden rounded-full border-0 ${className ?? ""}`}>
+      {ok ? (
+        <motion.div
+          className={`h-full origin-left rounded-full ${fill}`}
+          style={{ width: `${clamped}%` }}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.72, ease: EASE_OUT }}
+        />
+      ) : (
+        <div className={`h-full rounded-full ${fill}`} style={{ width: `${clamped}%` }} />
+      )}
     </div>
   );
 }

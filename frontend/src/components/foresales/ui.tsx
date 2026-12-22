@@ -52,7 +52,7 @@ export function PageHeader({ title, subtitle, children, led, eyebrow, flush }: {
           {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
         </div>
         {led && (
-          <div className="shrink-0 rounded-2xl border border-glass-border bg-card/65 px-4 py-3 text-left shadow-card backdrop-blur-lg md:text-right">
+          <div className="glass shrink-0 rounded-2xl px-4 py-3 text-left md:text-right">
             <div className="mono-eyebrow text-[var(--hero-muted)]">{led.label}</div>
             {led.loading ? <div className="mt-2 h-11 w-32 animate-pulse rounded-lg bg-foreground/10 md:ml-auto" /> :
               <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1.5 text-[36px] text-[var(--hero-text)] md:text-[48px]" />}
@@ -63,15 +63,15 @@ export function PageHeader({ title, subtitle, children, led, eyebrow, flush }: {
   );
 }
 
-/** Filter chip with a count, like "Delivered 26,566". `tone="ink"` is the dark active style, otherwise orange. */
+/** Filter chip with a count, like "Delivered 26,566". `tone="ink"` is the dark active style, otherwise emerald glass. */
 export function FilterChip({ active, onClick, label, count, tone = "fire", disabled }: { active: boolean; onClick: () => void; label: string; count?: number | string | undefined; tone?: "fire" | "ink"; disabled?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active} disabled={disabled}
-      className={cn("press inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[13.5px] font-medium transition-colors disabled:opacity-50",
-        active ? (tone === "ink" ? "border-transparent bg-[#111113] text-white shadow-[0_8px_20px_-12px_rgb(0_0_0/0.6)] dark:bg-white dark:text-[#111113]" : "border-transparent bg-fire text-white")
-          : "border-border bg-card text-foreground hover:bg-accent")}>
+      className={cn("press inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium transition-colors disabled:opacity-50",
+        active ? (tone === "ink" ? "btn-crisp border border-transparent" : "border border-transparent bg-fire text-white")
+          : "glass-pill text-foreground hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)]")}>
       {label}
-      {count != null && <span className={cn("num text-[11.5px]", active ? "text-white/80 dark:text-inherit" : "text-muted-foreground")}>{typeof count === "number" ? count.toLocaleString("en-IN") : count}</span>}
+      {count != null && <span className={cn("num text-[11.5px]", active ? "opacity-85" : "text-muted-foreground")}>{typeof count === "number" ? count.toLocaleString("en-IN") : count}</span>}
     </button>
   );
 }
@@ -79,9 +79,9 @@ export function FilterChip({ active, onClick, label, count, tone = "fire", disab
 /** Rounded select that matches the chips. */
 export function PillSelect<T extends string>({ value, onChange, options, label, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string; className?: string }) {
   return (
-    <label className={cn("press relative inline-flex h-10 items-center rounded-full border border-glass-border bg-card pl-4 pr-9 text-[13.5px] font-medium shadow-card backdrop-blur-md hover:border-primary/35 hover:bg-accent focus-within:ring-2 focus-within:ring-[var(--ring)]", className)}>
+    <label className={cn("press glass-pill relative inline-flex h-10 items-center rounded-full pl-4 pr-9 text-[13.5px] font-medium hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)] focus-within:ring-2 focus-within:ring-[var(--ring)]", className)}>
       <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="cursor-pointer appearance-none bg-transparent outline-none [&>option]:bg-popover [&>option]:text-popover-foreground">
+      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="cursor-pointer appearance-none bg-transparent outline-none [&>option]:bg-background [&>option]:text-foreground">
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       <ChevronDown className="pointer-events-none absolute right-3.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
@@ -89,21 +89,21 @@ export function PillSelect<T extends string>({ value, onChange, options, label, 
   );
 }
 
-/** Search box shaped like a pill. */
+/** Search box shaped like a frosted pill. */
 export function SearchPill({ value, onChange, placeholder, className, inputRef }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string; inputRef?: React.Ref<HTMLInputElement> }) {
   return (
     <div className={cn("relative", className)}>
       <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
       <input ref={inputRef} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-        className="h-10 w-full rounded-full border border-glass-border bg-card pl-10 pr-9 text-[13.5px] shadow-card backdrop-blur-md outline-none transition-all placeholder:text-muted-foreground focus:border-[color-mix(in_srgb,var(--orange-vivid)_55%,transparent)] focus:shadow-[0_0_0_4px_rgb(34_197_94/0.14)]" />
+        className="glass-pill h-10 w-full rounded-full pl-10 pr-9 text-[13.5px] outline-none transition-all placeholder:text-muted-foreground focus:border-[var(--glass-border-strong)] focus:bg-[var(--glass-pill-hover)] focus:shadow-[0_0_0_4px_rgb(34_197_94/0.16)]" />
       {value && <button type="button" onClick={() => onChange("")} className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent" aria-label="Clear search"><X className="h-3.5 w-3.5" /></button>}
     </div>
   );
 }
 
-/** Small rounded square holding an icon (KPI cards, list rows). */
+/** Small rounded glass square holding an icon (KPI cards, list rows). */
 export function IconChip({ icon: Icon, className }: { icon: React.ElementType; className?: string }) {
-  return <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-glass-border bg-surface text-ember shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]", className)}><Icon className="h-[18px] w-[18px]" aria-hidden /></span>;
+  return <span className={cn("glass-well grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ember", className)}><Icon className="h-[18px] w-[18px]" aria-hidden /></span>;
 }
 
 export type Tone = "info" | "danger" | "warn" | "ok" | "neutral";
@@ -208,8 +208,8 @@ export function FireButton({ className, children, ...p }: React.ButtonHTMLAttrib
 export function GhostButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const dark = useOnDark();
   return (
-    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium shadow-card backdrop-blur-md transition-colors disabled:opacity-50",
-      dark ? "border-white/15 bg-white/10 text-white hover:bg-white/20" : "border-glass-border bg-card text-foreground hover:border-primary/35 hover:bg-accent", className)}>
+    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors disabled:opacity-50",
+      dark ? "border border-white/15 bg-white/10 text-white backdrop-blur-md hover:bg-white/20" : "glass-pill text-foreground hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)]", className)}>
       {children}
     </button>
   );
@@ -221,7 +221,7 @@ export function Segmented<T extends string | number>({ value, options, onChange 
   const ok = useMotionOk();
   return (
     <LayoutGroup id={id}>
-      <div className={cn("inline-flex flex-wrap rounded-full border p-1", dark ? "border-white/15 bg-white/10" : "border-glass-border bg-surface")} role="group">
+      <div className={cn("inline-flex flex-wrap rounded-full p-1", dark ? "border border-white/15 bg-white/10 backdrop-blur-md" : "glass-well")} role="group">
         {options.map((o) => {
           const on = value === o.value;
           return (
@@ -271,13 +271,13 @@ export function DataTable<R extends Record<string, unknown>>({ rows, columns, pa
           {searchable && (
             <div className="relative flex-1 min-w-48">
               <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="h-10 w-full rounded-full border border-glass-border bg-surface pl-9 pr-3 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-[color-mix(in_srgb,var(--orange-vivid)_55%,transparent)] focus:shadow-[0_0_0_4px_rgb(34_197_94/0.12)]" />
+              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="glass-well h-10 w-full rounded-full pl-9 pr-3 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-[var(--glass-border-strong)] focus:shadow-[0_0_0_4px_rgb(34_197_94/0.14)]" />
             </div>
           )}
           {toolbar}
         </div>
       )}
-      <div className="overflow-x-auto rounded-2xl border border-glass-border bg-surface/40">
+      <div className="glass-well overflow-x-auto rounded-2xl">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-glass-border bg-surface/80 text-left font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
