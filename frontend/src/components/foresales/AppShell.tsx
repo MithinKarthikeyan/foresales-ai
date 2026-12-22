@@ -55,11 +55,9 @@ const DEMO_ROUTES = new Set([
   "/explorer",
   "/reports",
 ]);
-/** Pages that work on a file you uploaded. */
+/** Pages that work on a file you uploaded (sub-pages inside More; Upload & Dashboard are main tabs). */
 export const YOUR_DATA: Item[] = [
-  { to: "/upload", label: "Upload & datasets", icon: UploadCloud, hint: "Add a CSV or Excel file" },
   { to: "/dataset", label: "Dataset & quality", icon: Table2, hint: "Preview, column mapping, quality" },
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, hint: "KPIs and charts for your file" },
   { to: "/insights", label: "AI insights", icon: Sparkles, hint: "Written from your statistics" },
   { to: "/analyst", label: "AI analyst", icon: MessageSquareText, hint: "Ask questions about your file" },
   { to: "/predict", label: "Forecast & ML", icon: BrainCircuit, hint: "Forecast, anomalies, segments" },
@@ -90,8 +88,59 @@ const countBadge = "num rounded-full px-1.5 py-px font-mono text-[11px] font-med
 
 function NavPill({ motionOk }: { motionOk: boolean }) {
   return (
-    <motion.span layoutId="nav-pill" aria-hidden className="absolute inset-0 -z-10 rounded-full bg-fire"
-      transition={motionOk ? PILL_SPRING : { duration: 0 }} />
+    <motion.span layoutId="nav-pill" aria-hidden
+      className="absolute inset-0 -z-10 rounded-full bg-fire shadow-[0_6px_18px_-6px_var(--orange-glow)]"
+      transition={motionOk ? { type: "spring", stiffness: 380, damping: 32, mass: 0.8 } : { duration: 0 }} />
+  );
+}
+
+function DraggableNav({ children, path }: { children: ReactNode; path: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const drag = useRef({ active: false, startX: 0, startScroll: 0, moved: false });
+
+  useEffect(() => {
+    const el = ref.current;
+    const active = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    active?.scrollIntoView?.({ behavior: "smooth", inline: "nearest", block: "nearest" });
+  }, [path]);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.button !== 0 || e.pointerType === "touch") return;
+    const el = ref.current;
+    if (!el) return;
+    drag.current = { active: true, startX: e.clientX, startScroll: el.scrollLeft, moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    const el = ref.current;
+    if (!d.active || !el) return;
+    const dx = e.clientX - d.startX;
+    if (Math.abs(dx) > 6) d.moved = true;
+    if (d.moved) el.scrollLeft = d.startScroll - dx;
+  };
+  const stopDrag = () => { drag.current.active = false; };
+  const onClickCapture = (e: React.MouseEvent<HTMLElement>) => {
+    if (drag.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      drag.current.moved = false;
+    }
+  };
+
+  return (
+    <nav
+      ref={ref}
+      aria-label="Main"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={stopDrag}
+      onPointerLeave={stopDrag}
+      onPointerCancel={stopDrag}
+      onClickCapture={onClickCapture}
+      className="no-scrollbar hidden min-w-0 cursor-grab select-none items-center gap-0.5 overflow-x-auto rounded-full border border-glass-border bg-surface/85 p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] active:cursor-grabbing lg:flex"
+    >
+      {children}
+    </nav>
   );
 }
 
@@ -342,11 +391,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <LayoutGroup id="main-nav">
-                <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 rounded-full border border-glass-border bg-surface/85 p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] lg:flex">
+                <DraggableNav path={path}>
                   {TABS.map((t) => <Tab key={t.to} item={t} path={path} badge={badges[t.to]} motionOk={motionOk} />)}
                   <MenuTab label="More" path={path} motionOk={motionOk} badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
                     groups={[{ title: "Your data", items: YOUR_DATA }, { title: "Sample (Demo)", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]} />
-                </nav>
+                </DraggableNav>
               </LayoutGroup>
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
