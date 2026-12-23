@@ -10,12 +10,11 @@ void main() {
 `;
 
 /**
- * Analytic 3D sculpted architectural ribbon surface (0 noise loops, 0 blur, locked 120Hz):
- * - Computes a smooth 3D heightfield h(p, t) from 3 harmonic waves.
- * - Uses exact analytic partial derivatives (dh/dx, dh/dy) for crisp 3D surface normals.
- * - Shades with Blinn-Phong directional specular + Fresnel rim lighting.
- * - Dark mode: obsidian-graphite with warm champagne & subtle emerald specular ridges.
- * - Light mode: alabaster-cream with sunlit champagne/sandstone contour highlights.
+ * Domain-warped silk curtain / Northern Lights shader:
+ * - Pitch-obsidian valleys (#020302) for dramatic depth and high contrast
+ * - Flowing electric emerald silk curtains (#0B8A34 -> #1CE858 -> #8CFFA8)
+ * - Sweeping burnt-amber / copper silk folds (#7C2D08 -> #D96B12 -> #F59E0B)
+ * - Smooth cursor-reactive fluid warp + warm cream/sage palette in Light theme (u_light = 1.0)
  */
 const FRAG = `
 precision highp float;
@@ -25,97 +24,129 @@ uniform float u_time;
 uniform vec2 u_mouse;
 uniform float u_light;
 
+vec2 hash2(vec2 p) {
+  p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+}
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+// Smooth 2D gradient (Perlin) noise with quintic interpolation — zero grid facets or polygon creases
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+
+  float a = dot(hash2(i + vec2(0.0, 0.0)), f - vec2(0.0, 0.0));
+  float b = dot(hash2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
+  float c = dot(hash2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
+  float d = dot(hash2(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
+
+  return 0.5 + 0.5 * mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+mat2 rot(float a) {
+  float s = sin(a), c = cos(a);
+  return mat2(c, -s, s, c);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.52;
+  mat2 m = rot(0.58);
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p = m * p * 2.03 + vec2(1.7, 9.2);
+    a *= 0.5;
+  }
+  return v;
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / u_res.xy;
   float aspect = u_res.x / max(u_res.y, 1.0);
   vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
 
-  // Subtle 3D camera parallax driven by pointer
-  vec2 cam = (u_mouse - vec2(0.5, 0.45)) * vec2(0.18, 0.12);
-  p += cam;
+  // Subtle fluid displacement around the cursor (northern lights bend smoothly near pointer)
+  vec2 mp = vec2((u_mouse.x - 0.5) * aspect, (1.0 - u_mouse.y) - 0.5);
+  vec2 d = p - mp;
+  float mDist = length(d);
+  float mPull = exp(-mDist * mDist * 4.2);
+  p -= d * mPull * 0.11;
 
-  float t = u_time * 0.24;
+  float t = u_time * 0.22;
 
-  // Wave 1: broad diagonal architectural contour
-  float a1 = p.x * 2.15 + p.y * 1.45 + t;
-  float s1 = sin(a1);
-  float c1 = cos(a1);
+  // Domain-warped flowing silk coordinates (smooth, crease-free warp)
+  vec2 q = vec2(
+    fbm(p * 1.35 + vec2(t * 0.45, -t * 0.28)),
+    fbm(p * 1.35 + vec2(-t * 0.35, t * 0.40) + 4.3)
+  );
+  vec2 r = vec2(
+    fbm(p * 1.75 + 1.45 * q + vec2(1.7, 9.2) + t * 0.35),
+    fbm(p * 1.75 + 1.45 * q + vec2(8.3, 2.8) - t * 0.30)
+  );
 
-  // Wave 2: sweeping cross-ridge
-  float a2 = p.x * 1.35 - p.y * 2.35 - t * 0.78 + s1 * 0.55;
-  float s2 = sin(a2);
-  float c2 = cos(a2);
+  // Primary diagonal emerald northern-lights curtain folds (silky Gaussian ribbons, zero cusp artifacts)
+  float wave1 = sin((p.x * 2.0 - p.y * 1.6) + r.x * 2.4 + q.y * 1.5 - t * 1.0);
+  float ridge1 = exp(-wave1 * wave1 * 3.6);
+  float sheen1 = exp(-pow(wave1 + 0.14, 2.0) * 9.0);
 
-  // Wave 3: gentle secondary fold
-  float a3 = p.x * 3.10 + p.y * 0.90 - t * 0.52 + s2 * 0.42;
-  float s3 = sin(a3);
-  float c3 = cos(a3);
+  // Secondary sweeping aurora curtain (upper-right to lower-left)
+  float wave2 = sin((p.x * 1.35 + p.y * 2.2) - r.y * 2.2 + q.x * 1.4 + t * 0.8);
+  float ridge2 = exp(-wave2 * wave2 * 4.2);
+  float sheen2 = exp(-pow(wave2 - 0.10, 2.0) * 10.0);
 
-  // Heightfield value (for ambient shadow valleys)
-  float h = 0.52 * s1 + 0.34 * s2 + 0.16 * s3;
+  // Warm burnt-amber / copper silk folds
+  float waveAmber = sin((p.x * 1.65 + p.y * 1.25) + r.x * 1.9 - r.y * 1.6 + t * 0.65 + 1.9);
+  float amberFold = exp(-waveAmber * waveAmber * 4.6);
 
-  // Exact analytic partial derivatives (chain rule)
-  float da2dx = 1.35 + c1 * 0.55 * 2.15;
-  float da2dy = -2.35 + c1 * 0.55 * 1.45;
-  float da3dx = 3.10 + c2 * 0.42 * da2dx;
-  float da3dy = 0.90 + c2 * 0.42 * da2dy;
+  // Spatial envelope so dark obsidian valleys stay dramatic and text stays crisp
+  float envEmerald = smoothstep(0.12, 0.88, fbm(p * 1.15 + q * 0.9 - t * 0.18));
+  float envAmber = smoothstep(0.30, 0.92, fbm(p * 1.25 - r * 0.75 + vec2(5.1, 2.4)));
 
-  float dhdx = 0.52 * c1 * 2.15 + 0.34 * c2 * da2dx + 0.16 * c3 * da3dx;
-  float dhdy = 0.52 * c1 * 1.45 + 0.34 * c2 * da2dy + 0.16 * c3 * da3dy;
+  float emCore = (ridge1 * 0.95 + ridge2 * 0.72) * (0.42 + 0.82 * envEmerald);
+  float emCrest = (sheen1 * 0.85 + sheen2 * 0.65) * (0.35 + 0.85 * envEmerald);
+  float ambCore = amberFold * envAmber * 0.85;
 
-  // Crisp 3D surface normal
-  vec3 N = normalize(vec3(-dhdx * 0.28, -dhdy * 0.28, 1.0));
-  vec3 V = normalize(vec3(-p * 0.22, 1.0));
+  // Extra cursor aurora bloom on the silk curtains
+  emCrest += mPull * 0.14 * (ridge1 + ridge2);
 
-  // Key directional light (tracks pointer slightly for live 3D feel)
-  vec3 L1 = normalize(vec3(-0.55 + cam.x * 1.4, 0.72 - cam.y * 1.4, 0.85));
-  vec3 H1 = normalize(L1 + V);
-  float diff1 = max(dot(N, L1), 0.0);
-  float spec1 = pow(max(dot(N, H1), 0.0), 42.0);
-  float ridge1 = pow(max(dot(N, H1), 0.0), 12.0);
+  // Pitch-obsidian emerald silk dark theme
+  vec3 darkCol = vec3(0.008, 0.013, 0.009);
+  vec3 deepGreen = vec3(0.024, 0.24, 0.082);
+  vec3 neonEmerald = vec3(0.095, 0.86, 0.30);
+  vec3 silkHighlight = vec3(0.56, 1.0, 0.68);
+  vec3 burntCopper = vec3(0.46, 0.17, 0.025);
+  vec3 warmAmber = vec3(0.92, 0.46, 0.07);
 
-  // Secondary cool/emerald fill rim light from lower-right
-  vec3 L2 = normalize(vec3(0.75, -0.45, 0.65));
-  vec3 H2 = normalize(L2 + V);
-  float diff2 = max(dot(N, L2), 0.0);
-  float spec2 = pow(max(dot(N, H2), 0.0), 32.0);
+  darkCol += deepGreen * smoothstep(0.06, 0.78, emCore) * 0.92;
+  darkCol += neonEmerald * pow(clamp(emCore, 0.0, 1.15), 1.55) * 0.70;
+  darkCol += silkHighlight * clamp(emCrest, 0.0, 1.0) * 0.34;
 
-  // Subtle Fresnel rim highlight along steep folds
-  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  float valley = smoothstep(0.18, 0.72, r.y * (1.0 - ridge1 * 0.75));
+  darkCol *= mix(1.0, 0.32, valley * 0.65);
 
-  // Soft radial edge vignette
-  float vig = smoothstep(1.38, 0.25, length(p * vec2(0.86, 1.04)));
+  darkCol += burntCopper * ambCore * 0.95;
+  darkCol += warmAmber * pow(clamp(ambCore, 0.0, 1.0), 1.9) * 0.62;
 
-  // ---- DARK PALETTE: Obsidian-Graphite + Brushed Titanium / Warm Champagne + Subtle Deep Emerald ----
-  vec3 dBase = vec3(0.031, 0.035, 0.047);     // #08090C
-  vec3 dMid = vec3(0.067, 0.078, 0.098);      // #111419
-  vec3 dChampagne = vec3(0.839, 0.780, 0.698); // #D6C7B2
-  vec3 dEmerald = vec3(0.118, 0.357, 0.227);   // #1E5B3A
+  float vig = smoothstep(1.28, 0.28, length(p * vec2(0.88, 1.04)));
+  darkCol *= mix(0.48, 1.04, vig);
 
-  float hNorm = clamp(h * 0.5 + 0.5, 0.0, 1.0);
-  vec3 darkCol = mix(dBase, dMid, smoothstep(0.15, 0.90, hNorm) * 0.92);
-  darkCol += dMid * diff1 * 0.48;
-  darkCol += dEmerald * (diff2 * 0.28 + spec2 * 0.24 + fresnel * 0.16);
-  darkCol += dChampagne * (ridge1 * 0.11 + spec1 * 0.26 + fresnel * 0.08);
-  // Crisp thin architectural ridge crest accent
-  float crest = pow(clamp(1.0 - abs(h - 0.18), 0.0, 1.0), 18.0);
-  darkCol += dChampagne * crest * 0.12 * (0.4 + diff1 * 0.6);
-  darkCol *= mix(0.66, 1.05, vig);
+  // Warm Cream Light Theme counterpart (#F6EFE2 base with soft emerald-sage & warm amber silk ribbons)
+  vec3 creamBase = vec3(0.965, 0.938, 0.888);
+  vec3 warmBeige = vec3(0.925, 0.882, 0.804);
+  vec3 sageSilk = vec3(0.16, 0.74, 0.36);
+  vec3 amberSilk = vec3(0.90, 0.54, 0.12);
 
-  // ---- LIGHT PALETTE: Warm Alabaster-Cream + Sunlit Champagne / Sandstone Contour ----
-  vec3 lBase = vec3(0.925, 0.890, 0.827);     // #ECE3D3
-  vec3 lHigh = vec3(0.965, 0.945, 0.906);     // #F6F1E7
-  vec3 lSand = vec3(0.845, 0.785, 0.695);
-  vec3 lSun = vec3(1.0, 0.988, 0.960);
-
-  vec3 lightCol = mix(lBase, lHigh, smoothstep(0.12, 0.88, hNorm));
-  lightCol = mix(lightCol, lSand, (1.0 - diff1) * 0.24);
-  lightCol += lSun * (ridge1 * 0.22 + spec1 * 0.34 + fresnel * 0.12);
-  lightCol += vec3(0.88, 0.94, 0.90) * spec2 * 0.08;
-  lightCol -= vec3(0.035, 0.030, 0.025) * crest * (1.0 - diff1);
-  lightCol *= mix(0.93, 1.02, vig);
+  vec3 lightCol = mix(creamBase, warmBeige, clamp(r.y * 0.7, 0.0, 1.0));
+  lightCol = mix(lightCol, mix(lightCol, sageSilk, 0.26), clamp(emCore * 0.75, 0.0, 1.0));
+  lightCol += vec3(0.18, 0.45, 0.24) * clamp(emCrest, 0.0, 1.0) * 0.10;
+  lightCol = mix(lightCol, mix(lightCol, amberSilk, 0.24), clamp(ambCore * 0.85, 0.0, 1.0));
 
   vec3 col = mix(darkCol, lightCol, clamp(u_light, 0.0, 1.0));
+  col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.010;
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
@@ -132,6 +163,10 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string): We
   return sh;
 }
 
+/**
+ * Full-bleed GPU Northern Lights silk curtain background.
+ * Automatically degrades to CSS `.ambient-canvas` when WebGL is unavailable (e.g., jsdom tests).
+ */
 export function NorthernLightsCanvas({ className = "", fixed = true }: { className?: string; fixed?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prefs = usePrefs();
@@ -187,8 +222,8 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
       const parent = canvas.parentElement;
       const cw = parent ? parent.clientWidth : window.innerWidth;
       const ch = parent ? parent.clientHeight : window.innerHeight;
-      // Capped at 1.25 DPR for locked 120Hz crispness even on integrated GPUs
-      const scale = Math.min(window.devicePixelRatio || 1, 1.25);
+      // Balanced 0.85x scale (capped at 1.0 DPR) keeps smooth silk waves sharp and fast at 120Hz
+      const scale = Math.min(window.devicePixelRatio || 1, 1.0) * 0.85;
       const nw = Math.max(2, Math.floor(cw * scale));
       const nh = Math.max(2, Math.floor(ch * scale));
       if (nw !== width || nh !== height) {
@@ -202,9 +237,9 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
     resize();
 
     let targetX = 0.5;
-    let targetY = 0.45;
+    let targetY = 0.38;
     let curX = 0.5;
-    let curY = 0.45;
+    let curY = 0.38;
 
     const onPointer = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -231,10 +266,10 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
       curX += (targetX - curX) * 0.06;
       curY += (targetY - curY) * 0.06;
       const targetLight = lightRef.current ? 1.0 : 0.0;
-      curLight += (targetLight - curLight) * (motionOk ? 0.1 : 1.0);
+      curLight += (targetLight - curLight) * (motionOk ? 0.09 : 1.0);
 
       gl!.uniform2f(uRes, width, height);
-      gl!.uniform1f(uTime, motionOk ? (now - t0) * 0.001 : 3.2);
+      gl!.uniform1f(uTime, motionOk ? (now - t0) * 0.001 : 4.2);
       gl!.uniform2f(uMouse, curX, curY);
       gl!.uniform1f(uLight, curLight);
       gl!.drawArrays(gl!.TRIANGLES, 0, 6);
@@ -259,7 +294,7 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
 
   return (
     <div aria-hidden className={`ambient-canvas ${className}`} style={{ position: fixed ? "fixed" : "absolute" }}>
-      <canvas ref={canvasRef} className="block h-full w-full" />
+      <canvas ref={canvasRef} className="block h-full w-full object-cover" />
       <div className="grain" />
     </div>
   );

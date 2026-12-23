@@ -463,7 +463,7 @@ html.has-liquid-refract .liquid-lens {
    CRISP 3D ARCHITECTURAL CANVAS (ZERO BLUR, ZERO GRID LINES)
    ============================================================================ */
 
-/* Full-bleed crisp 3D surface canvas behind the entire app. */
+/* Full-bleed green Northern Lights fallback canvas behind the entire app. */
 .ambient-canvas {
   position: absolute;
   inset: 0;
@@ -471,10 +471,20 @@ html.has-liquid-refract .liquid-lens {
   pointer-events: none;
   z-index: 0;
   background-color: var(--page);
-  background-image: radial-gradient(80% 60% at 50% 0%, rgb(22 27 36 / 0.9), #08090C 75%);
+  background-image:
+    radial-gradient(66% 50% at 14% 16%, rgb(24 214 88 / 0.42), rgb(10 120 48 / 0.15) 52%, transparent 78%),
+    radial-gradient(56% 46% at 86% 24%, rgb(22 197 84 / 0.32), transparent 74%),
+    radial-gradient(52% 44% at 28% 54%, rgb(234 140 24 / 0.24), transparent 72%),
+    radial-gradient(62% 52% at 84% 74%, rgb(16 185 129 / 0.32), transparent 76%),
+    radial-gradient(52% 46% at 16% 88%, rgb(22 163 74 / 0.28), transparent 75%);
 }
 html.light .ambient-canvas {
-  background-image: radial-gradient(80% 60% at 50% 0%, #FAF6EE 0%, #EFE8DA 78%);
+  background-image:
+    radial-gradient(64% 50% at 14% 16%, rgb(255 247 230 / 0.90), transparent 74%),
+    radial-gradient(58% 48% at 22% 24%, rgb(34 197 94 / 0.18), transparent 76%),
+    radial-gradient(52% 44% at 84% 26%, rgb(217 119 6 / 0.17), transparent 74%),
+    radial-gradient(50% 42% at 28% 60%, rgb(245 158 11 / 0.18), transparent 72%),
+    radial-gradient(58% 50% at 84% 80%, rgb(21 128 61 / 0.16), transparent 76%);
 }
 
 /* Flowing diagonal silk ribbons (GPU-composited translate3d + rotate + scale only). */
