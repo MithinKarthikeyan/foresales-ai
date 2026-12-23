@@ -674,6 +674,15 @@ html.dark .glass { text-shadow: 0 1px 2px rgb(0 0 0 / 0.24); }
   .tilt, .card-lift:hover { transform: none !important; }
 }
 
+/* Smooth circular eclipse View Transition when toggling Dark <-> Warm Cream Light */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+
 /* ---- Typography & Skeletons ---- */
 h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.032em; }
 .font-mono { font-family: var(--font-mono); font-feature-settings: "tnum"; }

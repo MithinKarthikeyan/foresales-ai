@@ -21,6 +21,7 @@ import { setPrefs, usePrefs, type DatasetKey } from "@/lib/prefs";
 import { HeroCtx } from "./hero";
 import { BUBBLE_SPRING, useMotionOk } from "./motion";
 import { NorthernLightsCanvas } from "./NorthernLightsCanvas";
+import { ThemeToggle } from "./ThemeToggle";
 import { threadCount } from "@/lib/threads";
 
 type Item = { to: string; label: string; icon: React.ElementType; hint?: string; key?: string };
@@ -645,6 +646,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <kbd className="rounded-md bg-surface px-1.5 py-px font-sans text-[10.5px] text-muted-foreground">{mac ? "⌘K" : "Ctrl K"}</kbd>
                 </button>
                 <button onClick={openPalette} aria-label="Search" className={cn(pill, "w-10 shrink-0 justify-center px-0 xl:hidden")}><Search className="h-4 w-4" /></button>
+                <ThemeToggle className="hidden sm:inline-flex" />
                 <BellMenu className={cn(pill, "w-10 shrink-0 justify-center px-0")} />
                 <UserMenu onShortcuts={openHelp} />
                 <button onClick={() => setMobile(true)} className={cn(pill, "w-10 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>

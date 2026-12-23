@@ -113,51 +113,41 @@ void main() {
   // Extra cursor aurora bloom on the silk curtains
   emCrest += mPull * 0.14 * (ridge1 + ridge2);
 
-  if (u_light < 0.5) {
-    // Pitch-obsidian base matching Detent reference video
-    vec3 col = vec3(0.008, 0.013, 0.009);
+  // Pitch-obsidian base matching Detent reference video
+  vec3 darkCol = vec3(0.008, 0.013, 0.009);
+  vec3 deepGreen = vec3(0.024, 0.24, 0.082);
+  vec3 neonEmerald = vec3(0.095, 0.86, 0.30);
+  vec3 silkHighlight = vec3(0.56, 1.0, 0.68);
+  vec3 burntCopper = vec3(0.46, 0.17, 0.025);
+  vec3 warmAmber = vec3(0.92, 0.46, 0.07);
 
-    vec3 deepGreen = vec3(0.024, 0.24, 0.082);
-    vec3 neonEmerald = vec3(0.095, 0.86, 0.30);
-    vec3 silkHighlight = vec3(0.56, 1.0, 0.68);
+  darkCol += deepGreen * smoothstep(0.06, 0.78, emCore) * 0.92;
+  darkCol += neonEmerald * pow(clamp(emCore, 0.0, 1.15), 1.55) * 0.70;
+  darkCol += silkHighlight * clamp(emCrest, 0.0, 1.0) * 0.34;
 
-    vec3 burntCopper = vec3(0.46, 0.17, 0.025);
-    vec3 warmAmber = vec3(0.92, 0.46, 0.07);
+  float valley = smoothstep(0.18, 0.72, r.y * (1.0 - ridge1 * 0.75));
+  darkCol *= mix(1.0, 0.32, valley * 0.65);
 
-    col += deepGreen * smoothstep(0.06, 0.78, emCore) * 0.92;
-    col += neonEmerald * pow(clamp(emCore, 0.0, 1.15), 1.55) * 0.70;
-    col += silkHighlight * clamp(emCrest, 0.0, 1.0) * 0.34;
+  darkCol += burntCopper * ambCore * 0.95;
+  darkCol += warmAmber * pow(clamp(ambCore, 0.0, 1.0), 1.9) * 0.62;
 
-    // Carve deep obsidian shadow valleys so silk folds stay razor-defined, not washed out
-    float valley = smoothstep(0.18, 0.72, r.y * (1.0 - ridge1 * 0.75));
-    col *= mix(1.0, 0.32, valley * 0.65);
+  float vig = smoothstep(1.28, 0.28, length(p * vec2(0.88, 1.04)));
+  darkCol *= mix(0.48, 1.04, vig);
 
-    col += burntCopper * ambCore * 0.95;
-    col += warmAmber * pow(clamp(ambCore, 0.0, 1.0), 1.9) * 0.62;
+  // Warm Cream Light Theme counterpart (#F6EFE2 base with soft emerald-sage & warm amber silk ribbons)
+  vec3 creamBase = vec3(0.965, 0.938, 0.888);
+  vec3 warmBeige = vec3(0.925, 0.882, 0.804);
+  vec3 sageSilk = vec3(0.16, 0.74, 0.36);
+  vec3 amberSilk = vec3(0.90, 0.54, 0.12);
 
-    // Subtle edge vignette matching the video frame
-    float vig = smoothstep(1.28, 0.28, length(p * vec2(0.88, 1.04)));
-    col *= mix(0.48, 1.04, vig);
+  vec3 lightCol = mix(creamBase, warmBeige, clamp(r.y * 0.7, 0.0, 1.0));
+  lightCol = mix(lightCol, mix(lightCol, sageSilk, 0.26), clamp(emCore * 0.75, 0.0, 1.0));
+  lightCol += vec3(0.18, 0.45, 0.24) * clamp(emCrest, 0.0, 1.0) * 0.10;
+  lightCol = mix(lightCol, mix(lightCol, amberSilk, 0.24), clamp(ambCore * 0.85, 0.0, 1.0));
 
-    // Subtle organic dithering to eliminate 8-bit banding across dark silk gradients
-    col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.012;
-
-    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-  } else {
-    // Warm Cream Light Theme counterpart (#F6EFE2 base with soft emerald-sage & warm amber silk ribbons)
-    vec3 creamBase = vec3(0.965, 0.938, 0.888);
-    vec3 warmBeige = vec3(0.925, 0.882, 0.804);
-    vec3 sageSilk = vec3(0.16, 0.74, 0.36);
-    vec3 amberSilk = vec3(0.90, 0.54, 0.12);
-
-    vec3 col = mix(creamBase, warmBeige, clamp(r.y * 0.7, 0.0, 1.0));
-    col = mix(col, mix(col, sageSilk, 0.26), clamp(emCore * 0.75, 0.0, 1.0));
-    col += vec3(0.18, 0.45, 0.24) * clamp(emCrest, 0.0, 1.0) * 0.10;
-    col = mix(col, mix(col, amberSilk, 0.24), clamp(ambCore * 0.85, 0.0, 1.0));
-    col += (hash(gl_FragCoord.xy) - 0.5) * 0.006;
-
-    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-  }
+  vec3 col = mix(darkCol, lightCol, clamp(u_light, 0.0, 1.0));
+  col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.010;
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
 
@@ -182,6 +172,8 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
   const prefs = usePrefs();
   const motionOk = useMotionOk();
   const isLight = prefs.theme === "light";
+  const lightRef = useRef(isLight);
+  lightRef.current = isLight;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -264,6 +256,7 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
 
     let raf = 0;
     const t0 = performance.now();
+    let curLight = lightRef.current ? 1.0 : 0.0;
 
     const draw = (now: number) => {
       if (document.hidden) {
@@ -272,11 +265,13 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
       }
       curX += (targetX - curX) * 0.06;
       curY += (targetY - curY) * 0.06;
+      const targetLight = lightRef.current ? 1.0 : 0.0;
+      curLight += (targetLight - curLight) * (motionOk ? 0.09 : 1.0);
 
       gl!.uniform2f(uRes, width, height);
       gl!.uniform1f(uTime, motionOk ? (now - t0) * 0.001 : 4.2);
       gl!.uniform2f(uMouse, curX, curY);
-      gl!.uniform1f(uLight, isLight ? 1.0 : 0.0);
+      gl!.uniform1f(uLight, curLight);
       gl!.drawArrays(gl!.TRIANGLES, 0, 6);
 
       if (motionOk) {
@@ -295,7 +290,7 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
       gl?.deleteShader(vs);
       gl?.deleteShader(fs);
     };
-  }, [isLight, motionOk]);
+  }, [motionOk]);
 
   return (
     <div aria-hidden className={`ambient-canvas ${className}`} style={{ position: fixed ? "fixed" : "absolute" }}>

@@ -4,6 +4,7 @@ import { LockKeyhole } from "lucide-react";
 import { Wordmark } from "./Logo";
 import { FireButton } from "./ui";
 import { NorthernLightsCanvas } from "./NorthernLightsCanvas";
+import { ThemeToggle } from "./ThemeToggle";
 import { authApi, getToken, onAuthChange, setToken, takeSignOutReason } from "@/services/auth";
 
 const useToken = () => useSyncExternalStore(onAuthChange, getToken, () => null);
@@ -44,6 +45,9 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   return (
     <div className="relative grid min-h-screen place-items-center overflow-hidden p-4 sm:p-8" style={{ background: "var(--page)" }}>
       <NorthernLightsCanvas fixed />
+      <div className="fixed right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
       <div className="relative z-10 grid w-full max-w-5xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
         <div className="hero-scrim text-[var(--hero-text)]">
           <Wordmark />
