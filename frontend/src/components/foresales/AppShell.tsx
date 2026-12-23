@@ -311,10 +311,12 @@ function DraggableNav({ path, motionOk, renderItems }: {
         <motion.span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute top-1 bottom-1 left-0 z-0 overflow-hidden rounded-full bg-fire transition-shadow duration-200",
+            "pointer-events-none absolute top-1 bottom-1 left-0 z-0 overflow-hidden rounded-full border border-white/55 backdrop-blur-[5px] backdrop-saturate-[210%] backdrop-brightness-110 transition-shadow duration-200",
+            "bg-[linear-gradient(180deg,rgb(255_255_255/0.30)_0%,rgb(34_197_94/0.24)_48%,rgb(16_185_129/0.34)_100%)]",
+            "[html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.36)_0%,rgb(21_128_61/0.62)_52%,rgb(16_105_50/0.74)_100%)]",
             dragging
-              ? "shadow-[inset_0_2px_0_rgb(255_255_255/0.62),inset_0_-1.5px_0_rgb(0_0_0/0.25),0_10px_28px_-4px_rgb(34_197_94/0.68)]"
-              : "shadow-[inset_0_1.5px_0_rgb(255_255_255/0.46),inset_0_-1.5px_0_rgb(0_0_0/0.20),0_4px_16px_-2px_rgb(34_197_94/0.46)]",
+              ? "shadow-[inset_0_2px_2px_rgb(255_255_255/0.86),inset_0_-2px_3px_rgb(255_255_255/0.40),0_10px_28px_-4px_rgb(34_197_94/0.58)]"
+              : "shadow-[inset_0_2px_2px_rgb(255_255_255/0.76),inset_0_-2px_2px_rgb(255_255_255/0.32),0_4px_18px_-3px_rgb(34_197_94/0.42)]",
           )}
           style={{
             x,
@@ -327,7 +329,11 @@ function DraggableNav({ path, motionOk, renderItems }: {
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-x-2 top-0.5 h-[42%] rounded-full bg-gradient-to-b from-white/35 to-transparent"
+            className="pointer-events-none absolute inset-x-2 top-0.5 h-[44%] rounded-full bg-gradient-to-b from-white/50 to-transparent"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-3 bottom-0.5 h-[22%] rounded-full bg-gradient-to-t from-white/25 to-transparent"
           />
         </motion.span>
       )}
