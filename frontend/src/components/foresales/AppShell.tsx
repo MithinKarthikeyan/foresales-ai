@@ -85,7 +85,7 @@ function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: adminApi.me, retry: 0, enabled: !!getToken(), staleTime: 60_000 });
 }
 
-const pill = "press glass-pill inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] text-foreground transition-colors hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)]";
+const pill = "press inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/[0.06] px-3 text-[13px] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[transform,background-color,border-color,color] duration-150 hover:border-white/35 hover:bg-white/[0.12] [html.light_&]:border-white/85 [html.light_&]:bg-white/60 [html.light_&]:shadow-[inset_0_1px_0_rgb(255_255_255/0.95),0_2px_8px_rgb(28_23_18/0.05)] [html.light_&]:hover:bg-white/85";
 const countBadge = "num rounded-full px-1.5 py-px font-mono text-[11px] font-medium";
 
 function DraggableNav({ path, motionOk, renderItems }: {
@@ -302,9 +302,9 @@ function DraggableNav({ path, motionOk, renderItems }: {
       onPointerCancel={finishDrag}
       onDragStart={(e) => e.preventDefault()}
       onClickCapture={onClickCapture}
-      style={{ touchAction: "pan-y" }}
+      style={{ touchAction: "pan-y", contain: "layout style" }}
       className={cn(
-        "glass-well no-scrollbar relative hidden min-w-0 select-none items-center gap-0.5 overflow-x-auto overflow-y-hidden rounded-full p-1 lg:flex",
+        "no-scrollbar relative hidden min-w-0 select-none items-center gap-0.5 overflow-x-auto overflow-y-hidden rounded-full px-1 py-0.5 lg:flex",
         dragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >
@@ -312,12 +312,12 @@ function DraggableNav({ path, motionOk, renderItems }: {
         <motion.span
           aria-hidden
           className={cn(
-            "liquid-lens pointer-events-none absolute top-1 bottom-1 left-0 z-0 overflow-hidden rounded-full border border-white/65 transition-shadow duration-200",
-            "bg-[linear-gradient(180deg,rgb(255_255_255/0.26)_0%,rgb(34_197_94/0.18)_48%,rgb(16_185_129/0.28)_100%)]",
-            "[html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.34)_0%,rgb(21_128_61/0.62)_52%,rgb(16_105_50/0.74)_100%)]",
+            "liquid-lens pointer-events-none absolute top-0.5 bottom-0.5 left-0 z-0 overflow-hidden rounded-full border transition-shadow duration-200",
+            "border-white/35 bg-[linear-gradient(180deg,rgb(255_255_255/0.20)_0%,rgb(255_255_255/0.08)_100%)]",
+            "[html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.92)_0%,rgb(245_240_230/0.82)_100%)]",
             dragging
-              ? "shadow-[inset_0_2px_2px_rgb(255_255_255/0.90),inset_0_-2px_3px_rgb(255_255_255/0.46),0_10px_28px_-4px_rgb(34_197_94/0.55)]"
-              : "shadow-[inset_0_2px_2px_rgb(255_255_255/0.82),inset_0_-2px_2px_rgb(255_255_255/0.38),0_4px_18px_-3px_rgb(34_197_94/0.38)]",
+              ? "shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.65),0_6px_20px_-4px_rgb(0_0_0/0.45)]"
+              : "shadow-[inset_0_1.5px_1.5px_rgb(255_255_255/0.52),0_3px_12px_-3px_rgb(0_0_0/0.35)] [html.light_&]:shadow-[inset_0_1.5px_1px_rgb(255_255_255/1),0_3px_10px_rgb(28_23_18/0.10)]",
           )}
           style={{
             x,
@@ -360,9 +360,9 @@ function Tab({ item, path, badge, bubbleReady, hovered }: {
       data-nav-item="true"
       data-nav-to={item.to}
       className={cn(
-        "press relative z-10 inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium transition-colors xl:gap-1.5 xl:px-3.5 xl:text-[13.5px] 2xl:px-4",
-        lit ? "text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground",
-        active && !bubbleReady && "bg-fire",
+        "press relative z-10 inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
+        lit ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+        active && !bubbleReady && "bg-white/15 [html.light_&]:bg-white",
         active && "cursor-grab active:cursor-grabbing",
       )}
     >
@@ -390,9 +390,9 @@ function MenuTab({ label, groups, path, badge, bubbleReady, hovered }: {
         data-nav-more="true"
         data-nav-active={active ? "true" : undefined}
         className={cn(
-          "press relative z-10 inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
-          lit ? "text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground",
-          active && !bubbleReady && "bg-fire",
+          "press relative z-10 inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
+          lit ? "text-foreground" : "text-muted-foreground hover:text-foreground data-[state=open]:text-foreground",
+          active && !bubbleReady && "bg-white/15 [html.light_&]:bg-white",
         )}
       >
         {current ? current.label : label}
@@ -467,8 +467,8 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
   const role = me.data?.role === "admin" ? "Admin" : email ? "Member" : getToken() ? "Signed in" : "Local mode";
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger className={cn(pill, "h-10 shrink-0 gap-2 pl-1 pr-2.5 sm:h-11 sm:gap-2.5 sm:pl-1.5 sm:pr-3")} aria-label="Account menu">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-fire text-xs font-semibold text-white ring-2 ring-border">{initials(email)}</span>
+      <DropdownMenuTrigger className={cn(pill, "h-9 shrink-0 gap-2 pl-1 pr-2.5")} aria-label="Account menu">
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#2D333D_0%,#181B22_100%)] text-[11px] font-semibold text-white [html.light_&]:border-black/10 [html.light_&]:bg-[linear-gradient(180deg,#2D2620_0%,#1C1712_100%)]">{initials(email)}</span>
         <span className="hidden max-w-[10rem] text-left leading-tight 2xl:block">
           <span className="block truncate text-[13px] font-medium text-foreground">{name}</span>
           <span className="block text-[11px] text-muted-foreground">{role}</span>
@@ -602,11 +602,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="relative min-h-screen" style={{ background: "var(--page)" }}>
         <NorthernLightsCanvas fixed />
         <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
-          <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5 sm:pt-4 lg:px-8 lg:pt-5">
-            <div className="glass liquid-lens relative flex min-w-0 items-center gap-2.5 overflow-visible rounded-[26px] px-3 py-2 shadow-[inset_0_2px_1.5px_rgb(255_255_255/0.68),inset_0_-2px_2px_rgb(255_255_255/0.26),0_18px_48px_-14px_rgb(0_0_0/0.68)] sm:rounded-full sm:px-4 sm:py-2">
-              <span aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent" />
+          <header className="sticky top-0 z-30 px-3 pt-4 pb-2 sm:px-5 lg:px-8">
+            <div className="liquid-bar relative mx-auto flex max-w-[1180px] min-w-0 items-center gap-3 overflow-visible rounded-full border border-white/25 bg-[linear-gradient(180deg,rgb(26_30_36/0.68)_0%,rgb(14_17_22/0.76)_100%)] px-3.5 py-1.5 shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.45),inset_0_-1.5px_2px_rgb(255_255_255/0.12),0_20px_44px_-14px_rgb(0_0_0/0.55)] [html.light_&]:border-white/90 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_254_250/0.78)_0%,rgb(245_239_228/0.72)_100%)] [html.light_&]:shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.98),0_14px_34px_-12px_rgb(28_23_18/0.12)]">
+              <span aria-hidden className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
               <Link to="/" className="press shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
-              <span aria-hidden className="hidden h-5 w-px shrink-0 bg-white/15 lg:block [html.light_&]:bg-black/10" />
 
               <div className="hidden min-w-0 flex-1 justify-center lg:flex">
                 <DraggableNav
@@ -637,19 +636,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 />
               </div>
 
-              <span aria-hidden className="hidden h-5 w-px shrink-0 bg-white/15 lg:block [html.light_&]:bg-black/10" />
               <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-0">
                 <span className="hidden 2xl:inline-flex"><AiPill /></span>
                 {isDemo && <DatasetPill className="hidden shrink-0 md:inline-flex" />}
                 <button onClick={openPalette} aria-label="Search or ask AI" className={cn(pill, "hidden shrink-0 xl:inline-flex")}>
                   <Search className="h-3.5 w-3.5" aria-hidden /><span className="hidden 2xl:inline">Search</span>
-                  <kbd className="rounded-md bg-surface px-1.5 py-px font-sans text-[10.5px] text-muted-foreground">{mac ? "⌘K" : "Ctrl K"}</kbd>
+                  <kbd className="rounded bg-white/10 px-1.5 py-px font-mono text-[10px] text-muted-foreground [html.light_&]:bg-black/[0.06]">{mac ? "⌘K" : "Ctrl K"}</kbd>
                 </button>
-                <button onClick={openPalette} aria-label="Search" className={cn(pill, "w-10 shrink-0 justify-center px-0 xl:hidden")}><Search className="h-4 w-4" /></button>
+                <button onClick={openPalette} aria-label="Search" className={cn(pill, "w-9 shrink-0 justify-center px-0 xl:hidden")}><Search className="h-4 w-4" /></button>
                 <ThemeToggle className="hidden sm:inline-flex" />
-                <BellMenu className={cn(pill, "w-10 shrink-0 justify-center px-0")} />
+                <BellMenu className={cn(pill, "w-9 shrink-0 justify-center px-0")} />
                 <UserMenu onShortcuts={openHelp} />
-                <button onClick={() => setMobile(true)} className={cn(pill, "w-10 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
+                <button onClick={() => setMobile(true)} className={cn(pill, "w-9 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
               </div>
             </div>
             {isDemo && (

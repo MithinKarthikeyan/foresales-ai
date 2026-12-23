@@ -31,66 +31,47 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
-/** Bespoke Liquid Glass obsidian-emerald geometric "F" prism monogram (header and login). */
+/** Sleek obsidian-titanium 3D beveled keycap housing a monochrome ivory geometric "F" prism. */
 export function BrandMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
       <defs>
-        <linearGradient id="fs-shell" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#103824" />
-          <stop offset="48%" stopColor="#0B2618" />
-          <stop offset="100%" stopColor="#05130C" />
+        <linearGradient id="fs-shell" x1="0" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#262B33" />
+          <stop offset="52%" stopColor="#14171D" />
+          <stop offset="100%" stopColor="#0A0C10" />
         </linearGradient>
-        <radialGradient id="fs-caustic" cx="30%" cy="22%" r="72%">
-          <stop offset="0%" stopColor="#34D399" stopOpacity="0.62" />
-          <stop offset="52%" stopColor="#16A34A" stopOpacity="0.24" />
-          <stop offset="100%" stopColor="#05130C" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="fs-rim" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
-          <stop offset="40%" stopColor="#6EE7B7" stopOpacity="0.48" />
-          <stop offset="72%" stopColor="#FDE68A" stopOpacity="0.34" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.65" />
+        <linearGradient id="fs-rim" x1="2" y1="1" x2="38" y2="39" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.58" />
+          <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#D6C7B2" stopOpacity="0.34" />
         </linearGradient>
-        <linearGradient id="fs-blade-top" x1="10" y1="11" x2="31" y2="11" gradientUnits="userSpaceOnUse">
+        <linearGradient id="fs-ivory" x1="12" y1="10" x2="28" y2="30" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="65%" stopColor="#A7F3D0" />
-          <stop offset="100%" stopColor="#34D399" />
-        </linearGradient>
-        <linearGradient id="fs-blade-mid" x1="10" y1="20" x2="27" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-          <stop offset="100%" stopColor="#4ADE80" />
-        </linearGradient>
-        <linearGradient id="fs-spark" x1="27" y1="9" x2="33" y2="15" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FEF08A" />
-          <stop offset="100%" stopColor="#34D399" />
+          <stop offset="100%" stopColor="#E4E4E7" />
         </linearGradient>
       </defs>
-      {/* Sculpted obsidian-emerald glass housing */}
-      <rect x="1.5" y="1.5" width="37" height="37" rx="11.5" fill="url(#fs-shell)" />
-      <rect x="1.5" y="1.5" width="37" height="37" rx="11.5" fill="url(#fs-caustic)" />
-      {/* Curved top liquid glass specular dome */}
-      <path d="M9 3.2 H31 C34.2 3.2 36.8 5.8 36.8 9 V11.5 C30 14.5 10 14.5 3.2 11.5 V9 C3.2 5.8 5.8 3.2 9 3.2 Z" fill="#FFFFFF" fillOpacity="0.14" />
-      <rect x="1.75" y="1.75" width="36.5" height="36.5" rx="11.25" fill="none" stroke="url(#fs-rim)" strokeWidth="1.25" />
+      {/* 3D keycap base with soft inner depth */}
+      <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="url(#fs-shell)" />
+      <path d="M9.5 3 H30.5 C34.1 3 37 5.9 37 9.5 V11.5 C30 13.8 10 13.8 3 11.5 V9.5 C3 5.9 5.9 3 9.5 3 Z" fill="#FFFFFF" fillOpacity="0.09" />
+      <rect x="1.75" y="1.75" width="36.5" height="36.5" rx="10.75" fill="none" stroke="url(#fs-rim)" strokeWidth="1.2" />
 
-      {/* Geometric ascending "F" prism monogram */}
-      {/* Vertical stem + top ascending wing */}
-      <path d="M11.5 29.5 V14.2 C11.5 12.1 13.1 10.5 15.2 10.5 H26.8 L23.8 15 H16.2 V29.5 Z" fill="url(#fs-blade-top)" />
-      {/* Mid forecast crossbar angled upward into a sleek facet */}
-      <path d="M16.2 18.8 H25.6 L22.8 23.1 H16.2 Z" fill="url(#fs-blade-mid)" />
-      {/* Luminous 4-point forecast apex spark */}
-      <path d="M29.4 8.2 L30.4 11.1 L33.3 12.1 L30.4 13.1 L29.4 16 L28.4 13.1 L25.5 12.1 L28.4 11.1 Z" fill="url(#fs-spark)" />
+      {/* Monochrome ivory geometric "F" prism blades */}
+      <path d="M12.2 29.2 V14 C12.2 12.1 13.7 10.6 15.6 10.6 H26.8 L24.2 14.8 H16.8 V29.2 Z" fill="url(#fs-ivory)" />
+      <path d="M16.8 18.7 H24.8 L22.4 22.8 H16.8 Z" fill="url(#fs-ivory)" fillOpacity="0.92" />
+      {/* Subtle refined emerald-champagne apex accent */}
+      <circle cx="28.6" cy="12.7" r="2.1" fill="#10B981" />
     </svg>
   );
 }
 
-/** Brand mark + refined dual-tone wordmark. */
+/** Brand mark + crisp monochrome display wordmark (no tacky dual-color gradients). */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={`group inline-flex items-center gap-2.5 ${className ?? ""}`}>
-      <BrandMark className="h-9 w-9 shrink-0 transition-transform duration-200 group-hover:scale-[1.04]" />
-      <span className="font-display text-[19.5px] font-bold tracking-[-0.036em] text-foreground max-[419px]:sr-only">
-        Fore<span className="bg-gradient-to-r from-[#4ADE80] via-[#34D399] to-[#FBBF24] bg-clip-text text-transparent [html.light_&]:from-[#15803D] [html.light_&]:via-[#16A34A] [html.light_&]:to-[#B45309]">Sales</span>
+      <BrandMark className="h-8 w-8 shrink-0 transition-transform duration-150 group-hover:scale-[1.04]" />
+      <span className="font-display text-[17.5px] font-semibold tracking-[-0.035em] text-foreground max-[419px]:sr-only">
+        ForeSales
       </span>
     </span>
   );

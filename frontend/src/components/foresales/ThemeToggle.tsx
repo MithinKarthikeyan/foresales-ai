@@ -7,11 +7,11 @@ import { cn } from "@/lib/utils";
 type Phase = "idle" | "eclipse";
 
 /**
- * Liquid Glass Eclipse Theme Toggle:
- * - Sculpted translucent capsule track with Sun (left, Warm Cream Light) and Crescent Moon (right, Obsidian Dark).
- * - On toggle (click or drag), the Liquid Glass knob glides to the center, igniting a glowing golden
- *   solar-eclipse ring with a diamond-ring flare while smoothly morphing the entire page & aurora theme,
- *   then settles onto the destination icon with a bouncy bubble spring.
+ * Curved 3D Oval Liquid Glass Eclipse Theme Toggle:
+ * - Deeply curved stadium track (86×40px) in warm smoked titanium (dark) or champagne ivory (light).
+ * - Wide, smoothly curved 3D oval glass dome (42×34px) that glides to center during transition,
+ *   igniting a golden Solar Eclipse corona ring + diamond-ring flare while radially transitioning
+ *   the theme across the viewport, then settles onto Sun or Crescent Moon.
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const prefs = usePrefs();
@@ -45,7 +45,6 @@ export function ThemeToggle({ className }: { className?: string }) {
     setTargetDark(nextDark);
     setPhase("eclipse");
 
-    // Stage 2: At peak eclipse (center), expand circular radial theme transition from toggle center
     const t1 = window.setTimeout(() => {
       const el = btnRef.current;
       const doc = document as Document & {
@@ -74,7 +73,7 @@ export function ThemeToggle({ className }: { className?: string }) {
                   ],
                 },
                 {
-                  duration: 560,
+                  duration: 540,
                   easing: "cubic-bezier(0.22, 1, 0.36, 1)",
                   pseudoElement: "::view-transition-new(root)",
                 },
@@ -87,18 +86,17 @@ export function ThemeToggle({ className }: { className?: string }) {
       } else {
         setPrefs({ theme: nextTheme });
       }
-    }, 230);
+    }, 220);
 
-    // Stage 3: Settle glass bubble onto destination Sun / Moon
     const t2 = window.setTimeout(() => {
       setPhase("idle");
-    }, 520);
+    }, 500);
 
     timers.current = [t1, t2];
   };
 
-  // Horizontal knob position inside 76px track (34px knob, 3px inset -> left=3, center=21, right=39)
-  const knobX = phase === "eclipse" ? 21 : targetDark ? 39 : 3;
+  // Track: 86px wide, 3px pad -> 80px inner; oval dome: 42px wide (left=3, center=22, right=41)
+  const knobX = phase === "eclipse" ? 22 : targetDark ? 41 : 3;
 
   return (
     <button
@@ -110,20 +108,22 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
       onClick={() => triggerTheme(!isDark)}
       className={cn(
-        "press glass-well liquid-lens relative inline-flex h-10 w-[76px] shrink-0 cursor-pointer items-center rounded-full p-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "press relative inline-flex h-10 w-[86px] shrink-0 cursor-pointer items-center rounded-full border p-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "border-white/25 bg-white/[0.06] shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.35),inset_0_-1.5px_2px_rgb(0_0_0/0.35)]",
+        "[html.light_&]:border-white/90 [html.light_&]:bg-black/[0.045] [html.light_&]:shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.95),0_2px_8px_rgb(0_0_0/0.06)]",
         className,
       )}
     >
-      {/* Subtle track inner rim glow during eclipse */}
+      {/* Subtle warm golden ambient glow inside track during eclipse peak */}
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 rounded-full transition-opacity duration-300",
+          "pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200",
           phase === "eclipse" ? "opacity-100" : "opacity-0",
         )}
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgb(253 224 138 / 0.28) 0%, transparent 72%)",
+            "radial-gradient(ellipse at 50% 50%, rgb(253 224 138 / 0.28) 0%, transparent 72%)",
         }}
       />
 
@@ -131,12 +131,12 @@ export function ThemeToggle({ className }: { className?: string }) {
       <span
         aria-hidden
         className={cn(
-          "relative z-10 grid h-8 w-8 place-items-center transition-all duration-300",
+          "relative z-10 grid h-8 w-[38px] place-items-center transition-[opacity,transform,color] duration-200",
           phase === "eclipse"
             ? "scale-75 opacity-0"
             : !targetDark
-              ? "scale-100 text-[#231C14] opacity-100"
-              : "scale-90 text-white/55 opacity-75",
+              ? "scale-100 text-[#1C1712] opacity-100"
+              : "scale-95 text-white/55 opacity-80",
         )}
       >
         <svg viewBox="0 0 24 24" className="h-[15px] w-[15px]" fill="none">
@@ -161,12 +161,12 @@ export function ThemeToggle({ className }: { className?: string }) {
       <span
         aria-hidden
         className={cn(
-          "relative z-10 ml-auto grid h-8 w-8 place-items-center transition-all duration-300",
+          "relative z-10 ml-auto grid h-8 w-[38px] place-items-center transition-[opacity,transform,color] duration-200",
           phase === "eclipse"
             ? "scale-75 opacity-0"
             : targetDark
-              ? "scale-100 text-white opacity-100 drop-shadow-[0_0_8px_rgb(255_255_255/0.65)]"
-              : "scale-90 text-[#45392D]/65 opacity-75",
+              ? "scale-100 text-white opacity-100 drop-shadow-[0_0_6px_rgb(255_255_255/0.45)]"
+              : "scale-95 text-[#45392D]/60 opacity-75",
         )}
       >
         <svg viewBox="0 0 24 24" className="h-[15px] w-[15px]" fill="none">
@@ -181,42 +181,39 @@ export function ThemeToggle({ className }: { className?: string }) {
         </svg>
       </span>
 
-      {/* Floating 3D Liquid Glass bubble knob with centered Golden Eclipse ring */}
+      {/* Wide curved 3D oval Liquid Glass dome knob */}
       <motion.span
         aria-hidden
         animate={{
           x: knobX,
-          scaleX: phase === "eclipse" ? 1.12 : 1,
+          scaleX: phase === "eclipse" ? 1.08 : 1,
           scaleY: phase === "eclipse" ? 0.96 : 1,
         }}
         transition={motionOk ? BUBBLE_SPRING : { duration: 0 }}
         className={cn(
-          "liquid-lens pointer-events-none absolute top-[3px] left-0 z-20 grid h-[34px] w-[34px] place-items-center overflow-hidden rounded-full border transition-colors duration-300",
+          "liquid-lens pointer-events-none absolute top-[3px] left-0 z-20 grid h-[34px] w-[42px] place-items-center overflow-hidden rounded-full border transition-colors duration-200",
           phase === "eclipse"
-            ? "border-[#FDE68A]/75 bg-[radial-gradient(circle_at_50%_50%,rgb(8_10_9/0.86)_0%,rgb(20_16_10/0.62)_62%,rgb(253_224_138/0.24)_100%)] shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.75),inset_0_-2px_4px_rgb(253_224_138/0.62),0_0_20px_rgb(253_224_138/0.45)]"
+            ? "border-[#FDE68A]/75 bg-[radial-gradient(ellipse_at_50%_50%,rgb(12_11_10/0.86)_0%,rgb(26_22_16/0.58)_62%,rgb(253_224_138/0.24)_100%)] shadow-[inset_0_2px_3px_rgb(255_255_255/0.78),inset_0_-2px_4px_rgb(253_224_138/0.55),0_0_18px_rgb(253_224_138/0.40)]"
             : targetDark
-              ? "border-white/60 bg-[linear-gradient(180deg,rgb(255_255_255/0.24)_0%,rgb(255_255_255/0.06)_52%,rgb(255_255_255/0.16)_100%)] shadow-[inset_0_2px_2px_rgb(255_255_255/0.82),inset_0_-2px_3px_rgb(255_255_255/0.35),0_4px_14px_rgb(0_0_0/0.45)]"
-              : "border-white/95 bg-[linear-gradient(180deg,rgb(255_255_255/0.72)_0%,rgb(255_252_246/0.26)_55%,rgb(255_255_255/0.58)_100%)] shadow-[inset_0_2px_2px_rgb(255_255_255/0.98),inset_0_-2px_3px_rgb(160_130_95/0.24),0_4px_14px_rgb(45_32_18/0.16)]",
+              ? "border-white/55 bg-[linear-gradient(180deg,rgb(255_255_255/0.24)_0%,rgb(255_255_255/0.06)_52%,rgb(255_255_255/0.16)_100%)] shadow-[inset_0_2px_3px_rgb(255_255_255/0.85),inset_0_-2px_4px_rgb(255_255_255/0.35),0_4px_14px_rgb(0_0_0/0.42)]"
+              : "border-white/95 bg-[linear-gradient(180deg,rgb(255_255_255/0.82)_0%,rgb(250_245_236/0.42)_58%,rgb(255_255_255/0.68)_100%)] shadow-[inset_0_2px_3px_rgb(255_255_255/0.98),inset_0_-2px_4px_rgb(160_130_95/0.22),0_4px_12px_rgb(45_32_18/0.14)]",
         )}
       >
-        {/* Top curved glass meniscus reflection */}
-        <span className="pointer-events-none absolute inset-x-1.5 top-0.5 h-[42%] rounded-full bg-gradient-to-b from-white/50 to-transparent" />
+        {/* Top curved convex glass specular arc */}
+        <span className="pointer-events-none absolute inset-x-2 top-[2px] h-[44%] rounded-full bg-gradient-to-b from-white/55 to-transparent" />
 
-        {/* Solar Eclipse Golden Corona Ring + Diamond-Ring Flare (mid-transition) */}
+        {/* Solar Eclipse Golden Corona Ring + Diamond-Ring Flare */}
         <AnimatePresence>
           {phase === "eclipse" && (
             <motion.span
               key="eclipse-ring"
-              initial={{ scale: 0.45, opacity: 0, rotate: -30 }}
+              initial={{ scale: 0.45, opacity: 0, rotate: -25 }}
               animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              exit={{ scale: 0.55, opacity: 0, rotate: 25 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="relative grid h-[17px] w-[17px] place-items-center rounded-full bg-[#060706] ring-[1.6px] ring-[#FDE68A] shadow-[0_0_10px_rgb(253_224_138/0.95),inset_0_0_4px_rgb(253_224_138/0.55)]"
+              exit={{ scale: 0.55, opacity: 0, rotate: 20 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative grid h-[17px] w-[17px] place-items-center rounded-full bg-[#090A0D] ring-[1.6px] ring-[#FDE68A] shadow-[0_0_10px_rgb(253_224_138/0.92),inset_0_0_4px_rgb(253_224_138/0.52)]"
             >
-              {/* Diamond-ring pinpoint flare on upper-right eclipse rim */}
-              <span
-                className="absolute -right-[2px] -top-[1px] h-[5px] w-[5px] rounded-full bg-white shadow-[0_0_8px_2px_rgb(255_250_220/0.98),0_0_14px_3px_rgb(251_191_36/0.85)]"
-              />
+              <span className="absolute -right-[2px] -top-[1px] h-[5px] w-[5px] rounded-full bg-white shadow-[0_0_8px_2px_rgb(255_250_220/0.98),0_0_12px_3px_rgb(251_191_36/0.82)]" />
             </motion.span>
           )}
         </AnimatePresence>

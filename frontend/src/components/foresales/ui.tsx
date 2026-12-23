@@ -94,15 +94,24 @@ export function SearchPill({ value, onChange, placeholder, className, inputRef }
     <div className={cn("relative", className)}>
       <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
       <input ref={inputRef} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
-        className="glass-pill h-10 w-full rounded-full pl-10 pr-9 text-[13.5px] outline-none transition-all placeholder:text-muted-foreground focus:border-[var(--glass-border-strong)] focus:bg-[var(--glass-pill-hover)] focus:shadow-[0_0_0_4px_rgb(34_197_94/0.16)]" />
+        className="glass-pill h-10 w-full rounded-full pl-10 pr-9 text-[13.5px] outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-muted-foreground focus:border-[var(--glass-border-strong)] focus:bg-[var(--glass-pill-hover)] focus:shadow-[0_0_0_4px_rgb(16_185_129/0.16)]" />
       {value && <button type="button" onClick={() => onChange("")} className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent" aria-label="Clear search"><X className="h-3.5 w-3.5" /></button>}
     </div>
   );
 }
 
-/** Small rounded glass square holding an icon (KPI cards, list rows). */
+/** Small rounded 3D beveled keycap holding an icon (floats in Z-space inside `.card-lift`). */
 export function IconChip({ icon: Icon, className }: { icon: React.ElementType; className?: string }) {
-  return <span className={cn("glass-well grid h-10 w-10 shrink-0 place-items-center rounded-xl text-ember", className)}><Icon className="h-[18px] w-[18px]" aria-hidden /></span>;
+  return (
+    <span
+      className={cn(
+        "icon-3d grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-[linear-gradient(180deg,rgb(255_255_255/0.10)_0%,rgb(255_255_255/0.02)_100%)] text-ember shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.32),inset_0_-1px_0_rgb(0_0_0/0.28),0_6px_14px_-4px_rgb(0_0_0/0.35)] [html.light_&]:border-white/90 [html.light_&]:bg-[linear-gradient(180deg,#FFFFFF_0%,#F2ECE0_100%)] [html.light_&]:shadow-[inset_0_1.5px_0_#FFFFFF,0_6px_14px_-6px_rgb(28_23_18/0.16)]",
+        className,
+      )}
+    >
+      <Icon className="h-[18px] w-[18px]" aria-hidden />
+    </span>
+  );
 }
 
 export type Tone = "info" | "danger" | "warn" | "ok" | "neutral";
@@ -198,7 +207,7 @@ export function Empty({ label = "No data returned", className }: { label?: strin
 
 export function FireButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/30 bg-fire px-5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
+    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/25 bg-fire px-5 text-sm font-semibold text-white transition-[transform,filter,opacity,box-shadow] duration-150 hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
       {children}
     </button>
   );
@@ -270,7 +279,7 @@ export function DataTable<R extends Record<string, unknown>>({ rows, columns, pa
           {searchable && (
             <div className="relative flex-1 min-w-48">
               <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="glass-well h-10 w-full rounded-full pl-9 pr-3 text-sm outline-none transition-all placeholder:text-muted-foreground focus:border-[var(--glass-border-strong)] focus:shadow-[0_0_0_4px_rgb(34_197_94/0.14)]" />
+              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="glass-well h-10 w-full rounded-full pl-9 pr-3 text-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus:border-[var(--glass-border-strong)] focus:shadow-[0_0_0_4px_rgb(16_185_129/0.14)]" />
             </div>
           )}
           {toolbar}

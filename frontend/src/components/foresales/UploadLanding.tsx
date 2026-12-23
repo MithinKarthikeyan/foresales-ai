@@ -77,8 +77,8 @@ export function UploadLanding() {
   const busy = upload.isPending;
 
   return (
-    <div className="space-y-10 pb-8">
-      <section ref={heroRef} className="hero-scrim mx-auto max-w-3xl pb-6 pt-10 text-center md:pb-8 md:pt-14">
+    <div className="space-y-10 pb-10">
+      <section ref={heroRef} className="mx-auto max-w-3xl pb-4 pt-8 text-center md:pb-6 md:pt-12">
         <div className="glass-pill mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-medium text-foreground/90">
           <ShieldCheck className="h-3.5 w-3.5 text-ember" aria-hidden />
           Private to this browser session · CSV, XLSX &amp; XLS
