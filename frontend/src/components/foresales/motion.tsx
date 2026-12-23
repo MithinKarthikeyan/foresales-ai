@@ -4,6 +4,7 @@ import { usePrefs } from "@/lib/prefs";
 
 /** Silky spring & cubic-bezier presets (GPU-composited transform/opacity only). */
 export const PILL_SPRING = { type: "spring", stiffness: 410, damping: 33, mass: 0.76 } as const;
+export const BUBBLE_SPRING = { type: "spring", stiffness: 360, damping: 22, mass: 0.88 } as const;
 export const HOVER_SPRING = { type: "spring", stiffness: 360, damping: 26, mass: 0.7 } as const;
 export const SOFT_SPRING = { type: "spring", stiffness: 220, damping: 28, mass: 0.88 } as const;
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;

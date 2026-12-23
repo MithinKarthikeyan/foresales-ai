@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { LayoutGroup, motion } from "motion/react";
+import { animate, motion, useMotionValue, useSpring, useTransform, useVelocity } from "motion/react";
 import {
   BarChart3, Bot, Boxes, ChevronDown, Database, FileDown, Gauge, LayoutDashboard, Map, Menu, Package, Search, Settings, ShoppingBag,
   TrendingUp, BrainCircuit, FileText, LogOut, Moon, Sun, ShieldCheck, MessageSquareText, Sparkles, Table2, UploadCloud, Keyboard,
@@ -19,7 +19,7 @@ import { CommandPalette } from "./CommandPalette";
 import { BellMenu } from "./Alerts";
 import { setPrefs, usePrefs, type DatasetKey } from "@/lib/prefs";
 import { HeroCtx } from "./hero";
-import { PILL_SPRING, useMotionOk } from "./motion";
+import { BUBBLE_SPRING, useMotionOk } from "./motion";
 import { NorthernLightsCanvas } from "./NorthernLightsCanvas";
 import { threadCount } from "@/lib/threads";
 
@@ -87,44 +87,207 @@ function useMe() {
 const pill = "press glass-pill inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] text-foreground transition-colors hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)]";
 const countBadge = "num rounded-full px-1.5 py-px font-mono text-[11px] font-medium";
 
-function NavPill({ motionOk }: { motionOk: boolean }) {
-  return (
-    <motion.span layoutId="nav-pill" aria-hidden
-      className="absolute inset-0 -z-10 rounded-full bg-fire"
-      transition={motionOk ? PILL_SPRING : { duration: 0 }} />
-  );
-}
-
-function DraggableNav({ children, path }: { children: ReactNode; path: string }) {
+function DraggableNav({ path, motionOk, renderItems }: {
+  path: string;
+  motionOk: boolean;
+  renderItems: (opts: { bubbleReady: boolean; hoverTarget: string | null }) => ReactNode;
+}) {
   const ref = useRef<HTMLElement>(null);
-  const drag = useRef({ active: false, startX: 0, startScroll: 0, moved: false });
+  const navigate = useNavigate();
+  const [bubbleReady, setBubbleReady] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [hoverTarget, setHoverTarget] = useState<string | null>(null);
+
+  const x = useMotionValue(0);
+  const w = useMotionValue(0);
+  const vx = useVelocity(x);
+  const rawScaleX = useTransform(vx, [-1100, 0, 1100], [1.1, 1, 1.1]);
+  const rawScaleY = useTransform(vx, [-1100, 0, 1100], [0.91, 1, 0.91]);
+  const scaleX = useSpring(rawScaleX, { stiffness: 460, damping: 28 });
+  const scaleY = useSpring(rawScaleY, { stiffness: 460, damping: 28 });
+
+  const drag = useRef({
+    active: false,
+    moved: false,
+    suppressClick: false,
+    startX: 0,
+    grabOffset: 0,
+    pointerId: -1,
+  });
+
+  const getItems = useCallback(() => {
+    const el = ref.current;
+    if (!el) return [];
+    return Array.from(el.querySelectorAll<HTMLElement>('[data-nav-item="true"]'));
+  }, []);
+
+  const syncToActive = useCallback((instant = false) => {
+    const el = ref.current;
+    if (!el || drag.current.active) return;
+    const activeEl = el.querySelector<HTMLElement>('[aria-current="page"], [data-nav-active="true"]');
+    if (!activeEl || activeEl.offsetWidth === 0) return;
+
+    const targetLeft = activeEl.offsetLeft;
+    const targetWidth = activeEl.offsetWidth;
+    if (!bubbleReady || instant || !motionOk) {
+      x.set(targetLeft);
+      w.set(targetWidth);
+      setBubbleReady(true);
+    } else {
+      animate(x, targetLeft, BUBBLE_SPRING);
+      animate(w, targetWidth, BUBBLE_SPRING);
+    }
+    activeEl.scrollIntoView?.({ behavior: "smooth", inline: "nearest", block: "nearest" });
+  }, [bubbleReady, motionOk, w, x]);
+
+  useEffect(() => {
+    syncToActive(false);
+  }, [path, syncToActive]);
 
   useEffect(() => {
     const el = ref.current;
-    const active = el?.querySelector<HTMLElement>('[aria-current="page"]');
-    active?.scrollIntoView?.({ behavior: "smooth", inline: "nearest", block: "nearest" });
-  }, [path]);
+    if (!el) return;
+    syncToActive(true);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => syncToActive(true)) : null;
+    ro?.observe(el);
+    let cancelled = false;
+    document.fonts?.ready?.then(() => { if (!cancelled) syncToActive(true); });
+    return () => {
+      cancelled = true;
+      ro?.disconnect();
+    };
+  }, [syncToActive]);
+
+  const interpolateWidth = (items: HTMLElement[], center: number) => {
+    if (items.length === 0) return w.get();
+    const centers = items.map((it) => it.offsetLeft + it.offsetWidth / 2);
+    if (center <= centers[0]!) return items[0]!.offsetWidth;
+    const last = items.length - 1;
+    if (center >= centers[last]!) return items[last]!.offsetWidth;
+    for (let i = 0; i < last; i++) {
+      const c0 = centers[i]!;
+      const c1 = centers[i + 1]!;
+      if (center >= c0 && center <= c1) {
+        const t = c1 === c0 ? 0 : (center - c0) / (c1 - c0);
+        return items[i]!.offsetWidth * (1 - t) + items[i + 1]!.offsetWidth * t;
+      }
+    }
+    return w.get();
+  };
+
+  const findNearest = (items: HTMLElement[], center: number) => {
+    let best = items[0];
+    let bestDist = Infinity;
+    for (const it of items) {
+      const c = it.offsetLeft + it.offsetWidth / 2;
+      const dist = Math.abs(center - c);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = it;
+      }
+    }
+    return best;
+  };
+
+  const targetKey = (it?: HTMLElement) => it?.dataset["navTo"] ?? (it?.dataset["navMore"] ? "__more__" : null);
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 || e.pointerType === "touch") return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     const el = ref.current;
     if (!el) return;
-    drag.current = { active: true, startX: e.clientX, startScroll: el.scrollLeft, moved: false };
+    const rect = el.getBoundingClientRect();
+    const localX = e.clientX - rect.left + el.scrollLeft;
+    const curX = x.get();
+    const curW = w.get();
+    const insideBubble = localX >= curX && localX <= curX + curW;
+    drag.current = {
+      active: true,
+      moved: false,
+      suppressClick: false,
+      startX: e.clientX,
+      grabOffset: insideBubble ? localX - curX : curW / 2,
+      pointerId: e.pointerId,
+    };
   };
+
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const d = drag.current;
     const el = ref.current;
     if (!d.active || !el) return;
     const dx = e.clientX - d.startX;
-    if (Math.abs(dx) > 6) d.moved = true;
-    if (d.moved) el.scrollLeft = d.startScroll - dx;
+    if (!d.moved) {
+      if (Math.abs(dx) <= 4) return;
+      d.moved = true;
+      setDragging(true);
+      try { el.setPointerCapture(d.pointerId); } catch {}
+    }
+
+    const items = getItems();
+    if (items.length === 0) return;
+    const rect = el.getBoundingClientRect();
+    const localX = e.clientX - rect.left + el.scrollLeft;
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
+    const curW = w.get() || first.offsetWidth;
+    const minLeft = first.offsetLeft;
+    const maxLeft = last.offsetLeft + last.offsetWidth - curW;
+    const nextLeft = Math.max(minLeft, Math.min(maxLeft, localX - d.grabOffset));
+    const center = nextLeft + curW / 2;
+    const nextWidth = interpolateWidth(items, center);
+    const clampedLeft = Math.max(minLeft, Math.min(last.offsetLeft + last.offsetWidth - nextWidth, localX - (d.grabOffset * nextWidth) / Math.max(1, curW)));
+
+    x.set(clampedLeft);
+    w.set(nextWidth);
+    const nearest = findNearest(items, clampedLeft + nextWidth / 2);
+    setHoverTarget(targetKey(nearest));
   };
-  const stopDrag = () => { drag.current.active = false; };
+
+  const finishDrag = () => {
+    const d = drag.current;
+    if (!d.active) return;
+    d.active = false;
+    const wasMoved = d.moved;
+    d.moved = false;
+    setDragging(false);
+    setHoverTarget(null);
+
+    const el = ref.current;
+    if (el) {
+      try { if (el.hasPointerCapture(d.pointerId)) el.releasePointerCapture(d.pointerId); } catch {}
+    }
+    if (!wasMoved) return;
+
+    d.suppressClick = true;
+    window.setTimeout(() => { d.suppressClick = false; }, 60);
+
+    const items = getItems();
+    if (items.length === 0) return;
+    const lookahead = Math.max(-44, Math.min(44, vx.get() * 0.04));
+    const center = x.get() + w.get() / 2 + lookahead;
+    const target = findNearest(items, center);
+    if (!target) return;
+
+    if (motionOk) {
+      animate(x, target.offsetLeft, BUBBLE_SPRING);
+      animate(w, target.offsetWidth, BUBBLE_SPRING);
+    } else {
+      x.set(target.offsetLeft);
+      w.set(target.offsetWidth);
+    }
+
+    const to = target.dataset["navTo"];
+    if (to) {
+      if (!isActive(to, path)) void navigate({ to });
+    } else if (target.dataset["navMore"]) {
+      target.click();
+    }
+  };
+
   const onClickCapture = (e: React.MouseEvent<HTMLElement>) => {
-    if (drag.current.moved) {
+    if (drag.current.suppressClick) {
       e.preventDefault();
       e.stopPropagation();
-      drag.current.moved = false;
+      drag.current.suppressClick = false;
     }
   };
 
@@ -134,40 +297,97 @@ function DraggableNav({ children, path }: { children: ReactNode; path: string })
       aria-label="Main"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
-      onPointerUp={stopDrag}
-      onPointerLeave={stopDrag}
-      onPointerCancel={stopDrag}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
       onClickCapture={onClickCapture}
-      className="glass-well no-scrollbar hidden min-w-0 cursor-grab select-none items-center gap-0.5 overflow-x-auto rounded-full p-1 active:cursor-grabbing lg:flex"
+      style={{ touchAction: "pan-y" }}
+      className={cn(
+        "glass-well no-scrollbar relative hidden min-w-0 select-none items-center gap-0.5 overflow-x-auto overflow-y-hidden rounded-full p-1 lg:flex",
+        dragging ? "cursor-grabbing" : "cursor-grab",
+      )}
     >
-      {children}
+      {bubbleReady && (
+        <motion.span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute top-1 bottom-1 left-0 z-0 overflow-hidden rounded-full bg-fire transition-shadow duration-200",
+            dragging
+              ? "shadow-[inset_0_2px_0_rgb(255_255_255/0.62),inset_0_-1.5px_0_rgb(0_0_0/0.25),0_10px_28px_-4px_rgb(34_197_94/0.68)]"
+              : "shadow-[inset_0_1.5px_0_rgb(255_255_255/0.46),inset_0_-1.5px_0_rgb(0_0_0/0.20),0_4px_16px_-2px_rgb(34_197_94/0.46)]",
+          )}
+          style={{
+            x,
+            width: w,
+            scaleX: motionOk ? scaleX : 1,
+            scaleY: motionOk ? scaleY : 1,
+            scale: dragging ? 1.05 : 1,
+            transformOrigin: "center center",
+          }}
+        >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-2 top-0.5 h-[42%] rounded-full bg-gradient-to-b from-white/35 to-transparent"
+          />
+        </motion.span>
+      )}
+      {renderItems({ bubbleReady, hoverTarget })}
     </nav>
   );
 }
 
-function Tab({ item, path, badge, motionOk }: { item: Item; path: string; badge?: string | number | undefined; motionOk: boolean }) {
+function Tab({ item, path, badge, bubbleReady, hovered }: {
+  item: Item;
+  path: string;
+  badge?: string | number | undefined;
+  bubbleReady: boolean;
+  hovered: boolean;
+}) {
   const active = isActive(item.to, path);
+  const lit = hovered || active;
   return (
-    <Link to={item.to} aria-current={active ? "page" : undefined}
-      className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium transition-colors xl:gap-1.5 xl:px-3.5 xl:text-[13.5px] 2xl:px-4",
-        active ? "text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground")}>
-      {active && <NavPill motionOk={motionOk} />}
+    <Link
+      to={item.to}
+      aria-current={active ? "page" : undefined}
+      data-nav-item="true"
+      data-nav-to={item.to}
+      className={cn(
+        "press relative z-10 inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium transition-colors xl:gap-1.5 xl:px-3.5 xl:text-[13.5px] 2xl:px-4",
+        lit ? "text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+        active && !bubbleReady && "bg-fire",
+        active && "cursor-grab active:cursor-grabbing",
+      )}
+    >
       {item.label}
-      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", active ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
+      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", lit ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
     </Link>
   );
 }
 
-function MenuTab({ label, groups, path, badge, motionOk }: { label: string; groups: { title?: string; items: Item[] }[]; path: string; badge?: number | undefined; motionOk: boolean }) {
+function MenuTab({ label, groups, path, badge, bubbleReady, hovered }: {
+  label: string;
+  groups: { title?: string; items: Item[] }[];
+  path: string;
+  badge?: number | undefined;
+  bubbleReady: boolean;
+  hovered: boolean;
+}) {
   const active = groups.some((g) => g.items.some((i) => isActive(i.to, path)));
   const current = groups.flatMap((g) => g.items).find((i) => isActive(i.to, path));
+  const lit = hovered || active;
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger className={cn("press relative isolate inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
-        active ? "text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground")}>
-        {active && <NavPill motionOk={motionOk} />}
+      <DropdownMenuTrigger
+        data-nav-item="true"
+        data-nav-more="true"
+        data-nav-active={active ? "true" : undefined}
+        className={cn(
+          "press relative z-10 inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
+          lit ? "text-white" : "text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent data-[state=open]:text-foreground",
+          active && !bubbleReady && "bg-fire",
+        )}
+      >
         {current ? current.label : label}
-        {badge != null && badge > 0 && <span className={cn(countBadge, active ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
+        {badge != null && badge > 0 && <span className={cn(countBadge, lit ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
         <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={12} className="glass-popover max-h-[70vh] w-[328px] overflow-y-auto rounded-[22px] p-1.5">
@@ -377,13 +597,32 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="glass flex min-w-0 items-center gap-2 rounded-[24px] px-2.5 py-2 sm:px-3.5">
               <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
-              <LayoutGroup id="main-nav">
-                <DraggableNav path={path}>
-                  {TABS.map((t) => <Tab key={t.to} item={t} path={path} badge={badges[t.to]} motionOk={motionOk} />)}
-                  <MenuTab label="More" path={path} motionOk={motionOk} badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
-                    groups={[{ title: "Your data", items: YOUR_DATA }, { title: "Sample (Demo)", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]} />
-                </DraggableNav>
-              </LayoutGroup>
+              <DraggableNav
+                path={path}
+                motionOk={motionOk}
+                renderItems={({ bubbleReady, hoverTarget }) => (
+                  <>
+                    {TABS.map((t) => (
+                      <Tab
+                        key={t.to}
+                        item={t}
+                        path={path}
+                        badge={badges[t.to]}
+                        bubbleReady={bubbleReady}
+                        hovered={hoverTarget === t.to}
+                      />
+                    ))}
+                    <MenuTab
+                      label="More"
+                      path={path}
+                      bubbleReady={bubbleReady}
+                      hovered={hoverTarget === "__more__"}
+                      badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
+                      groups={[{ title: "Your data", items: YOUR_DATA }, { title: "Sample (Demo)", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]}
+                    />
+                  </>
+                )}
+              />
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
                 <span className="hidden 2xl:inline-flex"><AiPill /></span>
