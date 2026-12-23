@@ -83,8 +83,8 @@
   --surface: rgb(243 235 220 / 0.36);
   --foreground: #231C14;
   --ink: #231C14;
-  --card: rgb(255 253 248 / 0.20);
-  --card-gradient: linear-gradient(155deg, rgb(255 255 255 / 0.54) 0%, rgb(255 252 245 / 0.10) 44%, rgb(255 255 255 / 0.36) 100%);
+  --card: rgb(255 253 248 / 0.22);
+  --card-gradient: linear-gradient(180deg, rgb(255 255 255 / 0.66) 0%, rgb(255 252 245 / 0.16) 24%, rgb(255 252 245 / 0.08) 72%, rgb(255 255 255 / 0.44) 100%);
   --card-foreground: #231C14;
   --popover: rgb(252 248 239 / 0.78);
   --popover-foreground: #231C14;
@@ -195,8 +195,8 @@ html.dark, .dark {
   --surface: rgb(10 15 12 / 0.34);
   --foreground: #F4F8F5;
   --ink: #F4F8F5;
-  --card: rgb(10 16 12 / 0.16);
-  --card-gradient: linear-gradient(155deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.018) 38%, rgb(0 0 0 / 0.06) 72%, rgb(255 255 255 / 0.08) 100%);
+  --card: rgb(10 16 12 / 0.15);
+  --card-gradient: linear-gradient(180deg, rgb(255 255 255 / 0.20) 0%, rgb(255 255 255 / 0.03) 20%, rgb(0 0 0 / 0.05) 70%, rgb(255 255 255 / 0.12) 100%);
   --card-foreground: #F4F8F5;
   --popover: rgb(8 13 10 / 0.68);
   --popover-foreground: #F4F8F5;
@@ -279,11 +279,13 @@ html.dark, .dark {
   --gradient-cta: linear-gradient(180deg, #FFFFFF 0%, #E7EEE9 100%);
   --cta-fg: #050907;
   --shadow-card:
-    inset 0 1.5px 1px 0 rgb(255 255 255 / 0.52),
-    inset 0 -1.5px 2px 0 rgb(255 255 255 / 0.20),
-    inset 0 8px 22px 0 rgb(255 255 255 / 0.07),
-    inset 0 -10px 24px 0 rgb(0 0 0 / 0.20),
-    0 14px 36px -12px rgb(0 0 0 / 0.68);
+    inset 0 2px 1.5px 0 rgb(255 255 255 / 0.64),
+    inset 0 -2px 2px 0 rgb(255 255 255 / 0.26),
+    inset 1.5px 0 3px 0 rgb(255 255 255 / 0.16),
+    inset -1.5px 0 3px 0 rgb(255 255 255 / 0.16),
+    inset 0 10px 26px 0 rgb(255 255 255 / 0.08),
+    inset 0 -10px 24px 0 rgb(0 0 0 / 0.18),
+    0 16px 40px -12px rgb(0 0 0 / 0.68);
   --shadow-lift:
     inset 0 1px 0 0 rgb(255 255 255 / 0.26),
     0 0 0 1px rgb(74 222 128 / 0.34),
@@ -349,19 +351,35 @@ html.light .glass-frame {
 
 /* Real optical Liquid Glass edge refraction on Chromium browsers */
 html.has-liquid-refract .glass {
-  backdrop-filter: url(#liquid-glass-refract) blur(2.5px) saturate(205%) contrast(106%) brightness(1.05);
+  backdrop-filter: url(#liquid-glass-refract) blur(3px) saturate(220%) contrast(108%) brightness(1.06);
 }
 html.has-liquid-refract .glass-pill,
 html.has-liquid-refract .liquid-lens {
-  backdrop-filter: url(#liquid-pill-refract) blur(1.5px) saturate(210%) contrast(106%) brightness(1.06);
+  backdrop-filter: url(#liquid-pill-refract) blur(1.5px) saturate(225%) contrast(108%) brightness(1.07);
 }
 
-/* Cursor-proximity specular border spotlight (::before) and soft glass refraction sheen (::after).
+/* Prismatic Liquid Glass specular rim + cursor-proximity spotlight (::before) and soft refraction sheen (::after).
    Uses :where() (zero specificity) so absolute/fixed/sticky utilities always win if ever combined. */
 :where(.glass, .glass-frame, .glass-pill) {
   position: relative;
 }
-:where(.glass, .glass-frame, .glass-pill)::before {
+:where(.glass, .glass-pill)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: var(--proximity-rim), linear-gradient(135deg, rgb(255 255 255 / 0.72) 0%, rgb(134 239 172 / 0.26) 30%, rgb(255 255 255 / 0.10) 54%, rgb(253 230 138 / 0.24) 78%, rgb(255 255 255 / 0.58) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: calc(0.45 + var(--mp, 0) * 0.55);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.18s ease-out;
+}
+:where(.glass-frame)::before {
   content: "";
   position: absolute;
   inset: 0;

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * magnifies the background around the perimeter of every glass card, pill, and bar
  * while keeping the center crisp and readable.
  */
-function buildLensMapDataUrl(size = 128): string | null {
+function buildLensMapDataUrl(size = 128, inner = 0.88): string | null {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -21,7 +21,6 @@ function buildLensMapDataUrl(size = 128): string | null {
 
   const img = ctx.createImageData(size, size);
   const data = img.data;
-  const inner = 0.72;
   const rim = 1 - inner;
 
   for (let y = 0; y < size; y++) {
@@ -58,7 +57,7 @@ function buildLensMapDataUrl(size = 128): string | null {
 }
 
 export function LiquidGlassDefs() {
-  const [mapUrl, setMapUrl] = useState<string | null>(null);
+  const [maps, setMaps] = useState<{ card: string; pill: string } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof navigator === "undefined") return;
@@ -67,16 +66,17 @@ export function LiquidGlassDefs() {
     const supportsBackdrop = typeof CSS !== "undefined" && CSS.supports?.("backdrop-filter", "blur(1px)");
     if (!isChromium || !supportsBackdrop) return;
 
-    const url = buildLensMapDataUrl(128);
-    if (!url) return;
-    setMapUrl(url);
+    const card = buildLensMapDataUrl(128, 0.89);
+    const pill = buildLensMapDataUrl(128, 0.76);
+    if (!card || !pill) return;
+    setMaps({ card, pill });
     document.documentElement.classList.add("has-liquid-refract");
     return () => {
       document.documentElement.classList.remove("has-liquid-refract");
     };
   }, []);
 
-  if (!mapUrl) return null;
+  if (!maps) return null;
 
   return (
     <svg
@@ -86,23 +86,23 @@ export function LiquidGlassDefs() {
     >
       <defs>
         <filter id="liquid-glass-refract" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
-          <feImage href={mapUrl} result="lensMap" preserveAspectRatio="none" />
+          <feImage href={maps.card} result="lensMap" preserveAspectRatio="none" />
           <feDisplacementMap
             in="SourceGraphic"
             in2="lensMap"
-            scale="26"
+            scale="20"
             xChannelSelector="R"
             yChannelSelector="G"
             result="refracted"
           />
-          <feGaussianBlur in="refracted" stdDeviation="0.5" result="soft" />
+          <feGaussianBlur in="refracted" stdDeviation="0.4" result="soft" />
         </filter>
         <filter id="liquid-pill-refract" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
-          <feImage href={mapUrl} result="lensMap" preserveAspectRatio="none" />
+          <feImage href={maps.pill} result="lensMap" preserveAspectRatio="none" />
           <feDisplacementMap
             in="SourceGraphic"
             in2="lensMap"
-            scale="18"
+            scale="22"
             xChannelSelector="R"
             yChannelSelector="G"
             result="refracted"
