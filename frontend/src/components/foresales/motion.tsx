@@ -6,8 +6,8 @@ import { usePrefs } from "@/lib/prefs";
 export const PILL_SPRING = { type: "spring", stiffness: 410, damping: 33, mass: 0.76 } as const;
 export const BUBBLE_SPRING = { type: "spring", stiffness: 360, damping: 22, mass: 0.88 } as const;
 export const HOVER_SPRING = { type: "spring", stiffness: 360, damping: 26, mass: 0.7 } as const;
-export const SOFT_SPRING = { type: "spring", stiffness: 220, damping: 28, mass: 0.88 } as const;
-export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+export const SOFT_SPRING = { type: "spring", stiffness: 260, damping: 28, mass: 0.85 } as const;
+export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 /** True when animation is allowed (OS setting and the in-app Motion toggle). */
 export function useMotionOk() {
@@ -16,16 +16,16 @@ export function useMotionOk() {
   return !reduced && pref;
 }
 
-/** GPU-composited fade + gentle rise on mount. `i` staggers siblings by 45ms each. */
-export function Reveal({ children, i = 0, y = 12, className }: { children: ReactNode; i?: number; y?: number; className?: string }) {
+/** Crisp optical de-blur + gentle rise on mount. `i` staggers siblings by 36ms each (capped so lists never lag). */
+export function Reveal({ children, i = 0, y = 10, className }: { children: ReactNode; i?: number; y?: number; className?: string }) {
   const ok = useMotionOk();
   if (!ok) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, scale: 0.992 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.44, ease: EASE_OUT, delay: Math.min(i, 10) * 0.045 }}
+      initial={{ opacity: 0, y, scale: 0.988, filter: "blur(4px)" }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      transition={{ duration: 0.38, ease: EASE_OUT, delay: Math.min(i, 7) * 0.036 }}
     >
       {children}
     </motion.div>

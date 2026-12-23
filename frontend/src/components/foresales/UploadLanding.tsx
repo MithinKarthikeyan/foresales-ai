@@ -25,10 +25,10 @@ import type { ApiError } from "@/services/api";
 import { cn } from "@/lib/utils";
 
 const FEATURES = [
-  { tag: "01 · INGEST", icon: FileCheck2, t: "Any sales file", d: "Column names are detected automatically. Adjust them anytime." },
-  { tag: "02 · ANALYTICS", icon: BarChart3, t: "Instant dashboard", d: "KPIs and charts tailored to the columns in your file." },
-  { tag: "03 · ASK AI", icon: Bot, t: "Ask in plain English", d: "Every answer is calculated from your data, never guessed." },
-  { tag: "04 · FORECAST", icon: TrendingUp, t: "Trusted forecasts", d: "Shown only when a model beats simple baselines on backtest." },
+  { icon: FileCheck2, t: "Automatic column mapping", d: "Upload any export — dates, SKUs, regions and totals are matched right away." },
+  { icon: BarChart3, t: "Tailored sales dashboard", d: "Revenue, order volume and category breakdowns adapt to your spreadsheet." },
+  { icon: Bot, t: "Grounded answers", d: "Ask questions in plain English. Every figure is computed directly from your rows." },
+  { icon: TrendingUp, t: "Backtested forecasts", d: "Predictions only appear when a model outperforms simple baselines on your history." },
 ];
 
 type UploadAlert = { kind: "unsupported" | "error"; message: string } | null;
@@ -77,104 +77,89 @@ export function UploadLanding() {
   const busy = upload.isPending;
 
   return (
-    <div className="space-y-9 pb-6">
-      <section ref={heroRef} className="hero-scrim mx-auto max-w-3xl pb-8 pt-10 text-center md:pb-10 md:pt-14">
-        <div className="glass-pill mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11.5px] font-medium tracking-wide text-muted-foreground">
-          <span className="h-2 w-2 rounded-full bg-ember shadow-[0_0_8px_var(--ember)] animate-pulse-dot" aria-hidden />
+    <div className="space-y-10 pb-8">
+      <section ref={heroRef} className="hero-scrim mx-auto max-w-3xl pb-6 pt-10 text-center md:pb-8 md:pt-14">
+        <div className="glass-pill mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-medium text-foreground/90">
           <ShieldCheck className="h-3.5 w-3.5 text-ember" aria-hidden />
           Private to this browser session · CSV, XLSX &amp; XLS
         </div>
-        <h1 className="font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--hero-text)] sm:text-[52px] md:text-[60px]">
+        <h1 className="font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.036em] text-[var(--hero-text)] sm:text-[52px] md:text-[60px]">
           Upload your sales data and get instant insights
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-[15.5px] leading-relaxed text-[var(--hero-muted)]">
-          Drop in a spreadsheet to detect columns, check data quality, explore your dashboard, ask AI questions and forecast what&apos;s next.
+        <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-[var(--hero-muted)]">
+          Drop in a spreadsheet to map columns, audit data quality, explore your dashboard and forecast upcoming demand.
         </p>
       </section>
 
       <section className="mx-auto max-w-3xl">
-        <div className="glass-frame animate-rise p-2 sm:p-3">
-          <div className="mono-eyebrow flex items-center justify-between px-3 pb-2 pt-1 text-muted-foreground">
-            <span>INGEST · ONE DROPZONE</span>
-            <span className="inline-flex items-center gap-1.5 text-ember">
-              <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
-              Auto-schema ready
-            </span>
-          </div>
-          <Glass className="p-5 sm:p-7">
-            <Dropzone
-              busy={busy}
-              onFile={(f) => {
-                setAlert(null);
-                upload.mutate(f);
-              }}
-              onReject={(message, kind) => {
-                setAlert({ kind, message });
-                toast.error(message);
-              }}
-            />
+        <Glass className="animate-rise p-4 sm:p-6">
+          <Dropzone
+            busy={busy}
+            onFile={(f) => {
+              setAlert(null);
+              upload.mutate(f);
+            }}
+            onReject={(message, kind) => {
+              setAlert({ kind, message });
+              toast.error(message);
+            }}
+          />
 
-            {alert && (
-              <div
-                role="alert"
-                className={cn(
-                  "mt-4 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm animate-rise",
-                  alert.kind === "unsupported"
-                    ? "border-warn-ink/20 bg-warn-soft text-warn-ink"
-                    : "border-danger-ink/20 bg-danger-soft text-danger-ink",
-                )}
-              >
-                {alert.kind === "unsupported" ? (
-                  <FileWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                ) : (
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">
-                    {alert.kind === "unsupported" ? "Unsupported file" : "Upload failed"}
-                  </p>
-                  <p className="mt-0.5 opacity-90">{alert.message}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setAlert(null)}
-                  aria-label="Dismiss message"
-                  className="rounded-full p-1 opacity-70 transition-opacity hover:opacity-100"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+          {alert && (
+            <div
+              role="alert"
+              className={cn(
+                "mt-4 flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm animate-rise",
+                alert.kind === "unsupported"
+                  ? "border-warn-ink/20 bg-warn-soft text-warn-ink"
+                  : "border-danger-ink/20 bg-danger-soft text-danger-ink",
+              )}
+            >
+              {alert.kind === "unsupported" ? (
+                <FileWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              ) : (
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">
+                  {alert.kind === "unsupported" ? "Unsupported file" : "Upload failed"}
+                </p>
+                <p className="mt-0.5 opacity-90">{alert.message}</p>
               </div>
-            )}
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[13.5px] text-muted-foreground">
-              <span>Just exploring?</span>
-              <Link
-                to="/demo"
-                className="group inline-flex items-center gap-1 font-medium text-ember underline-offset-4 transition-colors hover:underline"
+              <button
+                type="button"
+                onClick={() => setAlert(null)}
+                aria-label="Dismiss message"
+                className="rounded-full p-1 opacity-70 transition-opacity hover:opacity-100"
               >
-                Try the demo data.
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </Link>
+                <X className="h-4 w-4" />
+              </button>
             </div>
-          </Glass>
-        </div>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[14px] text-muted-foreground">
+            <span>Just exploring?</span>
+            <Link
+              to="/demo"
+              className="group inline-flex items-center gap-1 font-medium text-ember underline-offset-4 transition-colors hover:underline"
+            >
+              Try the demo data.
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </div>
+        </Glass>
       </section>
 
       <section className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((f, i) => (
           <Reveal key={f.t} i={i + 1}>
-            <div className="glass-frame h-full p-1.5">
-              <Glass className="card-lift flex h-full flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <IconChip icon={f.icon} />
-                    <span className="mono-eyebrow text-muted-foreground/80">{f.tag}</span>
-                  </div>
-                  <div className="mt-4 font-display text-[17px] font-semibold tracking-[-0.02em] text-foreground">{f.t}</div>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{f.d}</p>
-                </div>
-              </Glass>
-            </div>
+            <Glass className="card-lift flex h-full flex-col justify-between p-5 sm:p-6">
+              <div>
+                <IconChip icon={f.icon} />
+                <div className="mt-4 font-display text-[16.5px] font-semibold tracking-[-0.022em] text-foreground">{f.t}</div>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">{f.d}</p>
+              </div>
+            </Glass>
           </Reveal>
         ))}
       </section>
@@ -182,10 +167,7 @@ export function UploadLanding() {
       {(list.isLoading || list.isError || (list.data?.length ?? 0) > 0) && (
         <section className="mx-auto max-w-3xl">
           <div className="mb-3.5 flex items-center justify-between gap-3">
-            <div>
-              <div className="mono-eyebrow text-muted-foreground">SESSION STORAGE</div>
-              <h2 className="mt-0.5 font-display text-[20px] font-semibold tracking-[-0.025em]">Your datasets</h2>
-            </div>
+            <h2 className="font-display text-[20px] font-semibold tracking-[-0.025em]">Your uploaded files</h2>
             {active && (
               <FireButton className="h-9 px-4 text-[13px]" onClick={() => void nav({ to: "/dashboard" })}>
                 Go to dashboard

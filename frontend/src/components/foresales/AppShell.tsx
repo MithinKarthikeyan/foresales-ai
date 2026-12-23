@@ -598,11 +598,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <HeroCtx.Provider value={hero}>
-      <div className="relative min-h-screen sm:p-3 lg:p-5" style={{ background: "var(--page)" }}>
+      <div className="relative min-h-screen" style={{ background: "var(--page)" }}>
         <NorthernLightsCanvas fixed />
-        <div ref={frame} className="relative z-10 mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-white/10 bg-frame shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_32px_96px_-36px_rgb(0_0_0/0.85)] sm:rounded-[28px] lg:rounded-[34px]">
-          <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
-            <div className="glass flex min-w-0 items-center gap-2 rounded-[24px] px-2.5 py-2 sm:px-3.5">
+        <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
+          <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5 sm:pt-4 lg:px-8 lg:pt-5">
+            <div className="glass flex min-w-0 items-center gap-2 rounded-[26px] px-2.5 py-2 sm:rounded-full sm:px-3.5">
               <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <DraggableNav

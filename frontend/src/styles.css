@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --font-led: "Doto", "JetBrains Mono", ui-monospace, monospace;
   --color-predict: var(--predict);
@@ -81,19 +81,19 @@
   --frame: rgb(250 245 235 / 0.16);
   --background: #FAF5EA;
   --surface: rgb(243 235 220 / 0.36);
-  --foreground: #231C14;
-  --ink: #231C14;
-  --card: rgb(255 253 248 / 0.22);
-  --card-gradient: linear-gradient(180deg, rgb(255 255 255 / 0.66) 0%, rgb(255 252 245 / 0.16) 24%, rgb(255 252 245 / 0.08) 72%, rgb(255 255 255 / 0.44) 100%);
-  --card-foreground: #231C14;
-  --popover: rgb(252 248 239 / 0.78);
-  --popover-foreground: #231C14;
+  --foreground: #1A140E;
+  --ink: #1A140E;
+  --card: rgb(255 253 248 / 0.42);
+  --card-gradient: linear-gradient(180deg, rgb(255 255 255 / 0.72) 0%, rgb(255 252 245 / 0.28) 26%, rgb(255 252 245 / 0.18) 72%, rgb(255 255 255 / 0.52) 100%);
+  --card-foreground: #1A140E;
+  --popover: rgb(252 248 239 / 0.86);
+  --popover-foreground: #1A140E;
 
-  --glass: rgb(255 253 248 / 0.20);
-  --glass-pill: rgb(255 255 255 / 0.24);
-  --glass-pill-hover: rgb(255 255 255 / 0.48);
-  --glass-well: rgb(255 252 246 / 0.14);
-  --glass-border: rgb(255 255 255 / 0.74);
+  --glass: rgb(255 253 248 / 0.42);
+  --glass-pill: rgb(255 255 255 / 0.44);
+  --glass-pill-hover: rgb(255 255 255 / 0.68);
+  --glass-well: rgb(255 252 246 / 0.30);
+  --glass-border: rgb(255 255 255 / 0.82);
   --glass-border-strong: rgb(21 128 61 / 0.44);
   --glass-highlight: rgb(255 255 255 / 0.98);
   --glass-blur: 5px;
@@ -120,8 +120,8 @@
   --ember: #15803D;                       /* readable emerald text on cream glass: >= 4.8:1 AA */
   --secondary: rgb(240 232 217 / 0.62);
   --secondary-foreground: #231C14;
-  --muted: rgb(242 234 220 / 0.58);
-  --muted-foreground: #5C4F40;            /* >= 6.5:1 on cream glass */
+  --muted: rgb(242 234 220 / 0.64);
+  --muted-foreground: #45392D;            /* high-contrast warm espresso on cream Liquid Glass */
   --accent: rgb(21 128 61 / 0.09);
   --accent-foreground: #231C14;
   --destructive: #B91C1C;
@@ -158,8 +158,8 @@
   --hero-mid: #EDE2CE;
   --hero-glow: rgb(34 197 94 / 0.20);
   --hero-ember: rgb(217 119 6 / 0.18);
-  --hero-text: #231C14;
-  --hero-muted: #5C4F40;
+  --hero-text: #1A140E;
+  --hero-muted: #45392D;
   --surface-dark: #070C09;
 
   --gradient-fire: linear-gradient(180deg, #1FA352 0%, #15803D 58%, #116932 100%);
@@ -193,19 +193,19 @@ html.dark, .dark {
   --frame: rgb(3 5 4 / 0.08);
   --background: #030604;
   --surface: rgb(10 15 12 / 0.34);
-  --foreground: #F4F8F5;
-  --ink: #F4F8F5;
-  --card: rgb(10 16 12 / 0.15);
-  --card-gradient: linear-gradient(180deg, rgb(255 255 255 / 0.20) 0%, rgb(255 255 255 / 0.03) 20%, rgb(0 0 0 / 0.05) 70%, rgb(255 255 255 / 0.12) 100%);
-  --card-foreground: #F4F8F5;
-  --popover: rgb(8 13 10 / 0.68);
-  --popover-foreground: #F4F8F5;
+  --foreground: #FFFFFF;
+  --ink: #FFFFFF;
+  --card: rgb(8 14 11 / 0.34);
+  --card-gradient: linear-gradient(180deg, rgb(255 255 255 / 0.18) 0%, rgb(255 255 255 / 0.03) 20%, rgb(4 8 6 / 0.14) 70%, rgb(255 255 255 / 0.11) 100%);
+  --card-foreground: #FFFFFF;
+  --popover: rgb(8 13 10 / 0.78);
+  --popover-foreground: #FFFFFF;
 
-  --glass: rgb(10 16 12 / 0.16);
-  --glass-pill: rgb(255 255 255 / 0.07);
-  --glass-pill-hover: rgb(255 255 255 / 0.16);
-  --glass-well: rgb(255 255 255 / 0.035);
-  --glass-border: rgb(255 255 255 / 0.34);
+  --glass: rgb(8 14 11 / 0.34);
+  --glass-pill: rgb(10 18 14 / 0.28);
+  --glass-pill-hover: rgb(255 255 255 / 0.18);
+  --glass-well: rgb(6 11 8 / 0.26);
+  --glass-border: rgb(255 255 255 / 0.40);
   --glass-border-strong: rgb(110 245 154 / 0.56);
   --glass-highlight: rgb(255 255 255 / 0.65);
   --glass-blur: 5px;
@@ -233,8 +233,8 @@ html.dark, .dark {
   --ember: #4ADE80;                       /* luminous emerald on smoked glass: >= 10.2:1 AA */
   --secondary: rgb(255 255 255 / 0.07);
   --secondary-foreground: #F4F8F5;
-  --muted: rgb(12 19 14 / 0.68);
-  --muted-foreground: #A3B5AA;            /* >= 6.4:1 on smoked obsidian glass */
+  --muted: rgb(12 19 14 / 0.72);
+  --muted-foreground: #D5E2DA;            /* crisp, high-visibility secondary ink over clear Liquid Glass */
   --accent: rgb(255 255 255 / 0.085);
   --accent-foreground: #F4F8F5;
   --destructive: #F87171;
@@ -271,8 +271,8 @@ html.dark, .dark {
   --hero-mid: #050B07;
   --hero-glow: rgb(22 199 84 / 0.48);
   --hero-ember: rgb(217 119 6 / 0.26);
-  --hero-text: #F6FAF7;
-  --hero-muted: #ACBEB3;
+  --hero-text: #FFFFFF;
+  --hero-muted: #DCE8E0;
   --surface-dark: #040705;
 
   --gradient-fire: linear-gradient(180deg, rgb(34 197 94 / 0.94) 0%, rgb(21 128 61 / 0.96) 56%, rgb(17 105 50 / 0.98) 100%);
@@ -484,10 +484,10 @@ html.has-liquid-refract .liquid-lens {
 @utility mono-eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
 @utility surface-dark { background-color: var(--surface-dark); color: #F4F8F5; }
 
-/* Tactile GPU-composited press feedback. */
+/* Tactile GPU-composited press feedback (instant 120ms response on pointer-down). */
 @utility press {
-  transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-  &:active { transform: scale(0.962); }
+  transition: transform 0.13s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, box-shadow 0.18s ease;
+  &:active { transform: scale(0.97); }
 }
 
 /* ============================================================================
@@ -626,8 +626,9 @@ html.dark .grain { opacity: 0.18; mix-blend-mode: overlay; }
 @keyframes aurora-b { from { transform: translate3d(0, 0, 0) scale(1.04); } to { transform: translate3d(-12%, 10%, 0) scale(0.92); } }
 @keyframes aurora-c { from { transform: translate3d(0, 0, 0) scale(0.98); } to { transform: translate3d(-8%, -10%, 0) scale(1.14); } }
 
-@utility hero-scrim { text-shadow: 0 2px 24px rgb(0 0 0 / 0.32); }
+@utility hero-scrim { text-shadow: 0 2px 18px rgb(0 0 0 / 0.48), 0 1px 2px rgb(0 0 0 / 0.32); }
 html.light .hero-scrim { text-shadow: none; }
+html.dark .glass { text-shadow: 0 1px 2px rgb(0 0 0 / 0.24); }
 
 @keyframes pulse-dot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .38; transform: scale(0.86); } }
 @utility animate-pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
@@ -651,17 +652,17 @@ html.light .hero-scrim { text-shadow: none; }
 @utility animate-sheen { background-image: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%); background-size: 200% 100%; animation: sheen 2.2s linear infinite; }
 
 /* Gentle route transition + staggered card entrances (transform-only on off-screen children so nothing stays hidden). */
-@keyframes page-fade { from { opacity: 0.72; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
-@keyframes section-in { from { transform: translate3d(0, 14px, 0); } to { transform: none; } }
-.page-enter { animation: page-fade 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.page-enter > * > *:not(:first-child), .page-enter .grid > .glass { animation: section-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.page-enter > * > *:nth-child(2) { animation-delay: 35ms; }
-.page-enter > * > *:nth-child(3) { animation-delay: 85ms; }
-.page-enter > * > *:nth-child(4) { animation-delay: 135ms; }
-.page-enter > * > *:nth-child(n+5) { animation-delay: 185ms; }
-.page-enter .grid > .glass:nth-child(2) { animation-delay: 55ms; }
-.page-enter .grid > .glass:nth-child(3) { animation-delay: 105ms; }
-.page-enter .grid > .glass:nth-child(n+4) { animation-delay: 155ms; }
+@keyframes page-fade { from { opacity: 0.78; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes section-in { from { opacity: 0.85; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-fade 0.28s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.page-enter > * > *:not(:first-child), .page-enter .grid > .glass { animation: section-in 0.38s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.page-enter > * > *:nth-child(2) { animation-delay: 25ms; }
+.page-enter > * > *:nth-child(3) { animation-delay: 55ms; }
+.page-enter > * > *:nth-child(4) { animation-delay: 85ms; }
+.page-enter > * > *:nth-child(n+5) { animation-delay: 115ms; }
+.page-enter .grid > .glass:nth-child(2) { animation-delay: 35ms; }
+.page-enter .grid > .glass:nth-child(3) { animation-delay: 70ms; }
+.page-enter .grid > .glass:nth-child(n+4) { animation-delay: 105ms; }
 
 @keyframes row-in { from { transform: translate3d(0, 8px, 0); } to { transform: none; } }
 .row-in { animation: row-in 0.38s var(--ease-out) both; }

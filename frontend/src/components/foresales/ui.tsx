@@ -14,18 +14,16 @@ export function Glass({ className, children }: { className?: string | undefined;
 
 export function Panel({ title, subtitle, action, className, children }: { title: string; subtitle?: string | undefined; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <div className={cn("glass-frame p-2 sm:p-2.5", className)}>
-      <Glass className="p-4 sm:p-5 md:p-6">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
-            <h3 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
-            {subtitle && <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{subtitle}</p>}
-          </div>
-          {action}
+    <Glass className={cn("card-lift p-5 sm:p-6", className)}>
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="font-display text-[16.5px] font-semibold tracking-[-0.022em] text-foreground">{title}</h3>
+          {subtitle && <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{subtitle}</p>}
         </div>
-        {children}
-      </Glass>
-    </div>
+        {action}
+      </div>
+      {children}
+    </Glass>
   );
 }
 
@@ -44,13 +42,12 @@ export function PageHeader({ title, subtitle, children, led, eyebrow, flush }: {
       <div ref={ref} className="hero-scrim flex flex-col gap-5 pb-8 pt-8 text-[var(--hero-text)] md:flex-row md:items-end md:justify-between md:pt-10 lg:px-2">
         <div className="min-w-0">
           {eyebrow && (
-            <div className="mono-eyebrow mb-2.5 inline-flex items-center gap-2 text-[var(--hero-muted)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-ember shadow-[0_0_8px_var(--ember)]" aria-hidden />
-              <span>{eyebrow}</span>
+            <div className="mb-2 text-[12px] font-medium uppercase tracking-[0.12em] text-[var(--hero-muted)]">
+              {eyebrow}
             </div>
           )}
           <h1 className="font-display text-[36px] font-semibold leading-[1.04] tracking-[-0.035em] text-[var(--hero-text)] md:text-[52px]">{title}</h1>
-          {subtitle && <p className="mt-3 max-w-2xl text-[14.5px] leading-relaxed text-[var(--hero-muted)]">{subtitle}</p>}
+          {subtitle && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[var(--hero-muted)]">{subtitle}</p>}
           {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
         </div>
         {led && (
@@ -201,7 +198,7 @@ export function Empty({ label = "No data returned", className }: { label?: strin
 
 export function FireButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-fire px-5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
+    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/30 bg-fire px-5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
       {children}
     </button>
   );
