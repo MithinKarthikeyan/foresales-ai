@@ -24,21 +24,27 @@ uniform float u_time;
 uniform vec2 u_mouse;
 uniform float u_light;
 
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+vec2 hash2(vec2 p) {
+  p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
 }
 
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+// Smooth 2D gradient (Perlin) noise with quintic interpolation — zero grid facets or polygon creases
 float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+
+  float a = dot(hash2(i + vec2(0.0, 0.0)), f - vec2(0.0, 0.0));
+  float b = dot(hash2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
+  float c = dot(hash2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
+  float d = dot(hash2(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
+
+  return 0.5 + 0.5 * mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
 mat2 rot(float a) {
@@ -118,9 +124,9 @@ void main() {
     vec3 burntCopper = vec3(0.46, 0.17, 0.025);
     vec3 warmAmber = vec3(0.92, 0.46, 0.07);
 
-    col += deepGreen * smoothstep(0.05, 0.75, emCore) * 0.95;
-    col += neonEmerald * pow(clamp(emCore, 0.0, 1.25), 1.45) * 0.88;
-    col += silkHighlight * clamp(emCrest, 0.0, 1.0) * 0.56;
+    col += deepGreen * smoothstep(0.06, 0.78, emCore) * 0.92;
+    col += neonEmerald * pow(clamp(emCore, 0.0, 1.15), 1.55) * 0.70;
+    col += silkHighlight * clamp(emCrest, 0.0, 1.0) * 0.34;
 
     // Carve deep obsidian shadow valleys so silk folds stay razor-defined, not washed out
     float valley = smoothstep(0.18, 0.72, r.y * (1.0 - ridge1 * 0.75));

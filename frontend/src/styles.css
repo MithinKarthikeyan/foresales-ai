@@ -351,11 +351,11 @@ html.light .glass-frame {
 
 /* Real optical Liquid Glass edge refraction on Chromium browsers */
 html.has-liquid-refract .glass {
-  backdrop-filter: url(#liquid-glass-refract) blur(3px) saturate(220%) contrast(108%) brightness(1.06);
+  backdrop-filter: url(#liquid-glass-refract) blur(1.5px) saturate(215%) contrast(108%) brightness(1.06);
 }
 html.has-liquid-refract .glass-pill,
 html.has-liquid-refract .liquid-lens {
-  backdrop-filter: url(#liquid-pill-refract) blur(1.5px) saturate(225%) contrast(108%) brightness(1.07);
+  backdrop-filter: url(#liquid-pill-refract) blur(0.8px) saturate(225%) contrast(108%) brightness(1.08);
 }
 
 /* Prismatic Liquid Glass specular rim + cursor-proximity spotlight (::before) and soft refraction sheen (::after).

@@ -66,8 +66,8 @@ export function LiquidGlassDefs() {
     const supportsBackdrop = typeof CSS !== "undefined" && CSS.supports?.("backdrop-filter", "blur(1px)");
     if (!isChromium || !supportsBackdrop) return;
 
-    const card = buildLensMapDataUrl(128, 0.89);
-    const pill = buildLensMapDataUrl(128, 0.76);
+    const card = buildLensMapDataUrl(128, 0.90);
+    const pill = buildLensMapDataUrl(128, 0.78);
     if (!card || !pill) return;
     setMaps({ card, pill });
     document.documentElement.classList.add("has-liquid-refract");
@@ -90,12 +90,12 @@ export function LiquidGlassDefs() {
           <feDisplacementMap
             in="SourceGraphic"
             in2="lensMap"
-            scale="20"
+            scale="22"
             xChannelSelector="R"
             yChannelSelector="G"
             result="refracted"
           />
-          <feGaussianBlur in="refracted" stdDeviation="0.4" result="soft" />
+          <feGaussianBlur in="refracted" stdDeviation="0.2" result="soft" />
         </filter>
         <filter id="liquid-pill-refract" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
           <feImage href={maps.pill} result="lensMap" preserveAspectRatio="none" />

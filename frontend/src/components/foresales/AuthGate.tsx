@@ -28,7 +28,7 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   const [err, setErr] = useState<string | null>(() => takeSignOutReason());
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const input = "h-11 w-full rounded-xl border border-glass-border bg-surface px-3.5 text-sm text-foreground outline-none transition-all focus:border-ember/60 focus:shadow-[0_0_0_4px_rgb(34_197_94/0.14)]";
+  const input = "h-11 w-full rounded-full border border-white/30 bg-white/[0.07] px-4 text-sm text-foreground shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.34),inset_0_-1px_1px_rgb(255_255_255/0.12)] backdrop-blur-[4px] outline-none transition-all focus:border-ember/70 focus:shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.42),0_0_0_4px_rgb(34_197_94/0.16)]";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,18 +48,17 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
         <div className="hero-scrim text-[var(--hero-text)]">
           <Wordmark />
           <h1 className="mt-8 font-display text-[52px] font-bold leading-[0.95] tracking-[-0.045em] sm:text-[76px]">Fore<br />Sales</h1>
-          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[var(--hero-muted)]">Sales intelligence: understand performance, anticipate demand and make smarter decisions.</p>
+          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[var(--hero-text)]/85 drop-shadow-[0_2px_12px_rgb(0_0_0/0.45)]">Sales intelligence: understand performance, anticipate demand and make smarter decisions.</p>
         </div>
-        <div className="glass-frame w-full max-w-sm p-2.5 lg:justify-self-end">
-          <div className="mono-eyebrow flex items-center justify-between px-3 pb-2 pt-0.5 text-muted-foreground">
+        <div className="glass card-lift w-full max-w-sm rounded-[28px] p-6 text-foreground sm:p-7 lg:justify-self-end">
+          <div className="mono-eyebrow mb-4 flex items-center justify-between text-muted-foreground">
             <span>ACCESS · WORKSPACE</span>
             <span className="inline-flex items-center gap-1.5 text-ember">
               <span className="h-1.5 w-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" aria-hidden />
               Encrypted
             </span>
           </div>
-          <div className="glass card-lift rounded-[22px] p-6 text-foreground sm:p-7">
-            <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5">
               <span className="grid h-10 w-10 place-items-center rounded-xl border border-glass-border bg-surface text-ember"><LockKeyhole className="h-[18px] w-[18px]" aria-hidden /></span>
               <div><h2 className="font-display text-[18px] font-semibold tracking-tight">{mode === "login" ? "Sign in" : "Create account"}</h2><p className="text-[12.5px] text-muted-foreground">{mode === "login" ? "Use the account your admin gave you" : "An admin approves new accounts"}</p></div>
             </div>
@@ -77,7 +76,6 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
                 {mode === "login" ? "No account yet? Create one" : "Already have an account? Sign in"}
               </button>
             )}
-          </div>
         </div>
       </div>
     </div>
