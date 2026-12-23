@@ -311,7 +311,7 @@ function DraggableNav({ path, motionOk, renderItems }: {
         <motion.span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute top-1 bottom-1 left-0 z-0 overflow-hidden rounded-full border border-white/55 backdrop-blur-[5px] backdrop-saturate-[210%] backdrop-brightness-110 transition-shadow duration-200",
+            "liquid-lens pointer-events-none absolute top-1 bottom-1 left-0 z-0 overflow-hidden rounded-full border border-white/60 backdrop-blur-[3px] backdrop-saturate-[210%] backdrop-brightness-110 transition-shadow duration-200",
             "bg-[linear-gradient(180deg,rgb(255_255_255/0.30)_0%,rgb(34_197_94/0.24)_48%,rgb(16_185_129/0.34)_100%)]",
             "[html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.36)_0%,rgb(21_128_61/0.62)_52%,rgb(16_105_50/0.74)_100%)]",
             dragging
@@ -600,7 +600,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <HeroCtx.Provider value={hero}>
       <div className="relative min-h-screen sm:p-3 lg:p-5" style={{ background: "var(--page)" }}>
         <NorthernLightsCanvas fixed />
-        <div ref={frame} className="relative z-10 mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-glass-border bg-frame shadow-[0_1px_0_rgb(255_255_255/0.16)_inset,0_32px_96px_-36px_rgb(0_0_0/0.85)] sm:rounded-[28px] lg:rounded-[34px]">
+        <div ref={frame} className="relative z-10 mx-auto min-h-[calc(100vh-2.5rem)] max-w-[1560px] overflow-clip border border-white/10 bg-frame shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_32px_96px_-36px_rgb(0_0_0/0.85)] sm:rounded-[28px] lg:rounded-[34px]">
           <header className="sticky top-0 z-30 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
             <div className="glass flex min-w-0 items-center gap-2 rounded-[24px] px-2.5 py-2 sm:px-3.5">
               <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>

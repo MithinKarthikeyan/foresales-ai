@@ -72,29 +72,29 @@ void main() {
 
   float t = u_time * 0.22;
 
-  // Domain-warped flowing silk coordinates
+  // Domain-warped flowing silk coordinates (smooth, crease-free warp)
   vec2 q = vec2(
-    fbm(p * 1.55 + vec2(t * 0.55, -t * 0.35)),
-    fbm(p * 1.55 + vec2(-t * 0.42, t * 0.48) + 4.3)
+    fbm(p * 1.35 + vec2(t * 0.45, -t * 0.28)),
+    fbm(p * 1.35 + vec2(-t * 0.35, t * 0.40) + 4.3)
   );
   vec2 r = vec2(
-    fbm(p * 2.15 + 2.2 * q + vec2(1.7, 9.2) + t * 0.45),
-    fbm(p * 2.15 + 2.2 * q + vec2(8.3, 2.8) - t * 0.38)
+    fbm(p * 1.75 + 1.45 * q + vec2(1.7, 9.2) + t * 0.35),
+    fbm(p * 1.75 + 1.45 * q + vec2(8.3, 2.8) - t * 0.30)
   );
 
-  // Primary diagonal emerald northern-lights curtain folds (sharp luminous silk ridges)
-  float wave1 = sin((p.x * 2.35 - p.y * 1.85) + r.x * 4.8 + q.y * 2.4 - t * 1.15);
-  float ridge1 = pow(clamp(1.0 - abs(wave1), 0.0, 1.0), 3.1);
-  float sheen1 = pow(clamp(1.0 - abs(wave1 + 0.12), 0.0, 1.0), 9.0);
+  // Primary diagonal emerald northern-lights curtain folds (silky Gaussian ribbons, zero cusp artifacts)
+  float wave1 = sin((p.x * 2.0 - p.y * 1.6) + r.x * 2.4 + q.y * 1.5 - t * 1.0);
+  float ridge1 = exp(-wave1 * wave1 * 3.6);
+  float sheen1 = exp(-pow(wave1 + 0.14, 2.0) * 9.0);
 
   // Secondary sweeping aurora curtain (upper-right to lower-left)
-  float wave2 = sin((p.x * 1.55 + p.y * 2.65) - r.y * 4.4 + q.x * 2.1 + t * 0.92);
-  float ridge2 = pow(clamp(1.0 - abs(wave2), 0.0, 1.0), 3.6);
-  float sheen2 = pow(clamp(1.0 - abs(wave2 - 0.08), 0.0, 1.0), 10.0);
+  float wave2 = sin((p.x * 1.35 + p.y * 2.2) - r.y * 2.2 + q.x * 1.4 + t * 0.8);
+  float ridge2 = exp(-wave2 * wave2 * 4.2);
+  float sheen2 = exp(-pow(wave2 - 0.10, 2.0) * 10.0);
 
-  // Warm burnt-amber / copper silk folds (weaving through lower & side valleys like the video)
-  float waveAmber = sin((p.x * 1.9 + p.y * 1.45) + r.x * 3.6 - r.y * 2.9 + t * 0.72 + 1.9);
-  float amberFold = pow(clamp(1.0 - abs(waveAmber), 0.0, 1.0), 4.0);
+  // Warm burnt-amber / copper silk folds
+  float waveAmber = sin((p.x * 1.65 + p.y * 1.25) + r.x * 1.9 - r.y * 1.6 + t * 0.65 + 1.9);
+  float amberFold = exp(-waveAmber * waveAmber * 4.6);
 
   // Spatial envelope so dark obsidian valleys stay dramatic and text stays crisp
   float envEmerald = smoothstep(0.12, 0.88, fbm(p * 1.15 + q * 0.9 - t * 0.18));
