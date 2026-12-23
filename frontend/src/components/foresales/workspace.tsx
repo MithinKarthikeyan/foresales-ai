@@ -73,35 +73,21 @@ export function CountUp({ value, format }: { value: number; format: (n: number) 
 
 const fmtKpi = (k: Kpi) => (n: number) => (k.format === "percent" ? `${n.toFixed(1)}%` : k.format === "number" ? fmtNum(Math.round(n)) : fmtNum(n, Math.abs(n) >= 1e6));
 
-/** KPI tile: counts up, tilts toward the pointer, explains itself when unavailable. */
+/** KPI tile: counts up, tilts toward the pointer via CursorProximityEffect, explains itself when unavailable. */
 export function KpiTile({ kpi }: { kpi: Kpi }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const motionOk = useMotionOk();
-  const move = (e: React.MouseEvent) => {
-    const el = ref.current;
-    if (!el || !motionOk) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.transform = `perspective(760px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateZ(0)`;
-  };
-  const leave = () => { if (ref.current) ref.current.style.transform = ""; };
   return (
-    <div style={{ perspective: 760 }}>
-      <div ref={ref} onMouseMove={move} onMouseLeave={leave} className="tilt h-full transition-transform duration-200 ease-out will-change-transform">
-        <Glass className={cn("card-lift relative flex h-full flex-col justify-between overflow-hidden p-5", kpi.available ? "hover:border-primary/35" : "opacity-70")}>
-          <div className="flex items-center justify-between gap-2">
-            <span className="mono-eyebrow text-muted-foreground">{kpi.label}</span>
-            <span className={cn("h-2 w-2 shrink-0 rounded-full", kpi.available ? "bg-ember shadow-[0_0_8px_var(--ember)]" : "bg-muted-foreground/40")} aria-hidden />
-          </div>
-          {kpi.available && kpi.value != null ? (
-            <div className="num mt-4 font-display text-[28px] font-semibold tracking-[-0.03em] text-foreground md:text-[32px]"><CountUp value={kpi.value} format={fmtKpi(kpi)} /></div>
-          ) : (
-            <div className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{kpi.reason ?? "Not available"}</div>
-          )}
-          {kpi.hint && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{kpi.hint}</p>}
-        </Glass>
+    <Glass className={cn("card-lift group relative flex h-full flex-col justify-between overflow-hidden p-5", kpi.available ? "hover:border-primary/35" : "opacity-70")}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="mono-eyebrow text-muted-foreground">{kpi.label}</span>
+        <span className={cn("h-2 w-2 shrink-0 rounded-full", kpi.available ? "bg-ember shadow-[0_0_8px_var(--ember)]" : "bg-muted-foreground/40")} aria-hidden />
       </div>
-    </div>
+      {kpi.available && kpi.value != null ? (
+        <div className="kpi-3d num mt-4 font-display text-[28px] font-semibold tracking-[-0.03em] text-foreground md:text-[32px]"><CountUp value={kpi.value} format={fmtKpi(kpi)} /></div>
+      ) : (
+        <div className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />{kpi.reason ?? "Not available"}</div>
+      )}
+      {kpi.hint && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{kpi.hint}</p>}
+    </Glass>
   );
 }
 

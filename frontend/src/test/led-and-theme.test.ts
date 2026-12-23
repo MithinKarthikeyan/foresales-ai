@@ -31,15 +31,17 @@ describe("LED count-up frames", () => {
 });
 
 describe("theme default (redesign)", () => {
-  it("is dark obsidian by default", () => {
-    expect(DEFAULT_PREFS.theme).toBe("dark");
-    expect(parsePrefs(null).theme).toBe("dark");
+  it("is pure white liquid glass by default", () => {
+    expect(DEFAULT_PREFS.theme).toBe("light");
+    expect(parsePrefs(null).theme).toBe("light");
   });
-  it("ignores a light theme saved before the obsidian redesign", () => {
-    expect(parsePrefs(JSON.stringify({ theme: "light", fx3d: false })).theme).toBe("dark");
-    expect(parsePrefs(JSON.stringify({ theme: "light", fx3d: false })).fx3d).toBe(false);
+  it("migrates a dark theme saved before the white redesign to light", () => {
+    expect(parsePrefs(JSON.stringify({ theme: "dark", fx3d: false })).theme).toBe("light");
+    expect(parsePrefs(JSON.stringify({ theme: "dark", fx3d: false })).fx3d).toBe(false);
+    expect(parsePrefs(JSON.stringify({ theme: "dark", v: 3 })).theme).toBe("light");
   });
-  it("keeps light when it was chosen after the obsidian redesign", () => {
+  it("keeps dark and light when chosen on the current version", () => {
+    expect(parsePrefs(JSON.stringify({ theme: "dark", v: PREFS_VERSION })).theme).toBe("dark");
     expect(parsePrefs(JSON.stringify({ theme: "light", v: PREFS_VERSION })).theme).toBe("light");
   });
 });

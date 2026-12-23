@@ -15,7 +15,7 @@ import { tileClass } from "@/lib/store-ui";
 type Search = { state?: string | undefined };
 export const Route = createFileRoute("/sample-regions")({
   validateSearch: (s: Record<string, unknown>): Search => ({ state: typeof s["state"] === "string" && s["state"] ? s["state"] : undefined }),
-  head: () => ({ meta: [{ title: "Regions â€” ForeSales" }, { name: "description", content: "Where Amazon orders ship: revenue and orders by state and city." }] }),
+  head: () => ({ meta: [{ title: "Regions — ForeSales" }, { name: "description", content: "Where Amazon orders ship: revenue and orders by state and city." }] }),
   component: Regions,
 });
 
@@ -60,7 +60,7 @@ function Regions() {
   return (
     <div className="space-y-5">
       <PageHeader flush
-        eyebrow={data ? `${data.states} states Â· ${fmtMoney(data.total_revenue, true)} shipped Â· spellings merged` : regions.isError ? "Regions unavailable" : "Loading regionsâ€¦"}
+        eyebrow={data ? `${data.states} states · ${fmtMoney(data.total_revenue, true)} shipped · spellings merged` : regions.isError ? "Regions unavailable" : "Loading regions…"}
         title="Regions"
         led={regions.isError ? undefined : { label: top ? `${top.state} share` : "Top state share", text: top?.share != null ? `${top.share.toFixed(1)}%` : null, loading: regions.isLoading }} />
 
@@ -68,7 +68,7 @@ function Regions() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <Glass className="flex flex-col p-0 lg:max-h-[calc(100vh-9rem)] lg:min-h-[640px]">
             <div className="flex flex-wrap items-center gap-2 p-4 pb-3">
-              <SearchPill value={q} onChange={setQ} placeholder="State or cityâ€¦" className="min-w-40 flex-1" />
+              <SearchPill value={q} onChange={setQ} placeholder="State or city…" className="min-w-40 flex-1" />
               <PillSelect label="Sort" value={sort} onChange={setSort} options={[{ value: "revenue", label: "Revenue" }, { value: "orders", label: "Orders" }, { value: "change", label: "Change, 14 days" }]} />
               <GhostButton className="w-10 px-0" aria-label="Export regions CSV" disabled={!data} onClick={() => data && downloadCsv("foresales-regions.csv", data.rows.map(({ key: _k, ...r }) => r))}><Download className="h-4 w-4" /></GhostButton>
             </div>
@@ -77,9 +77,9 @@ function Regions() {
               {list.map((r, i) => (
                 <li key={r.key}>
                   <button onClick={() => { void navigate({ search: { state: r.state }, replace: true }); if (window.innerWidth < 1024) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} aria-current={r.key === selectedKey ? "true" : undefined}
-                    className={cn(i < 12 && "row-in", "press grid w-full grid-cols-[28px_1fr_auto] items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors", r.key === selectedKey ? "bg-[#111113] text-white dark:bg-white dark:text-[#111113]" : "hover:bg-muted")}
+                    className={cn(i < 12 && "row-in", "press grid w-full grid-cols-[28px_1fr_auto] items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors", r.key === selectedKey ? "bg-emerald-500/12 text-foreground ring-1 ring-emerald-500/30 font-medium" : "hover:bg-muted")}
                     style={{ animationDelay: `${Math.min(i, 14) * 20}ms` }}>
-                    <span className={cn("num text-[12px] font-medium", r.key === selectedKey ? "opacity-70" : "text-muted-foreground")}>{(data?.rows.indexOf(r) ?? i) + 1}</span>
+                    <span className={cn("num text-[12px] font-medium", r.key === selectedKey ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground")}>{(data?.rows.indexOf(r) ?? i) + 1}</span>
                     <span className="min-w-0">
                       <span className="block truncate text-[14px] font-semibold">{r.state}</span>
                       <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
@@ -88,7 +88,7 @@ function Regions() {
                     </span>
                     <span className="text-right">
                       <span className="num block text-[13.5px] font-semibold">{fmtMoney(r.revenue, true)}</span>
-                      <span className={cn("num block text-[11.5px]", r.key === selectedKey ? "opacity-70" : "text-muted-foreground")}>{r.share != null ? `${r.share.toFixed(1)}%` : "â€”"} Â· {fmtNum(r.orders, true)} orders</span>
+                      <span className={cn("num block text-[11.5px]", r.key === selectedKey ? "text-foreground/75" : "text-muted-foreground")}>{r.share != null ? `${r.share.toFixed(1)}%` : "—"} · {fmtNum(r.orders, true)} orders</span>
                     </span>
                   </button>
                 </li>
@@ -102,7 +102,7 @@ function Regions() {
           </div>
         </div>
       )}
-      {data && <p className="text-[12px] text-muted-foreground">Ship-to states from the Amazon report, with spellings such as â€œRajshthanâ€ and â€œRJâ€ merged. Change compares the last {data.window.days} full days (to {shortDate(data.window.end)}) with the {data.window.days} before.</p>}
+      {data && <p className="text-[12px] text-muted-foreground">Ship-to states from the Amazon report, with spellings such as “Rajshthan” and “RJ” merged. Change compares the last {data.window.days} full days (to {shortDate(data.window.end)}) with the {data.window.days} before.</p>}
     </div>
   );
 }
@@ -120,26 +120,26 @@ function RegionDetailPanel({ r }: { r: Region }) {
   const fulTotal = Object.values(ful).reduce((a, b) => a + b, 0);
   return (
     <div className="flex flex-col gap-4">
-      <div className="dark relative overflow-hidden rounded-[var(--radius)] bg-[radial-gradient(110%_90%_at_100%_0%,#7A4A22_0%,#22170F_45%,#0F0F11_100%)] p-6 text-white shadow-[var(--shadow-lift)]">
+      <div className="relative overflow-hidden rounded-[var(--radius)] border border-emerald-500/20 bg-[radial-gradient(115%_95%_at_100%_0%,rgb(16_185_129/0.15)_0%,rgb(56_189_248/0.08)_45%,rgb(255_255_255/0.88)_100%)] p-6 text-foreground shadow-[var(--shadow-card)] dark:bg-[radial-gradient(115%_95%_at_100%_0%,rgb(16_185_129/0.24)_0%,rgb(10_22_17/0.90)_55%,rgb(6_12_10/0.96)_100%)]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-[13px] text-white/65"><MapPin className="h-3.5 w-3.5" />Ship-to state</div>
+            <div className="flex items-center gap-2 text-[13px] text-muted-foreground"><MapPin className="h-3.5 w-3.5 text-ember" />Ship-to state</div>
             <h2 className="mt-1 text-[32px] font-bold leading-none tracking-[-0.03em]">{r.state}</h2>
-            <div className="mt-2 text-[13px] text-white/65">Top city {r.top_city} Â· top category {r.top_category}</div>
+            <div className="mt-2 text-[13px] text-muted-foreground">Top city {r.top_city} · top category {r.top_category}</div>
           </div>
           {r.change_pct != null && (
-            <StatusPill tone={r.change_pct >= 0 ? "ok" : "danger"} className="num">{r.change_pct >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{r.change_pct >= 0 ? "+" : ""}{r.change_pct.toFixed(1)}% Â· 14 days</StatusPill>
+            <StatusPill tone={r.change_pct >= 0 ? "ok" : "danger"} className="num">{r.change_pct >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{r.change_pct >= 0 ? "+" : ""}{r.change_pct.toFixed(1)}% · 14 days</StatusPill>
           )}
         </div>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
           <LedNumber text={fmtCompact2(r.revenue ?? 0, true)} label={`Revenue ${fmtMoney(r.revenue)}`} className="text-[54px]" />
           <div className="flex h-16 items-end gap-[4px]" aria-hidden>
-            {bars.map((v, i) => <span key={i} className="w-[4px] rounded-full bg-white/85" style={{ height: `${Math.round(v * 100)}%` }} />)}
+            {bars.map((v, i) => <span key={i} className="w-[4px] rounded-full bg-emerald-600/70 dark:bg-emerald-400/80" style={{ height: `${Math.round(v * 100)}%` }} />)}
           </div>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[["Orders", fmtNum(r.orders)], ["Units", fmtNum(r.units)], ["Cities", fmtNum(r.cities)], ["B2B", r.b2b_pct != null ? `${r.b2b_pct.toFixed(1)}%` : "â€”"]].map(([k, v]) => (
-            <div key={k} className="rounded-2xl bg-white/[0.07] px-3 py-2.5"><div className="text-[11.5px] text-white/55">{k}</div><div className="num text-[16px] font-semibold">{v}</div></div>
+          {[["Orders", fmtNum(r.orders)], ["Units", fmtNum(r.units)], ["Cities", fmtNum(r.cities)], ["B2B", r.b2b_pct != null ? `${r.b2b_pct.toFixed(1)}%` : "—"]].map(([k, v]) => (
+            <div key={k} className="rounded-2xl border border-border bg-surface px-3 py-2.5"><div className="text-[11.5px] text-muted-foreground">{k}</div><div className="num text-[16px] font-semibold">{v}</div></div>
           ))}
         </div>
       </div>

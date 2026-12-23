@@ -10,23 +10,10 @@ export const useQuality = () => useContext(QualityCtx);
 
 const probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
 
-/** Scenes always sit on a dark stage, so they read the dark palette from a hidden ".dark" element. */
-function stageProbe(): Element {
-  let el = document.querySelector("[data-scene-probe]");
-  if (!el) {
-    el = document.createElement("div");
-    el.className = "dark";
-    el.setAttribute("data-scene-probe", "");
-    el.setAttribute("hidden", "");
-    document.body.appendChild(el);
-  }
-  return el;
-}
-
-/** Read a CSS colour variable as a THREE.Color, so 3D uses the same tokens as the page (dark-stage values). */
-export function cssColor(name: string, fallback = "#ff7a18"): THREE.Color {
+/** Read a CSS colour variable from the active theme on `document.documentElement`. */
+export function cssColor(name: string, fallback = "#10B981"): THREE.Color {
   if (!probe || typeof document === "undefined") return new THREE.Color(fallback);
-  const raw = getComputedStyle(stageProbe()).getPropertyValue(name).trim();
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   probe.clearRect(0, 0, 1, 1);
   probe.fillStyle = "#000";
   probe.fillStyle = raw || fallback;
@@ -53,16 +40,27 @@ export default function CanvasBase({ children, camera = [0, 5, 9], fov = 42, blo
 }) {
   const [q, setQ] = useState<"high" | "low">("high");
   const [dpr, setDpr] = useState(1.25);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== "undefined" ? document.documentElement.classList.contains("dark") : false,
+  );
+  useEffect(() => {
+    const sync = () => setIsDark(document.documentElement.classList.contains("dark"));
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
   return (
     <QualityCtx.Provider value={q}>
       <Canvas dpr={Math.min(dpr, 1.5)} camera={{ position: camera, fov }} frameloop={still ? "demand" : "always"}
         gl={{ antialias: q === "high", alpha: true, powerPreference: "low-power" }}>
         <PerformanceMonitor onDecline={() => { setQ("low"); setDpr(1); }} onIncline={() => { setQ("high"); setDpr(1.5); }} />
         <AdaptiveDpr pixelated />
-        <ambientLight intensity={0.7} />
+        <ambientLight intensity={isDark ? 0.7 : 0.9} />
         <directionalLight position={[5, 9, 5]} intensity={1.6} />
+        <directionalLight position={[-4, 5, -4]} intensity={0.55} />
         {children}
-        {bloom && q === "high" && (
+        {bloom && isDark && q === "high" && (
           <EffectComposer multisampling={0}>
             <Bloom intensity={0.7} luminanceThreshold={0.55} luminanceSmoothing={0.25} mipmapBlur />
           </EffectComposer>

@@ -104,13 +104,13 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       role="switch"
       aria-checked={isDark}
-      aria-label={isDark ? "Switch to warm cream light theme" : "Switch to obsidian dark theme"}
-      title={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
+      aria-label={isDark ? "Switch to pure white light theme" : "Switch to dark theme"}
+      title={isDark ? "Switch to White theme" : "Switch to Dark theme"}
       onClick={() => triggerTheme(!isDark)}
       className={cn(
         "press relative inline-flex h-10 w-[86px] shrink-0 cursor-pointer items-center rounded-full border p-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "border-white/25 bg-white/[0.06] shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.35),inset_0_-1.5px_2px_rgb(0_0_0/0.35)]",
-        "[html.light_&]:border-white/90 [html.light_&]:bg-black/[0.045] [html.light_&]:shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.95),0_2px_8px_rgb(0_0_0/0.06)]",
+        "[html.light_&]:border-white/95 [html.light_&]:bg-slate-900/[0.045] [html.light_&]:shadow-[inset_0_1.5px_3px_rgb(15_23_42/0.08),0_0_0_1px_rgb(15_23_42/0.06),0_2px_8px_rgb(15_23_42/0.05)]",
         className,
       )}
     >
@@ -135,7 +135,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           phase === "eclipse"
             ? "scale-75 opacity-0"
             : !targetDark
-              ? "scale-100 text-[#1C1712] opacity-100"
+              ? "scale-100 text-[#0F172A] opacity-100"
               : "scale-95 text-white/55 opacity-80",
         )}
       >
@@ -166,7 +166,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             ? "scale-75 opacity-0"
             : targetDark
               ? "scale-100 text-white opacity-100 drop-shadow-[0_0_6px_rgb(255_255_255/0.45)]"
-              : "scale-95 text-[#45392D]/60 opacity-75",
+              : "scale-95 text-[#475569]/75 opacity-80",
         )}
       >
         <svg viewBox="0 0 24 24" className="h-[15px] w-[15px]" fill="none">
@@ -196,7 +196,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             ? "border-[#FDE68A]/75 bg-[radial-gradient(ellipse_at_50%_50%,rgb(12_11_10/0.86)_0%,rgb(26_22_16/0.58)_62%,rgb(253_224_138/0.24)_100%)] shadow-[inset_0_2px_3px_rgb(255_255_255/0.78),inset_0_-2px_4px_rgb(253_224_138/0.55),0_0_18px_rgb(253_224_138/0.40)]"
             : targetDark
               ? "border-white/55 bg-[linear-gradient(180deg,rgb(255_255_255/0.24)_0%,rgb(255_255_255/0.06)_52%,rgb(255_255_255/0.16)_100%)] shadow-[inset_0_2px_3px_rgb(255_255_255/0.85),inset_0_-2px_4px_rgb(255_255_255/0.35),0_4px_14px_rgb(0_0_0/0.42)]"
-              : "border-white/95 bg-[linear-gradient(180deg,rgb(255_255_255/0.82)_0%,rgb(250_245_236/0.42)_58%,rgb(255_255_255/0.68)_100%)] shadow-[inset_0_2px_3px_rgb(255_255_255/0.98),inset_0_-2px_4px_rgb(160_130_95/0.22),0_4px_12px_rgb(45_32_18/0.14)]",
+              : "border-white/95 bg-[linear-gradient(180deg,rgb(255_255_255/0.95)_0%,rgb(241_245_249/0.68)_58%,rgb(255_255_255/0.88)_100%)] shadow-[inset_0_2px_3px_#FFFFFF,inset_0_-1.5px_2px_rgb(15_23_42/0.05),0_0_0_1px_rgb(15_23_42/0.07),0_4px_12px_rgb(15_23_42/0.12)]",
         )}
       >
         {/* Top curved convex glass specular arc */}

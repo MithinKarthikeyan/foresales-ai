@@ -19,7 +19,7 @@ export function Drawer({ open, onOpenChange, title, description, children, class
         {open && (
           <DialogPrimitive.Portal forceMount>
             <DialogPrimitive.Overlay asChild forceMount>
-              <motion.div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm"
+              <motion.div className="fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-[2px] dark:bg-black/55"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: ok ? 0.22 : 0 }} />
             </DialogPrimitive.Overlay>
             <DialogPrimitive.Content asChild forceMount>

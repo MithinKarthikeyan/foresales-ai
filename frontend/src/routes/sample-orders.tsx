@@ -26,7 +26,7 @@ export const Route = createFileRoute("/sample-orders")({
     order: typeof s["order"] === "string" && s["order"] ? s["order"] : undefined,
     state: typeof s["state"] === "string" && s["state"] ? s["state"] : undefined,
   }),
-  head: () => ({ meta: [{ title: "Orders â€” ForeSales" }, { name: "description", content: "Every Amazon order in the report: status, ship-to, items and totals." }] }),
+  head: () => ({ meta: [{ title: "Orders — ForeSales" }, { name: "description", content: "Every Amazon order in the report: status, ship-to, items and totals." }] }),
   component: Orders,
 });
 
@@ -104,7 +104,7 @@ function Orders() {
   return (
     <div className="space-y-5">
       <PageHeader flush
-        eyebrow={first ? `${first.total.toLocaleString("en-IN")} ${status === "all" ? "" : `${LABEL[status].toLowerCase()} `}orders Â· ${fmtMoney(first.revenue, true)}${first.range ? ` Â· ${shortDate(first.range.first)} â€“ ${shortDate(first.range.last)}` : ""}` : orders.isError ? "Orders unavailable" : "Loading ordersâ€¦"}
+        eyebrow={first ? `${first.total.toLocaleString("en-IN")} ${status === "all" ? "" : `${LABEL[status].toLowerCase()} `}orders · ${fmtMoney(first.revenue, true)}${first.range ? ` · ${shortDate(first.range.first)} – ${shortDate(first.range.last)}` : ""}` : orders.isError ? "Orders unavailable" : "Loading orders…"}
         title="Orders"
         led={pulse.isError ? undefined : { label: pulse.data ? `Orders on ${shortDate(pulse.data.date)}` : "Last full day", text: pulse.data ? String(pulse.data.orders).padStart(3, "0") : null, loading: pulse.isLoading }} />
 
@@ -122,7 +122,7 @@ function Orders() {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2 2xl:ml-auto">
-          <SearchPill value={q} onChange={setQ} placeholder="Order ID, city, styleâ€¦" className="w-full sm:w-64" />
+          <SearchPill value={q} onChange={setQ} placeholder="Order ID, city, style…" className="w-full sm:w-64" />
           <PillSelect label="Fulfilment" value={fulfilment} onChange={setFulfilment} options={[{ value: "all", label: "All fulfilment" }, { value: "amazon", label: "Amazon" }, { value: "merchant", label: "Merchant" }]} />
           <PillSelect label="Sort" value={sort} onChange={setSort} options={[{ value: "newest", label: "Newest" }, { value: "oldest", label: "Oldest" }, { value: "amount", label: "Highest total" }]} />
           <GhostButton onClick={() => exportRows(rows)} disabled={!rows.length}><Download className="h-4 w-4" />Export</GhostButton>
@@ -159,10 +159,10 @@ function Orders() {
                       <td className="py-3 pr-4">
                         <div className="flex items-center gap-3">
                           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground" title={r.fulfilment}>{r.fulfilment === "Merchant" ? <Store className="h-3.5 w-3.5" /> : <Truck className="h-3.5 w-3.5" />}</span>
-                          <div className="min-w-0"><div className="truncate font-semibold">{r.city ?? "â€”"}</div><div className="truncate text-[12px] text-muted-foreground">{r.state}</div></div>
+                          <div className="min-w-0"><div className="truncate font-semibold">{r.city ?? "—"}</div><div className="truncate text-[12px] text-muted-foreground">{r.state}</div></div>
                         </div>
                       </td>
-                      <td className="max-w-[280px] py-3 pr-4"><div className="truncate">{r.summary}</div><div className="text-[12px] text-muted-foreground">{r.qty} unit{r.qty === 1 ? "" : "s"}{r.promo ? " Â· promotion" : ""}{r.b2b ? " Â· B2B" : ""}</div></td>
+                      <td className="max-w-[280px] py-3 pr-4"><div className="truncate">{r.summary}</div><div className="text-[12px] text-muted-foreground">{r.qty} unit{r.qty === 1 ? "" : "s"}{r.promo ? " · promotion" : ""}{r.b2b ? " · B2B" : ""}</div></td>
                       <td className="num py-3 pr-4 text-right font-semibold">{fmtMoney(r.total)}</td>
                       <td className="hidden py-3 pr-4 lg:table-cell"><div>{r.fulfilment}</div><div className="text-[12px] text-muted-foreground">{r.service}</div></td>
                       <td className="py-3 pr-5"><StatusPill tone={STATUS_TONE[r.group]}>{r.group_label}</StatusPill></td>
@@ -180,19 +180,19 @@ function Orders() {
                 <Checkbox checked={selected.has(r.order_id)} onChange={() => toggle(r.order_id)} label={`Select order ${r.order_id}`} />
                 <button onClick={() => openOrder(r.order_id)} className="min-w-0 flex-1 text-left">
                   <div className="flex items-center justify-between gap-2"><span className="font-mono text-[12.5px] font-medium">#{r.order_id}</span><span className="num font-semibold">{fmtMoney(r.total)}</span></div>
-                  <div className="mt-0.5 truncate text-[13px]">{r.city ?? "â€”"}, {r.state}</div>
+                  <div className="mt-0.5 truncate text-[13px]">{r.city ?? "—"}, {r.state}</div>
                   <div className="mt-1 flex items-center justify-between gap-2"><span className="truncate text-[12px] text-muted-foreground">{r.summary}</span><StatusPill tone={STATUS_TONE[r.group]}>{r.group_label}</StatusPill></div>
                 </button>
               </li>
             ))}
           </ul>
-          {!orders.isLoading && !rows.length && <Empty label={dq ? `No orders match â€œ${dq}â€` : "No orders in this view"} />}
+          {!orders.isLoading && !rows.length && <Empty label={dq ? `No orders match “${dq}”` : "No orders in this view"} />}
           <div ref={sentinel} className="flex h-14 items-center justify-center border-t border-border/70 text-[12.5px] text-muted-foreground">
-            {orders.isFetchingNextPage ? "Loading moreâ€¦" : orders.hasNextPage ? `Showing ${rows.length.toLocaleString("en-IN")} of ${first?.total.toLocaleString("en-IN")}` : rows.length ? `All ${rows.length.toLocaleString("en-IN")} orders shown` : ""}
+            {orders.isFetchingNextPage ? "Loading more…" : orders.hasNextPage ? `Showing ${rows.length.toLocaleString("en-IN")} of ${first?.total.toLocaleString("en-IN")}` : rows.length ? `All ${rows.length.toLocaleString("en-IN")} orders shown` : ""}
           </div>
         </Glass>
       )}
-      {first && <p className="text-[12px] text-muted-foreground">{first.note} â€œShippedâ€ is the last status Amazon recorded for the order.</p>}
+      {first && <p className="text-[12px] text-muted-foreground">{first.note} “Shipped” is the last status Amazon recorded for the order.</p>}
 
       <BulkBar count={selected.size} onClear={() => setSelected(new Set())}
         onExport={() => exportRows(rows.filter((r) => selected.has(r.order_id)))}
@@ -218,14 +218,14 @@ function BulkBar({ count, onClear, onExport, onCopy }: { count: number; onClear:
     <AnimatePresence>
       {count > 0 && (
         <motion.div role="toolbar" aria-label="Selected orders"
-          className="dark fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-2 rounded-full border border-white/10 bg-[#111113]/95 p-1.5 pl-5 text-white shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7)] backdrop-blur-xl"
+          className="glass-popover fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-2 rounded-full border border-glass-border p-1.5 pl-5 text-foreground"
           initial={ok ? { y: 90, opacity: 0 } : false} animate={{ y: 0, opacity: 1 }} exit={ok ? { y: 90, opacity: 0 } : { opacity: 0 }}
           transition={{ type: "spring", stiffness: 460, damping: 36 }}>
           <span className="text-[13.5px] font-medium"><span className="num">{count}</span> selected</span>
           <div className="ml-auto flex items-center gap-1.5">
-            <button onClick={onCopy} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-[13px] font-medium hover:bg-white/15"><Copy className="h-4 w-4" />Copy IDs</button>
-            <button onClick={onExport} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-fire px-4 text-[13px] font-medium"><Download className="h-4 w-4" />Export CSV</button>
-            <button onClick={onClear} className="press grid h-10 w-10 place-items-center rounded-full hover:bg-white/10" aria-label="Clear selection"><X className="h-4 w-4" /></button>
+            <button onClick={onCopy} className="press inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-[13px] font-medium hover:bg-accent"><Copy className="h-4 w-4" />Copy IDs</button>
+            <button onClick={onExport} className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-fire px-4 text-[13px] font-medium text-white"><Download className="h-4 w-4" />Export CSV</button>
+            <button onClick={onClear} className="press grid h-10 w-10 place-items-center rounded-full hover:bg-accent" aria-label="Clear selection"><X className="h-4 w-4" /></button>
           </div>
         </motion.div>
       )}
@@ -240,22 +240,22 @@ function OrderDrawer({ id, fromList, onClose }: { id: string | null; fromList: S
   const ask = (q: string) => { sessionStorage.setItem(PENDING_QUESTION_KEY, q); void navigate({ to: "/assistant" }); };
   const top = o?.items[0];
   return (
-    <Drawer open={!!id} onOpenChange={(v) => { if (!v) onClose(); }} title={id ? `Order #${id}` : "Order"} description={o ? `${fmtDate(o.date)} Â· ${o.fulfilment} fulfilment Â· ${o.service}` : undefined}>
+    <Drawer open={!!id} onOpenChange={(v) => { if (!v) onClose(); }} title={id ? `Order #${id}` : "Order"} description={o ? `${fmtDate(o.date)} · ${o.fulfilment} fulfilment · ${o.service}` : undefined}>
       {!o ? (detail.isError ? <ErrorState error={detail.error} /> : <div className="space-y-3"><div className="skeleton h-40" /><div className="skeleton h-24" /></div>) : (
         <div className="space-y-4">
-          <div className="dark relative overflow-hidden rounded-[24px] bg-[radial-gradient(120%_90%_at_0%_0%,#6A4022_0%,#1A1412_48%,#0F0F11_100%)] p-5 text-white">
+          <div className="relative overflow-hidden rounded-[24px] border border-emerald-500/20 bg-[radial-gradient(120%_90%_at_0%_0%,rgb(16_185_129/0.14)_0%,rgb(255_255_255/0.85)_55%,rgb(241_245_249/0.90)_100%)] p-5 text-foreground shadow-[var(--shadow-card)] dark:bg-[radial-gradient(120%_90%_at_0%_0%,rgb(16_185_129/0.22)_0%,rgb(10_20_16/0.90)_60%,rgb(6_12_10/0.95)_100%)]">
             <div className="flex items-start justify-between gap-2">
-              <div><div className="text-[15px] font-semibold">Order total</div><div className="text-[12.5px] text-white/60">{o.lines} line{o.lines === 1 ? "" : "s"} Â· {o.qty} unit{o.qty === 1 ? "" : "s"}</div></div>
+              <div><div className="text-[15px] font-semibold">Order total</div><div className="text-[12.5px] text-muted-foreground">{o.lines} line{o.lines === 1 ? "" : "s"} · {o.qty} unit{o.qty === 1 ? "" : "s"}</div></div>
               <StatusPill tone={STATUS_TONE[o.group]}>{o.group_label}</StatusPill>
             </div>
             <LedNumber text={fmtMoney(o.total)} label={`Order total ${fmtMoney(o.total)}`} className="mt-5 text-[52px]" />
-            <div className="mt-2 text-[12.5px] text-white/60">Amazon status: {o.status}</div>
+            <div className="mt-2 text-[12.5px] text-muted-foreground">Amazon status: {o.status}</div>
           </div>
 
           <Glass className="p-4">
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-muted"><MapPin className="h-4 w-4" /></span>
-              <div className="min-w-0"><div className="font-semibold">{o.city ?? "â€”"}, {o.state}</div><div className="text-[12.5px] text-muted-foreground">{o.postal ? `PIN ${o.postal} Â· ` : ""}Ship-to address (the report has no customer names)</div></div>
+              <div className="min-w-0"><div className="font-semibold">{o.city ?? "—"}, {o.state}</div><div className="text-[12.5px] text-muted-foreground">{o.postal ? `PIN ${o.postal} · ` : ""}Ship-to address (the report has no customer names)</div></div>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <StatusPill tone="neutral">{o.fulfilment === "Merchant" ? <Store className="h-3 w-3" /> : <Truck className="h-3 w-3" />}{o.fulfilment}</StatusPill>
@@ -271,7 +271,7 @@ function OrderDrawer({ id, fromList, onClose }: { id: string | null; fromList: S
               {o.items.map((it, i) => (
                 <li key={`${it.sku}-${i}`} className="flex items-center gap-3 py-2.5">
                   <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[11px] font-bold text-white", `tile-${it.category.toLowerCase().replace(/\s+/g, "-")}`)}>{it.size}</span>
-                  <div className="min-w-0 flex-1"><div className="truncate font-medium">{it.category} Â· {it.style}</div><div className="truncate font-mono text-[11.5px] text-muted-foreground">{it.sku} Â· Ã— {it.qty}</div></div>
+                  <div className="min-w-0 flex-1"><div className="truncate font-medium">{it.category} · {it.style}</div><div className="truncate font-mono text-[11.5px] text-muted-foreground">{it.sku} · × {it.qty}</div></div>
                   <span className="num font-semibold">{fmtMoney(it.amount)}</span>
                 </li>
               ))}

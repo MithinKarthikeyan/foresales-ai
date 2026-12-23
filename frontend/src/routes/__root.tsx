@@ -60,21 +60,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ForeSales — AI Sales Intelligence" },
       { name: "description", content: "AI-powered sales forecasting and analytics platform by MITHN." },
-      { name: "theme-color", content: "#020403" },
+      { name: "theme-color", content: "#F8FAFC" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.svg?v=4", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico?v=4", type: "image/x-icon", sizes: "32x32" },
-      { rel: "apple-touch-icon", href: "/favicon.svg?v=4" },
+      { rel: "icon", href: "/favicon.svg?v=5", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico?v=5", type: "image/x-icon", sizes: "32x32" },
+      { rel: "apple-touch-icon", href: "/favicon.svg?v=5" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Doto:wght@600;800;900&display=swap" },
     ],
   }),
-  scripts: () => [{ children: `try{var p=JSON.parse(localStorage.getItem("foresales.prefs")||"{}"),d=document.documentElement;if(p.v===3&&p.theme==="light"){d.classList.remove("dark");d.classList.add("light");d.style.colorScheme="light"}else{d.classList.remove("light");d.classList.add("dark");d.style.colorScheme="dark"}if(p.motion===false)d.classList.add("no-motion")}catch(e){}` }],
+  scripts: () => [{ children: `try{var d=document.documentElement,p=JSON.parse(localStorage.getItem("foresales.prefs")||"{}");if(p.v===4&&p.theme==="dark"){d.classList.remove("light");d.classList.add("dark");d.style.colorScheme="dark"}else{d.classList.remove("dark");d.classList.add("light");d.style.colorScheme="light"}if(p.motion===false)d.classList.add("no-motion")}catch(e){}` }],
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="light" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

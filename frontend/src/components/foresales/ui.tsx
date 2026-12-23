@@ -105,7 +105,7 @@ export function IconChip({ icon: Icon, className }: { icon: React.ElementType; c
   return (
     <span
       className={cn(
-        "icon-3d grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-[linear-gradient(180deg,rgb(255_255_255/0.10)_0%,rgb(255_255_255/0.02)_100%)] text-ember shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.32),inset_0_-1px_0_rgb(0_0_0/0.28),0_6px_14px_-4px_rgb(0_0_0/0.35)] [html.light_&]:border-white/90 [html.light_&]:bg-[linear-gradient(180deg,#FFFFFF_0%,#F2ECE0_100%)] [html.light_&]:shadow-[inset_0_1.5px_0_#FFFFFF,0_6px_14px_-6px_rgb(28_23_18/0.16)]",
+        "icon-3d grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-[linear-gradient(180deg,rgb(255_255_255/0.10)_0%,rgb(255_255_255/0.02)_100%)] text-ember shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.32),inset_0_-1px_0_rgb(0_0_0/0.28),0_6px_14px_-4px_rgb(0_0_0/0.35)] [html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,#FFFFFF_0%,#F1F5F9_100%)] [html.light_&]:shadow-[inset_0_2px_0_#FFFFFF,0_0_0_1px_rgb(15_23_42/0.06),0_8px_18px_-6px_rgb(15_23_42/0.12)]",
         className,
       )}
     >

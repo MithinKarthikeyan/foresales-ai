@@ -134,16 +134,22 @@ void main() {
   float vig = smoothstep(1.28, 0.28, length(p * vec2(0.88, 1.04)));
   darkCol *= mix(0.48, 1.04, vig);
 
-  // Warm Cream Light Theme counterpart (#F6EFE2 base with soft emerald-sage & warm amber silk ribbons)
-  vec3 creamBase = vec3(0.965, 0.938, 0.888);
-  vec3 warmBeige = vec3(0.925, 0.882, 0.804);
-  vec3 sageSilk = vec3(0.16, 0.74, 0.36);
-  vec3 amberSilk = vec3(0.90, 0.54, 0.12);
+  // Luminous Porcelain-White Silk Light Theme (inspired by flowing pearlescent silk in white light)
+  vec3 porcelainTop = vec3(0.992, 0.996, 1.000);
+  vec3 porcelainLow = vec3(0.946, 0.964, 0.986);
+  vec3 iceMint = vec3(0.18, 0.80, 0.58);
+  vec3 skyPearl = vec3(0.36, 0.72, 0.98);
+  vec3 silkWhite = vec3(1.0, 1.0, 1.0);
 
-  vec3 lightCol = mix(creamBase, warmBeige, clamp(r.y * 0.7, 0.0, 1.0));
-  lightCol = mix(lightCol, mix(lightCol, sageSilk, 0.26), clamp(emCore * 0.75, 0.0, 1.0));
-  lightCol += vec3(0.18, 0.45, 0.24) * clamp(emCrest, 0.0, 1.0) * 0.10;
-  lightCol = mix(lightCol, mix(lightCol, amberSilk, 0.24), clamp(ambCore * 0.85, 0.0, 1.0));
+  vec3 lightCol = mix(porcelainLow, porcelainTop, clamp(uv.y * 0.65 + r.y * 0.35 + 0.12, 0.0, 1.0));
+  // Soft pearlescent ice-mint primary silk fold
+  float lRibbon1 = smoothstep(0.08, 0.95, emCore);
+  lightCol = mix(lightCol, mix(lightCol, iceMint, 0.22), lRibbon1 * 0.58);
+  // Subtle sky-pearl secondary silk fold
+  float lRibbon2 = smoothstep(0.10, 0.90, ambCore + ridge2 * 0.32 * envEmerald);
+  lightCol = mix(lightCol, mix(lightCol, skyPearl, 0.18), lRibbon2 * 0.52);
+  // Crisp pure-white specular silk crests & cursor-reactive pearl sheen
+  lightCol = mix(lightCol, silkWhite, clamp(emCrest * 0.36 + mPull * 0.18, 0.0, 0.45));
 
   vec3 col = mix(darkCol, lightCol, clamp(u_light, 0.0, 1.0));
   col += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.010;

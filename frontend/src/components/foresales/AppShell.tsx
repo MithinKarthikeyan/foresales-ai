@@ -85,7 +85,7 @@ function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: adminApi.me, retry: 0, enabled: !!getToken(), staleTime: 60_000 });
 }
 
-const pill = "press inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/[0.06] px-3 text-[13px] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[transform,background-color,border-color,color] duration-150 hover:border-white/35 hover:bg-white/[0.12] [html.light_&]:border-white/85 [html.light_&]:bg-white/60 [html.light_&]:shadow-[inset_0_1px_0_rgb(255_255_255/0.95),0_2px_8px_rgb(28_23_18/0.05)] [html.light_&]:hover:bg-white/85";
+const pill = "press inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/[0.06] px-3 text-[13px] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[transform,background-color,border-color,color] duration-150 hover:border-white/35 hover:bg-white/[0.12] [html.light_&]:border-white/95 [html.light_&]:bg-white/75 [html.light_&]:shadow-[inset_0_1.5px_0_#FFFFFF,0_0_0_1px_rgb(15_23_42/0.06),0_3px_10px_rgb(15_23_42/0.06)] [html.light_&]:hover:bg-white/95";
 const countBadge = "num rounded-full px-1.5 py-px font-mono text-[11px] font-medium";
 
 function DraggableNav({ path, motionOk, renderItems }: {
@@ -314,10 +314,10 @@ function DraggableNav({ path, motionOk, renderItems }: {
           className={cn(
             "liquid-lens pointer-events-none absolute top-0.5 bottom-0.5 left-0 z-0 overflow-hidden rounded-full border transition-shadow duration-200",
             "border-white/35 bg-[linear-gradient(180deg,rgb(255_255_255/0.20)_0%,rgb(255_255_255/0.08)_100%)]",
-            "[html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.92)_0%,rgb(245_240_230/0.82)_100%)]",
+            "[html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.96)_0%,rgb(241_245_249/0.86)_100%)]",
             dragging
               ? "shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.65),0_6px_20px_-4px_rgb(0_0_0/0.45)]"
-              : "shadow-[inset_0_1.5px_1.5px_rgb(255_255_255/0.52),0_3px_12px_-3px_rgb(0_0_0/0.35)] [html.light_&]:shadow-[inset_0_1.5px_1px_rgb(255_255_255/1),0_3px_10px_rgb(28_23_18/0.10)]",
+              : "shadow-[inset_0_1.5px_1.5px_rgb(255_255_255/0.52),0_3px_12px_-3px_rgb(0_0_0/0.35)] [html.light_&]:shadow-[inset_0_2px_1.5px_#FFFFFF,0_0_0_1px_rgb(15_23_42/0.07),0_5px_14px_-3px_rgb(15_23_42/0.12)]",
           )}
           style={{
             x,
@@ -468,7 +468,7 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger className={cn(pill, "h-9 shrink-0 gap-2 pl-1 pr-2.5")} aria-label="Account menu">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#2D333D_0%,#181B22_100%)] text-[11px] font-semibold text-white [html.light_&]:border-black/10 [html.light_&]:bg-[linear-gradient(180deg,#2D2620_0%,#1C1712_100%)]">{initials(email)}</span>
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#2D333D_0%,#181B22_100%)] text-[11px] font-semibold text-white [html.light_&]:border-slate-900/10 [html.light_&]:bg-[linear-gradient(180deg,#1E293B_0%,#0F172A_100%)]">{initials(email)}</span>
         <span className="hidden max-w-[10rem] text-left leading-tight 2xl:block">
           <span className="block truncate text-[13px] font-medium text-foreground">{name}</span>
           <span className="block text-[11px] text-muted-foreground">{role}</span>
@@ -482,7 +482,7 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
         <DropdownMenuItem asChild className="rounded-lg"><Link to="/model"><Gauge className="mr-2 h-4 w-4" />Model info</Link></DropdownMenuItem>
         {me.data?.role === "admin" && <DropdownMenuItem asChild className="rounded-lg"><Link to="/admin"><ShieldCheck className="mr-2 h-4 w-4" />Admin</Link></DropdownMenuItem>}
         <DropdownMenuItem className="rounded-lg" onSelect={() => setPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" })}>
-          {prefs.theme === "dark" ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}{prefs.theme === "dark" ? "Light theme" : "Obsidian dark theme"}
+          {prefs.theme === "dark" ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}{prefs.theme === "dark" ? "White Liquid Glass theme" : "Dark theme"}
         </DropdownMenuItem>
         <DropdownMenuItem className="rounded-lg" onSelect={onShortcuts}><Keyboard className="mr-2 h-4 w-4" />Keyboard shortcuts<kbd className="ml-auto rounded bg-muted px-1.5 text-[11px]">?</kbd></DropdownMenuItem>
         {getToken() && <><DropdownMenuSeparator /><DropdownMenuItem className="rounded-lg" onSelect={() => { setToken(null); qc.clear(); }}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem></>}
@@ -603,7 +603,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NorthernLightsCanvas fixed />
         <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
           <header className="sticky top-0 z-30 px-3 pt-4 pb-2 sm:px-5 lg:px-8">
-            <div className="liquid-bar relative mx-auto flex max-w-[1180px] min-w-0 items-center gap-3 overflow-visible rounded-full border border-white/25 bg-[linear-gradient(180deg,rgb(26_30_36/0.68)_0%,rgb(14_17_22/0.76)_100%)] px-3.5 py-1.5 shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.45),inset_0_-1.5px_2px_rgb(255_255_255/0.12),0_20px_44px_-14px_rgb(0_0_0/0.55)] [html.light_&]:border-white/90 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_254_250/0.78)_0%,rgb(245_239_228/0.72)_100%)] [html.light_&]:shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.98),0_14px_34px_-12px_rgb(28_23_18/0.12)]">
+            <div className="liquid-bar relative mx-auto flex max-w-[1180px] min-w-0 items-center gap-3 overflow-visible rounded-full border border-white/25 bg-[linear-gradient(180deg,rgb(26_30_36/0.68)_0%,rgb(14_17_22/0.76)_100%)] px-3.5 py-1.5 shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.45),inset_0_-1.5px_2px_rgb(255_255_255/0.12),0_20px_44px_-14px_rgb(0_0_0/0.55)] [html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.82)_0%,rgb(245_249_253/0.72)_100%)] [html.light_&]:shadow-[0_18px_42px_-14px_rgb(15_23_42/0.12),0_4px_12px_-2px_rgb(15_23_42/0.05),0_0_0_1px_rgb(15_23_42/0.06),inset_0_2px_1px_0_#FFFFFF,inset_0_-1.5px_2px_0_rgb(255_255_255/0.8)]">
               <span aria-hidden className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
               <Link to="/" className="press shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 

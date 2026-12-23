@@ -92,7 +92,7 @@ export function UploadLanding() {
       </section>
 
       <section className="mx-auto max-w-3xl">
-        <Glass className="animate-rise p-4 sm:p-6">
+        <Glass className="liquid-hero animate-rise p-4 sm:p-6">
           <Dropzone
             busy={busy}
             onFile={(f) => {

@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 
 export const PENDING_QUESTION_KEY = "foresales.pendingQuestion";
 
-const item = "flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2.5 text-[13.5px] text-white/85 transition-colors data-[selected=true]:bg-white/[0.09] data-[selected=true]:text-white";
-const chip = "grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/[0.08] text-white/80";
-const kbd = "ml-auto rounded-md bg-white/10 px-1.5 py-px font-sans text-[10.5px] text-white/60";
+const item = "flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2.5 text-[13.5px] text-foreground/85 transition-colors data-[selected=true]:bg-accent data-[selected=true]:text-foreground";
+const chip = "grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-surface text-foreground/80";
+const kbd = "ml-auto rounded-md border border-border bg-muted px-1.5 py-px font-sans text-[10.5px] text-muted-foreground";
 
 function useDebounced<T>(value: T, ms: number) {
   const [v, setV] = useState(value);
@@ -69,18 +69,18 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="dark glass-popover top-[14%] max-w-[600px] translate-y-0 overflow-hidden rounded-[24px] p-0 text-white [&>button]:hidden">
+      <DialogContent className="glass-popover top-[14%] max-w-[600px] translate-y-0 overflow-hidden rounded-[24px] p-0 text-foreground [&>button]:hidden">
         <DialogTitle className="sr-only">Command palette</DialogTitle>
-        <Command shouldFilter={false} value={selected} onValueChange={setSelected} className="bg-transparent text-white [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-white/45 [&_[cmdk-input-wrapper]]:border-white/10 [&_[cmdk-input-wrapper]]:px-4 [&_[cmdk-input]]:h-14 [&_[cmdk-input]]:text-[15px] [&_[cmdk-input]]:text-white [&_[cmdk-input]]:caret-[var(--orange-vivid)] [&_[cmdk-input]]:outline-none [&_[cmdk-input]]:placeholder:text-white/40">
+        <Command shouldFilter={false} value={selected} onValueChange={setSelected} className="bg-transparent text-foreground [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-input-wrapper]]:border-border [&_[cmdk-input-wrapper]]:px-4 [&_[cmdk-input]]:h-14 [&_[cmdk-input]]:text-[15px] [&_[cmdk-input]]:text-foreground [&_[cmdk-input]]:caret-[var(--orange-vivid)] [&_[cmdk-input]]:outline-none [&_[cmdk-input]]:placeholder:text-muted-foreground">
           <div className="relative">
             <CommandInput placeholder={amazon ? "Search orders, products, pages… or ask the AI" : "Jump to a page, run an action, or ask the AI…"} value={q} onValueChange={setQ} aria-label="Search" />
             <span className="pointer-events-none absolute right-4 top-1/2 flex -translate-y-1/2 items-center gap-2">
-              {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-white/50" aria-hidden />}
-              <kbd className="rounded-md bg-white/10 px-1.5 py-px font-sans text-[10.5px] text-white/55">esc</kbd>
+              {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" aria-hidden />}
+              <kbd className="rounded-md border border-border bg-muted px-1.5 py-px font-sans text-[10.5px] text-muted-foreground">esc</kbd>
             </span>
           </div>
           <CommandList className="scroll-thin max-h-[min(460px,60vh)] px-2 pb-2">
-            <CommandEmpty className="py-6 text-center text-sm text-white/55">Nothing matches. Press Enter to ask the AI.</CommandEmpty>
+            <CommandEmpty className="py-6 text-center text-sm text-muted-foreground">Nothing matches. Press Enter to ask the AI.</CommandEmpty>
 
             {orderRows.length > 0 && (
               <CommandGroup heading="Orders">
@@ -88,10 +88,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                   <CommandItem key={o.order_id} value={`order ${o.order_id}`} onSelect={() => go("/orders", { order: o.order_id })} className={item}>
                     <span className={chip}><ShoppingBag className="h-4 w-4" aria-hidden /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-white"><span className="font-mono text-[12.5px]">#{o.order_id}</span> · {o.city ?? o.state}</span>
-                      <span className="block truncate text-[12px] text-white/50">{o.summary} · {fmtMoney(o.total)} · {o.group_label} · {shortDate(o.date)}</span>
+                      <span className="block truncate font-medium text-foreground"><span className="font-mono text-[12.5px]">#{o.order_id}</span> · {o.city ?? o.state}</span>
+                      <span className="block truncate text-[12px] text-muted-foreground">{o.summary} · {fmtMoney(o.total)} · {o.group_label} · {shortDate(o.date)}</span>
                     </span>
-                    <CornerDownLeft className="h-3.5 w-3.5 text-white/30" aria-hidden />
+                    <CornerDownLeft className="h-3.5 w-3.5 text-muted-foreground/60" aria-hidden />
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -101,10 +101,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               <CommandGroup heading="Products">
                 {productRows.map((p) => (
                   <CommandItem key={p.style} value={`product ${p.style}`} onSelect={() => go("/products", { style: p.style })} className={item}>
-                    <span className={cn(chip, `tile-${p.category.toLowerCase().replace(/\s+/g, "-")}`, "text-white")}><Package className="h-4 w-4" aria-hidden /></span>
+                    <span className={cn(chip, `tile-${p.category.toLowerCase().replace(/\s+/g, "-")}`, "border-transparent text-white")}><Package className="h-4 w-4" aria-hidden /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-white">{p.style} · {p.category}</span>
-                      <span className="block truncate text-[12px] text-white/50">{fmtMoney(p.revenue, true)} · {p.units.toLocaleString("en-IN")} units · {p.sizes.length} sizes</span>
+                      <span className="block truncate font-medium text-foreground">{p.style} · {p.category}</span>
+                      <span className="block truncate text-[12px] text-muted-foreground">{fmtMoney(p.revenue, true)} · {p.units.toLocaleString("en-IN")} units · {p.sizes.length} sizes</span>
                     </span>
                   </CommandItem>
                 ))}
@@ -125,7 +125,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               <CommandGroup heading="Actions">
                 {actions.filter((a) => !q.trim() || a.label.toLowerCase().includes(q.trim().toLowerCase())).map((a, i) => (
                   <CommandItem key={a.key} value={`action ${a.label}`} onSelect={a.run} className={item}>
-                    <span className={cn(chip, i === 0 && "bg-fire text-white")}><a.icon className="h-4 w-4" aria-hidden /></span>{a.label}
+                    <span className={cn(chip, i === 0 && "border-transparent bg-fire text-white")}><a.icon className="h-4 w-4" aria-hidden /></span>{a.label}
                     {a.hint && <span className={kbd}>{a.hint}</span>}
                   </CommandItem>
                 ))}
@@ -142,12 +142,12 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               </CommandGroup>
             )}
 
-            {!amazon && !q && <p className="px-3 pb-2 pt-3 text-[11.5px] text-white/40"><Bot className="mr-1 inline h-3 w-3" />Order and product search works on the Amazon dataset.</p>}
+            {!amazon && !q && <p className="px-3 pb-2 pt-3 text-[11.5px] text-muted-foreground"><Bot className="mr-1 inline h-3 w-3" />Order and product search works on the Amazon dataset.</p>}
           </CommandList>
-          <div className="flex items-center gap-4 border-t border-white/10 px-4 py-2.5 text-[11.5px] text-white/45">
-            <span className="flex items-center gap-1.5"><kbd className="rounded bg-white/10 px-1 py-px"><ArrowDownUp className="h-3 w-3" /></kbd>Move</span>
-            <span className="flex items-center gap-1.5"><kbd className="rounded bg-white/10 px-1 py-px"><CornerDownLeft className="h-3 w-3" /></kbd>Open</span>
-            <span className="flex items-center gap-1.5"><kbd className="rounded bg-white/10 px-1.5 py-px font-sans">?</kbd>Shortcuts</span>
+          <div className="flex items-center gap-4 border-t border-border px-4 py-2.5 text-[11.5px] text-muted-foreground">
+            <span className="flex items-center gap-1.5"><kbd className="rounded border border-border bg-muted px-1 py-px"><ArrowDownUp className="h-3 w-3" /></kbd>Move</span>
+            <span className="flex items-center gap-1.5"><kbd className="rounded border border-border bg-muted px-1 py-px"><CornerDownLeft className="h-3 w-3" /></kbd>Open</span>
+            <span className="flex items-center gap-1.5"><kbd className="rounded border border-border bg-muted px-1.5 py-px font-sans">?</kbd>Shortcuts</span>
             <span className="ml-auto">Historical data</span>
           </div>
         </Command>

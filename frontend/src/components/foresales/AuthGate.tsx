@@ -54,7 +54,7 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
           <h1 className="mt-8 font-display text-[52px] font-bold leading-[0.95] tracking-[-0.045em] sm:text-[76px]">Fore<br />Sales</h1>
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-[var(--hero-text)]/85 drop-shadow-[0_2px_12px_rgb(0_0_0/0.45)]">Sales intelligence: understand performance, anticipate demand and make smarter decisions.</p>
         </div>
-        <div className="glass card-lift w-full max-w-sm rounded-[28px] p-6 text-foreground sm:p-7 lg:justify-self-end">
+        <div className="glass liquid-hero card-lift w-full max-w-sm rounded-[28px] p-6 text-foreground sm:p-7 lg:justify-self-end">
           <div className="mono-eyebrow mb-4 flex items-center justify-between text-muted-foreground">
             <span>ACCESS · WORKSPACE</span>
             <span className="inline-flex items-center gap-1.5 text-ember">

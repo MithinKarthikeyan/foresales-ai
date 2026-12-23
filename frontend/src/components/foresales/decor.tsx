@@ -14,7 +14,7 @@ export function TickTimeline({ values, labels, className }: { values: number[]; 
         {h.map((v, i) => {
           const last = i === h.length - 1;
           return (
-            <motion.span key={i} className={cn("w-[2px] origin-bottom rounded-full", last ? "bg-[#FACC15]" : "bg-white/80")}
+            <motion.span key={i} className={cn("w-[2px] origin-bottom rounded-full", last ? "bg-[var(--orange-vivid)]" : "bg-foreground/70")}
               style={{ height: `${Math.round(v * 100)}%` }}
               initial={ok ? { scaleY: 0 } : false} animate={{ scaleY: 1 }} transition={{ delay: ok ? 0.2 + i * 0.015 : 0, duration: 0.35 }} />
           );
@@ -35,7 +35,7 @@ export function Waveform({ actual, forecast, className, label }: { actual: numbe
         const pred = i >= actual.length;
         return (
           <motion.span key={i} aria-hidden
-            className={cn("w-[3px] origin-bottom rounded-full", pred ? "bg-[repeating-linear-gradient(to_top,var(--orange-vivid)_0_3px,transparent_3px_7px)]" : "bg-white/90")}
+            className={cn("w-[3px] origin-bottom rounded-full", pred ? "bg-[repeating-linear-gradient(to_top,var(--orange-vivid)_0_3px,transparent_3px_7px)]" : "bg-foreground/75")}
             style={{ height: `${Math.round(v * 100)}%` }}
             initial={ok ? { scaleY: 0, opacity: 0 } : false} animate={{ scaleY: 1, opacity: 1 }}
             transition={{ delay: ok ? 0.3 + i * 0.025 : 0, duration: 0.45, ease: [0.22, 1, 0.36, 1] }} />

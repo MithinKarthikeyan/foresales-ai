@@ -232,7 +232,7 @@ function Assistant() {
           <div ref={box} className="scroll-thin flex-1 space-y-5 overflow-y-auto p-4 md:p-6" aria-live="polite">
             {!msgs.length && !busy && (
               <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center text-center">
-                <div className="grid h-16 w-16 place-items-center rounded-full bg-[var(--ai)] shadow-[0_16px_40px_-14px_rgb(46_98_240/0.9)]"><Sparkles className="h-7 w-7 text-white" /></div>
+                <div className="grid h-16 w-16 place-items-center rounded-full bg-[var(--ai)] shadow-[0_16px_40px_-14px_var(--orange-glow)]"><Sparkles className="h-7 w-7 text-white" /></div>
                 <h2 className="mt-4 text-[22px] font-semibold tracking-tight">Ask anything about your sales</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Try one of these, or press Ctrl K anywhere and type a question.</p>
                 <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
@@ -255,7 +255,7 @@ function Assistant() {
                   <div className={cn("group", m.sections?.length ? "w-full max-w-3xl" : "max-w-[88%] md:max-w-[75%]")}>
                     {m.sections?.length ? <div className="rounded-[22px] border border-info-ink/15 bg-info-soft/60 p-3"><ChatAnswer sections={m.sections} /></div> : (
                       <div className={cn("inline-block whitespace-pre-wrap rounded-[22px] px-4 py-3 text-left text-[14.5px] leading-relaxed",
-                        m.role === "user" ? "bg-muted text-foreground" : m.role === "error" ? "bg-danger-soft text-danger-ink" : "bg-[var(--ai)] text-white shadow-[0_12px_28px_-14px_rgb(46_98_240/0.85)]")}>
+                        m.role === "user" ? "bg-muted text-foreground" : m.role === "error" ? "bg-danger-soft text-danger-ink" : "bg-[var(--ai)] text-white shadow-[0_12px_28px_-14px_var(--orange-glow)]")}>
                         {m.text.slice(0, shown)}
                       </div>
                     )}
@@ -290,7 +290,7 @@ function Assistant() {
                   {PROMPTS.map((p) => <button key={p} type="button" onClick={() => void send(p)} className="block w-full rounded-xl px-2.5 py-2 text-left text-[13px] hover:bg-accent">{p}</button>)}
                 </PopoverContent>
               </Popover>
-              <div className="flex min-h-12 flex-1 items-end rounded-[24px] border border-input bg-muted pl-4 pr-1.5 transition-shadow focus-within:border-[var(--ai)] focus-within:shadow-[0_0_0_4px_rgb(46_98_240/0.12)]">
+              <div className="flex min-h-12 flex-1 items-end rounded-[24px] border border-input bg-muted pl-4 pr-1.5 transition-shadow focus-within:border-[var(--ai)] focus-within:shadow-[0_0_0_4px_var(--orange-glow)]">
                 <textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} rows={1} placeholder={busy ? "AI is replying…" : "Ask about sales, categories or forecasts…"} aria-label="Your question"
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }}
                   className="max-h-32 flex-1 resize-none bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground" />
@@ -332,17 +332,17 @@ function ContextPanel({ lastAnswer, onCopy }: { lastAnswer: string | null; onCop
         </dl>
       </Glass>
 
-      <div className="dark relative overflow-hidden rounded-[var(--radius)] bg-[radial-gradient(120%_80%_at_0%_0%,#6A4022_0%,#1A1412_45%,#0F0F11_100%)] p-5 text-white shadow-[var(--shadow-lift)]">
+      <div className="relative overflow-hidden rounded-[var(--radius)] border border-emerald-500/20 bg-[radial-gradient(120%_90%_at_0%_0%,rgb(16_185_129/0.15)_0%,rgb(255_255_255/0.88)_55%,rgb(241_245_249/0.92)_100%)] p-5 text-foreground shadow-[var(--shadow-card)] dark:bg-[radial-gradient(120%_90%_at_0%_0%,rgb(16_185_129/0.22)_0%,rgb(10_22_17/0.90)_55%,rgb(6_12_10/0.96)_100%)]">
         <div className="flex items-start justify-between gap-2">
-          <div><div className="text-[16.5px] font-semibold">Forecast</div><div className="text-[12.5px] text-white/60">Next {HORIZON} days{fav ? ` · store ${FAV_SERIES.store}, ${FAV_SERIES.family}` : ""}</div></div>
-          <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] text-white/70">{fc.isLoading ? "Loading" : fc.isError ? "Unavailable" : "Predicted"}</span>
+          <div><div className="text-[16.5px] font-semibold">Forecast</div><div className="text-[12.5px] text-muted-foreground">Next {HORIZON} days{fav ? ` · store ${FAV_SERIES.store}, ${FAV_SERIES.family}` : ""}</div></div>
+          <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-[11.5px] text-emerald-700 dark:text-emerald-300">{fc.isLoading ? "Loading" : fc.isError ? "Unavailable" : "Predicted"}</span>
         </div>
         <div className="mt-7">
-          {fc.isLoading ? <div className="h-12 w-40 animate-pulse rounded-lg bg-white/10" /> : <LedNumber text={total != null ? fmt2(total) : null} label={`Predicted total, next ${HORIZON} days: ${total != null ? fmt2(total) : "not available"}`} className="text-[48px]" />}
+          {fc.isLoading ? <div className="h-12 w-40 animate-pulse rounded-lg bg-foreground/10" /> : <LedNumber text={total != null ? fmt2(total) : null} label={`Predicted total, next ${HORIZON} days: ${total != null ? fmt2(total) : "not available"}`} className="text-[48px]" />}
         </div>
-        <p className="mt-3 text-[12.5px] text-white/60">{fc.data?.rows.some((r) => r.lower != null) ? "Each day comes with an 80% band." : "Predicted, not actual sales."}</p>
+        <p className="mt-3 text-[12.5px] text-muted-foreground">{fc.data?.rows.some((r) => r.lower != null) ? "Each day comes with an 80% band." : "Predicted, not actual sales."}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <button onClick={onCopy} disabled={!lastAnswer} className="press h-11 rounded-full bg-white/10 text-[13.5px] font-medium text-white hover:bg-white/15 disabled:opacity-40">Copy answer</button>
+          <button onClick={onCopy} disabled={!lastAnswer} className="press h-11 rounded-full border border-border bg-surface text-[13.5px] font-medium text-foreground hover:bg-accent disabled:opacity-40">Copy answer</button>
           <Link to="/forecast" className="press inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-fire text-[13.5px] font-medium text-white"><Check className="h-4 w-4" aria-hidden />Open forecast</Link>
         </div>
       </div>

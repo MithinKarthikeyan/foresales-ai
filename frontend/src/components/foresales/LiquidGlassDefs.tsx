@@ -63,7 +63,7 @@ function buildCapsuleMapDataUrl(w: number, h: number, rimRatio = 0.28): string |
 }
 
 export function LiquidGlassDefs() {
-  const [maps, setMaps] = useState<{ bar: string; pill: string } | null>(null);
+  const [maps, setMaps] = useState<{ bar: string; pill: string; hero: string } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof navigator === "undefined") return;
@@ -74,8 +74,9 @@ export function LiquidGlassDefs() {
 
     const bar = buildCapsuleMapDataUrl(512, 64, 0.34);
     const pill = buildCapsuleMapDataUrl(128, 96, 0.38);
-    if (!bar || !pill) return;
-    setMaps({ bar, pill });
+    const hero = buildCapsuleMapDataUrl(320, 220, 0.22);
+    if (!bar || !pill || !hero) return;
+    setMaps({ bar, pill, hero });
     document.documentElement.classList.add("has-liquid-refract");
     return () => {
       document.documentElement.classList.remove("has-liquid-refract");
@@ -99,6 +100,11 @@ export function LiquidGlassDefs() {
         {/* Single-pass oval capsule refraction for the active navbar bubble & theme toggle dome */}
         <filter id="liquid-pill-refract" x="-6%" y="-6%" width="112%" height="112%" colorInterpolationFilters="sRGB">
           <feImage href={maps.pill} result="lensMap" preserveAspectRatio="none" />
+          <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="16" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        {/* Single-pass capsule refraction for the primary focal hero card (UploadLanding / AuthGate) */}
+        <filter id="liquid-hero-refract" x="-3%" y="-4%" width="106%" height="108%" colorInterpolationFilters="sRGB">
+          <feImage href={maps.hero} result="lensMap" preserveAspectRatio="none" />
           <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="16" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </defs>

@@ -38,9 +38,9 @@ export function Dropzone({ busy, onFile, onReject, className }: { busy: boolean;
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(58%_50%_at_50%_0%,rgb(16_185_129/0.10),transparent_70%)] opacity-70 transition-opacity duration-200 group-hover:opacity-100" />
       <input ref={input} type="file" accept=".csv,.xlsx,.xls" className="sr-only" tabIndex={-1} onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
       {/* Sculpted 3D floating glass-and-emerald prism keycap */}
-      <div className={cn("relative z-10 grid h-20 w-20 place-items-center transition-transform duration-200 [perspective:600px]", over ? "-translate-y-1.5 scale-105" : "group-hover:-translate-y-1")}>
-        <span aria-hidden className="absolute inset-0 rounded-[24px] border border-white/15 bg-white/[0.04] shadow-[0_14px_30px_-8px_rgb(0_0_0/0.45)] transition-transform duration-200 group-hover:scale-105 [html.light_&]:border-white/90 [html.light_&]:bg-white/55" />
-        <span className="relative grid h-14 w-14 place-items-center rounded-[17px] border border-white/30 bg-fire shadow-[inset_0_2px_1px_rgb(255_255_255/0.42),inset_0_-2.5px_0_rgb(0_0_0/0.28),0_10px_24px_-6px_rgb(16_185_129/0.48)]">
+      <div className={cn("icon-3d relative z-10 grid h-20 w-20 place-items-center transition-transform duration-200 [perspective:600px]", over ? "-translate-y-1.5 scale-105" : "group-hover:-translate-y-1")}>
+        <span aria-hidden className="absolute inset-0 rounded-[24px] border border-white/15 bg-white/[0.04] shadow-[0_14px_30px_-8px_rgb(0_0_0/0.45)] transition-transform duration-200 group-hover:scale-105 [html.light_&]:border-white/95 [html.light_&]:bg-white/75 [html.light_&]:shadow-[0_14px_28px_-10px_rgb(15_23_42/0.16),0_0_0_1px_rgb(15_23_42/0.06)]" />
+        <span className="relative grid h-14 w-14 place-items-center rounded-[17px] border border-white/30 bg-fire shadow-[inset_0_2px_1px_rgb(255_255_255/0.45),inset_0_-2.5px_0_rgb(0_0_0/0.25),0_10px_24px_-6px_rgb(16_185_129/0.48)]">
           {busy ? <Loader2 className="h-6 w-6 animate-spin text-white" aria-hidden /> : <UploadCloud className="h-6 w-6 text-white" aria-hidden />}
         </span>
       </div>

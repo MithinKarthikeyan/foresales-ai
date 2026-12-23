@@ -30,7 +30,7 @@ function Bars({ data }: { data: CategoryWeekly }) {
       m.setMatrixAt(i, d.matrix);
       col.copy(colors.primary).lerp(colors.ember, c.v / max);
       if (!c.full) col.multiplyScalar(0.45);            // partial weeks at the edges are dimmed, not hidden
-      if (hover === i) col.set("#ffffff");
+      if (hover === i) col.copy(colors.predict);
       m.setColorAt(i, col);
     });
     m.instanceMatrix.needsUpdate = true;

@@ -28,7 +28,7 @@ export const Route = createFileRoute("/sample-products")({
     quiet: s["quiet"] === "1" || s["quiet"] === 1 ? "1" : undefined,
     sort: SORTS.includes(s["sort"] as Sort) ? (s["sort"] as Sort) : undefined,
   }),
-  head: () => ({ meta: [{ title: "Products â€” ForeSales" }, { name: "description", content: "Every style in the Amazon report with revenue, units and sizes." }] }),
+  head: () => ({ meta: [{ title: "Products — ForeSales" }, { name: "description", content: "Every style in the Amazon report with revenue, units and sizes." }] }),
   component: Products,
 });
 
@@ -96,7 +96,7 @@ function Products() {
   return (
     <div className="space-y-5">
       <PageHeader flush
-        eyebrow={m ? `${m.all.toLocaleString("en-IN")} styles in the report Â· grouped by style code` : products.isError ? "Products unavailable" : "Loading catalogueâ€¦"}
+        eyebrow={m ? `${m.all.toLocaleString("en-IN")} styles in the report · grouped by style code` : products.isError ? "Products unavailable" : "Loading catalogue…"}
         title="Products"
         led={products.isError ? undefined : { label: "Sizes gone quiet", text: m ? String(m.quiet.sizes).padStart(3, "0") : null, loading: !m }} />
 
@@ -106,7 +106,7 @@ function Products() {
           {m?.categories.map((c) => <FilterChip key={c.category} tone="ink" active={search.category === c.category} onClick={() => set({ category: c.category })} label={c.category} count={c.styles} />)}
         </div>
         <div className="flex flex-wrap items-center gap-2 2xl:ml-auto">
-          <SearchPill value={q} onChange={setQ} placeholder="Style code or categoryâ€¦" className="w-full sm:w-56" />
+          <SearchPill value={q} onChange={setQ} placeholder="Style code or category…" className="w-full sm:w-56" />
           <PillSelect label="Sort" value={sort} onChange={(v) => set({ sort: v })} options={[
             { value: "revenue", label: "Top revenue" }, { value: "units", label: "Most units" }, { value: "rising", label: "Rising" }, { value: "falling", label: "Falling" }, { value: "quiet", label: "Most quiet sizes" },
           ]} />
@@ -117,15 +117,15 @@ function Products() {
       </div>
 
       {m && m.quiet.sizes > 0 && (
-        <div className="dark flex flex-col gap-3 rounded-[22px] bg-[linear-gradient(100deg,#0F0F11_0%,#1C1612_70%,#2B1B10_100%)] px-4 py-3.5 text-white shadow-[var(--shadow-lift)] sm:flex-row sm:items-center sm:px-5">
+        <div className="glass card-lift flex flex-col gap-3 rounded-[22px] border border-amber-500/25 bg-[linear-gradient(100deg,rgb(255_255_255/0.86)_0%,rgb(254_243_199/0.45)_100%)] px-4 py-3.5 text-foreground sm:flex-row sm:items-center sm:px-5 dark:bg-[linear-gradient(100deg,rgb(12_20_16/0.85)_0%,rgb(45_28_14/0.75)_100%)]">
           <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10"><AlertCircle className="h-4 w-4" aria-hidden /></span>
+            <span className="icon-3d grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-500/25 bg-warn-soft text-warn-ink"><AlertCircle className="h-4 w-4" aria-hidden /></span>
             <p className="min-w-0 text-[13.5px] leading-snug">
               <span className="font-semibold">{m.quiet.sizes.toLocaleString("en-IN")} sizes went quiet</span>
-              <span className="text-white/65"> across {m.quiet.styles} styles Â· e.g. {m.quiet.examples.join(", ")} Â· sold in the {win?.days ?? 14} days before, no orders in the last {win?.days ?? 14}{win ? ` (to ${shortDate(win.end)})` : ""}. No stock data in the report, so check stock before restocking.</span>
+              <span className="text-muted-foreground"> across {m.quiet.styles} styles · e.g. {m.quiet.examples.join(", ")} · sold in the {win?.days ?? 14} days before, no orders in the last {win?.days ?? 14}{win ? ` (to ${shortDate(win.end)})` : ""}. No stock data in the report, so check stock before restocking.</span>
             </p>
           </div>
-          <button onClick={() => set({ quiet: search.quiet ? undefined : "1", sort: undefined })} className="press inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-fire px-5 text-[13px] font-semibold">
+          <button onClick={() => set({ quiet: search.quiet ? undefined : "1", sort: undefined })} className="press inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-fire px-5 text-[13px] font-semibold text-white">
             {search.quiet ? "Show all" : "Review"}
           </button>
         </div>
@@ -137,9 +137,9 @@ function Products() {
             {products.isLoading && Array.from({ length: 10 }, (_, i) => <div key={i} className="glass p-2.5"><div className="skeleton aspect-[4/3] rounded-[18px]" /><div className="skeleton mt-3 h-4 w-2/3" /><div className="skeleton mt-2 h-8 w-1/2" /></div>)}
             {rows.map((p, i) => <ProductCard key={p.style} p={p} i={i} onOpen={() => openStyle(p.style)} />)}
           </div>
-          {!products.isLoading && !rows.length && <Glass><Empty label={dq ? `No styles match â€œ${dq}â€` : "No styles in this view"} /></Glass>}
+          {!products.isLoading && !rows.length && <Glass><Empty label={dq ? `No styles match “${dq}”` : "No styles in this view"} /></Glass>}
           <div ref={sentinel} className="flex h-12 items-center justify-center text-[12.5px] text-muted-foreground">
-            {isFetchingNextPage ? "Loading moreâ€¦" : hasNextPage ? `Showing ${rows.length} of ${first?.total.toLocaleString("en-IN")}` : rows.length ? `All ${rows.length.toLocaleString("en-IN")} styles shown` : ""}
+            {isFetchingNextPage ? "Loading more…" : hasNextPage ? `Showing ${rows.length} of ${first?.total.toLocaleString("en-IN")}` : rows.length ? `All ${rows.length.toLocaleString("en-IN")} styles shown` : ""}
           </div>
         </>
       )}
@@ -170,7 +170,7 @@ function ProductCard({ p, i, onOpen }: { p: StoreProduct; i: number; onOpen: () 
       </button>
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0"><h3 className="truncate text-[14.5px] font-semibold">{p.style}</h3><p className="truncate text-[12px] text-muted-foreground">{p.skus} SKU{p.skus === 1 ? "" : "s"} Â· {p.avg_price != null ? `avg ${fmtMoney(p.avg_price)}` : "â€”"}</p></div>
+          <div className="min-w-0"><h3 className="truncate text-[14.5px] font-semibold">{p.style}</h3><p className="truncate text-[12px] text-muted-foreground">{p.skus} SKU{p.skus === 1 ? "" : "s"} · {p.avg_price != null ? `avg ${fmtMoney(p.avg_price)}` : "—"}</p></div>
           <DropdownMenu>
             <DropdownMenuTrigger className="press -mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground" aria-label={`More for ${p.style}`}><MoreHorizontal className="h-4 w-4" /></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52 rounded-2xl p-1.5">
@@ -204,7 +204,7 @@ function ProductDrawer({ style, fromList, weeks, onClose }: { style: string | nu
   const maxWeek = Math.max(1, ...(p?.weekly_units ?? [1]));
   const t = p ? trendPct(p) : null;
   return (
-    <Drawer open={!!style} onOpenChange={(v) => { if (!v) onClose(); }} title={style ? `Style ${style}` : "Style"} description={p ? `${p.category} Â· ${p.skus} SKUs` : undefined}>
+    <Drawer open={!!style} onOpenChange={(v) => { if (!v) onClose(); }} title={style ? `Style ${style}` : "Style"} description={p ? `${p.category} · ${p.skus} SKUs` : undefined}>
       {!p ? (single.isLoading ? <div className="space-y-3"><div className="skeleton h-44" /><div className="skeleton h-32" /></div> : <Empty label="Style not found in the report" />) : (
         <div className="space-y-4">
           <div className={cn("relative overflow-hidden rounded-[24px] p-5 text-white", tileClass(p.category))}>
@@ -236,7 +236,7 @@ function ProductDrawer({ style, fromList, weeks, onClose }: { style: string | nu
               {p.weekly_units.map((u, k) => (
                 <span key={k} className="group/bar relative flex-1">
                   <span className="block origin-bottom rounded-t-md bg-[var(--orange-vivid)]/85" style={{ height: `${Math.max(3, (u / maxWeek) * 108)}px` }} />
-                  <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[#111113] px-1.5 py-0.5 text-[10.5px] text-white group-hover/bar:block">{w[k] ? shortDate(w[k]!) : ""}: {u}</span>
+                  <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md glass-popover border border-border px-1.5 py-0.5 text-[10.5px] text-foreground shadow-md group-hover/bar:block">{w[k] ? shortDate(w[k]!) : ""}: {u}</span>
                 </span>
               ))}
             </div>
