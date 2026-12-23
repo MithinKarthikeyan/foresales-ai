@@ -230,8 +230,8 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
       const parent = canvas.parentElement;
       const cw = parent ? parent.clientWidth : window.innerWidth;
       const ch = parent ? parent.clientHeight : window.innerHeight;
-      // Silk waves are smooth gradients, so 0.65x internal scale upscaled bilinearly is razor-smooth and super fast
-      const scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.65;
+      // Crisp native HD resolution so the silk curtains stay razor-sharp with zero blur
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
       const nw = Math.max(2, Math.floor(cw * scale));
       const nh = Math.max(2, Math.floor(ch * scale));
       if (nw !== width || nh !== height) {

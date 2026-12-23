@@ -311,12 +311,12 @@ function DraggableNav({ path, motionOk, renderItems }: {
         <motion.span
           aria-hidden
           className={cn(
-            "liquid-lens pointer-events-none absolute top-1 bottom-1 left-0 z-0 overflow-hidden rounded-full border border-white/60 backdrop-blur-[3px] backdrop-saturate-[210%] backdrop-brightness-110 transition-shadow duration-200",
-            "bg-[linear-gradient(180deg,rgb(255_255_255/0.30)_0%,rgb(34_197_94/0.24)_48%,rgb(16_185_129/0.34)_100%)]",
-            "[html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.36)_0%,rgb(21_128_61/0.62)_52%,rgb(16_105_50/0.74)_100%)]",
+            "liquid-lens pointer-events-none absolute top-1 bottom-1 left-0 z-0 overflow-hidden rounded-full border border-white/65 transition-shadow duration-200",
+            "bg-[linear-gradient(180deg,rgb(255_255_255/0.26)_0%,rgb(34_197_94/0.18)_48%,rgb(16_185_129/0.28)_100%)]",
+            "[html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.34)_0%,rgb(21_128_61/0.62)_52%,rgb(16_105_50/0.74)_100%)]",
             dragging
-              ? "shadow-[inset_0_2px_2px_rgb(255_255_255/0.86),inset_0_-2px_3px_rgb(255_255_255/0.40),0_10px_28px_-4px_rgb(34_197_94/0.58)]"
-              : "shadow-[inset_0_2px_2px_rgb(255_255_255/0.76),inset_0_-2px_2px_rgb(255_255_255/0.32),0_4px_18px_-3px_rgb(34_197_94/0.42)]",
+              ? "shadow-[inset_0_2px_2px_rgb(255_255_255/0.90),inset_0_-2px_3px_rgb(255_255_255/0.46),0_10px_28px_-4px_rgb(34_197_94/0.55)]"
+              : "shadow-[inset_0_2px_2px_rgb(255_255_255/0.82),inset_0_-2px_2px_rgb(255_255_255/0.38),0_4px_18px_-3px_rgb(34_197_94/0.38)]",
           )}
           style={{
             x,
@@ -602,37 +602,42 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NorthernLightsCanvas fixed />
         <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
           <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5 sm:pt-4 lg:px-8 lg:pt-5">
-            <div className="glass flex min-w-0 items-center gap-2 rounded-[26px] px-2.5 py-2 sm:rounded-full sm:px-3.5">
-              <Link to="/" className="press mr-1 shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
+            <div className="glass liquid-lens relative flex min-w-0 items-center gap-2.5 overflow-visible rounded-[26px] px-3 py-2 shadow-[inset_0_2px_1.5px_rgb(255_255_255/0.68),inset_0_-2px_2px_rgb(255_255_255/0.26),0_18px_48px_-14px_rgb(0_0_0/0.68)] sm:rounded-full sm:px-4 sm:py-2">
+              <span aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent" />
+              <Link to="/" className="press shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
+              <span aria-hidden className="hidden h-5 w-px shrink-0 bg-white/15 lg:block [html.light_&]:bg-black/10" />
 
-              <DraggableNav
-                path={path}
-                motionOk={motionOk}
-                renderItems={({ bubbleReady, hoverTarget }) => (
-                  <>
-                    {TABS.map((t) => (
-                      <Tab
-                        key={t.to}
-                        item={t}
+              <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+                <DraggableNav
+                  path={path}
+                  motionOk={motionOk}
+                  renderItems={({ bubbleReady, hoverTarget }) => (
+                    <>
+                      {TABS.map((t) => (
+                        <Tab
+                          key={t.to}
+                          item={t}
+                          path={path}
+                          badge={badges[t.to]}
+                          bubbleReady={bubbleReady}
+                          hovered={hoverTarget === t.to}
+                        />
+                      ))}
+                      <MenuTab
+                        label="More"
                         path={path}
-                        badge={badges[t.to]}
                         bubbleReady={bubbleReady}
-                        hovered={hoverTarget === t.to}
+                        hovered={hoverTarget === "__more__"}
+                        badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
+                        groups={[{ title: "Your data", items: YOUR_DATA }, { title: "Sample (Demo)", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]}
                       />
-                    ))}
-                    <MenuTab
-                      label="More"
-                      path={path}
-                      bubbleReady={bubbleReady}
-                      hovered={hoverTarget === "__more__"}
-                      badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
-                      groups={[{ title: "Your data", items: YOUR_DATA }, { title: "Sample (Demo)", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]}
-                    />
-                  </>
-                )}
-              />
+                    </>
+                  )}
+                />
+              </div>
 
-              <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <span aria-hidden className="hidden h-5 w-px shrink-0 bg-white/15 lg:block [html.light_&]:bg-black/10" />
+              <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-0">
                 <span className="hidden 2xl:inline-flex"><AiPill /></span>
                 {isDemo && <DatasetPill className="hidden shrink-0 md:inline-flex" />}
                 <button onClick={openPalette} aria-label="Search or ask AI" className={cn(pill, "hidden shrink-0 xl:inline-flex")}>

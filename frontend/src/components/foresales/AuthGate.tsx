@@ -28,7 +28,7 @@ function LoginScreen({ registrationOpen }: { registrationOpen: boolean }) {
   const [err, setErr] = useState<string | null>(() => takeSignOutReason());
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const input = "h-11 w-full rounded-full border border-white/30 bg-white/[0.07] px-4 text-sm text-foreground shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.34),inset_0_-1px_1px_rgb(255_255_255/0.12)] backdrop-blur-[4px] outline-none transition-all focus:border-ember/70 focus:shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.42),0_0_0_4px_rgb(34_197_94/0.16)]";
+  const input = "h-11 w-full rounded-full border border-white/35 bg-white/[0.06] px-4 text-sm text-foreground shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.38),inset_0_-1px_1px_rgb(255_255_255/0.14)] outline-none transition-all focus:border-ember/75 focus:shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.46),0_0_0_4px_rgb(34_197_94/0.18)]";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

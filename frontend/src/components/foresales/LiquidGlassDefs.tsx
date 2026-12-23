@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 
 /**
- * Generates a smooth 2D rounded-lens displacement map (R = X, G = Y, 128 = neutral)
- * so Chromium's `backdrop-filter: url(#liquid-glass-refract)` optically bends and
- * magnifies the background around the perimeter of every glass card, pill, and bar
- * while keeping the center crisp and readable.
+ * Generates a high-precision 2D convex glass lens displacement map (R = X, G = Y, 128 = neutral).
+ * - The interior (`|x|, |y| <= inner`) is 100% neutral (128, 128) so text stays razor-sharp.
+ * - The outer curved bezel ramps smoothly with a steep optical lens profile so Chromium's
+ *   `backdrop-filter: url(#liquid-*-refract)` visibly bends and magnifies the backdrop
+ *   around every edge and corner — with real RGB chromatic dispersion — at 0px blur.
  */
-function buildLensMapDataUrl(size = 128, inner = 0.88): string | null {
+function buildLensMapDataUrl(size = 256, inner = 0.86): string | null {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -34,19 +35,19 @@ function buildLensMapDataUrl(size = 128, inner = 0.88): string | null {
       let dx = 0;
       let dy = 0;
       if (d > 0.001) {
-        // Smooth convex lens curve: gentle near inner glass, strong refraction at outer bezel
-        const s = d * d * (3 - 2 * d);
+        // Steep convex glass bezel refraction profile (matches Apple Liquid Glass curved rim)
+        const s = Math.pow(d, 1.65) * (2.0 - d);
         const len = Math.hypot(ax, ay) || 1;
         const dirX = (nx >= 0 ? 1 : -1) * (ax / len);
         const dirY = (ny >= 0 ? 1 : -1) * (ay / len);
-        // Pull backdrop inward toward the lens center along the curved edge
+        // Bend backdrop pixels sharply inward along the curved edge normal
         dx = -dirX * s;
         dy = -dirY * s;
       }
 
       const idx = (y * size + x) * 4;
-      data[idx] = Math.round(128 + dx * 124);
-      data[idx + 1] = Math.round(128 + dy * 124);
+      data[idx] = Math.max(0, Math.min(255, Math.round(128 + dx * 126)));
+      data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + dy * 126)));
       data[idx + 2] = 128;
       data[idx + 3] = 255;
     }
@@ -54,6 +55,36 @@ function buildLensMapDataUrl(size = 128, inner = 0.88): string | null {
 
   ctx.putImageData(img, 0, 0);
   return canvas.toDataURL("image/png");
+}
+
+function ChromaticLensFilter({ id, href, scaleR, scaleG, scaleB }: {
+  id: string;
+  href: string;
+  scaleR: number;
+  scaleG: number;
+  scaleB: number;
+}) {
+  return (
+    <filter id={id} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
+      <feImage href={href} result="lensMap" preserveAspectRatio="none" />
+
+      {/* Red channel — strongest edge bend for authentic prismatic caustics */}
+      <feDisplacementMap in="SourceGraphic" in2="lensMap" scale={scaleR} xChannelSelector="R" yChannelSelector="G" result="dispR" />
+      <feColorMatrix in="dispR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyR" />
+
+      {/* Green channel — middle refractive index */}
+      <feDisplacementMap in="SourceGraphic" in2="lensMap" scale={scaleG} xChannelSelector="R" yChannelSelector="G" result="dispG" />
+      <feColorMatrix in="dispG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyG" />
+
+      {/* Blue channel — subtle chromatic fringe at outer glass curve */}
+      <feDisplacementMap in="SourceGraphic" in2="lensMap" scale={scaleB} xChannelSelector="R" yChannelSelector="G" result="dispB" />
+      <feColorMatrix in="dispB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="onlyB" />
+
+      {/* Recombine RGB channels cleanly with zero blur */}
+      <feComposite in="onlyR" in2="onlyG" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg" />
+      <feComposite in="rg" in2="onlyB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rgb" />
+    </filter>
+  );
 }
 
 export function LiquidGlassDefs() {
@@ -66,8 +97,8 @@ export function LiquidGlassDefs() {
     const supportsBackdrop = typeof CSS !== "undefined" && CSS.supports?.("backdrop-filter", "blur(1px)");
     if (!isChromium || !supportsBackdrop) return;
 
-    const card = buildLensMapDataUrl(128, 0.90);
-    const pill = buildLensMapDataUrl(128, 0.78);
+    const card = buildLensMapDataUrl(256, 0.87);
+    const pill = buildLensMapDataUrl(256, 0.72);
     if (!card || !pill) return;
     setMaps({ card, pill });
     document.documentElement.classList.add("has-liquid-refract");
@@ -85,29 +116,8 @@ export function LiquidGlassDefs() {
       style={{ position: "fixed", width: 0, height: 0 }}
     >
       <defs>
-        <filter id="liquid-glass-refract" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
-          <feImage href={maps.card} result="lensMap" preserveAspectRatio="none" />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="lensMap"
-            scale="22"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="refracted"
-          />
-          <feGaussianBlur in="refracted" stdDeviation="0.2" result="soft" />
-        </filter>
-        <filter id="liquid-pill-refract" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
-          <feImage href={maps.pill} result="lensMap" preserveAspectRatio="none" />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="lensMap"
-            scale="22"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="refracted"
-          />
-        </filter>
+        <ChromaticLensFilter id="liquid-glass-refract" href={maps.card} scaleR={50} scaleG={44} scaleB={38} />
+        <ChromaticLensFilter id="liquid-pill-refract" href={maps.pill} scaleR={38} scaleG={33} scaleB={28} />
       </defs>
     </svg>
   );
