@@ -299,6 +299,7 @@ function DraggableNav({ path, motionOk, renderItems }: {
       onPointerMove={onPointerMove}
       onPointerUp={finishDrag}
       onPointerCancel={finishDrag}
+      onDragStart={(e) => e.preventDefault()}
       onClickCapture={onClickCapture}
       style={{ touchAction: "pan-y" }}
       className={cn(
@@ -347,6 +348,7 @@ function Tab({ item, path, badge, bubbleReady, hovered }: {
   return (
     <Link
       to={item.to}
+      draggable={false}
       aria-current={active ? "page" : undefined}
       data-nav-item="true"
       data-nav-to={item.to}
