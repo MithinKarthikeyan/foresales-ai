@@ -21,7 +21,7 @@ function Mark() {
 
 export default function LogoMark3D() {
   return (
-    <Canvas dpr={1} camera={{ position: [0, 0.4, 3.2], fov: 38 }} gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}>
+    <Canvas aria-hidden="true" dpr={1} camera={{ position: [0, 0.4, 3.2], fov: 38 }} gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}>
       <ambientLight intensity={0.8} /><directionalLight position={[2, 3, 3]} intensity={2} />
       <Mark />
     </Canvas>

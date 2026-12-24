@@ -127,11 +127,11 @@ function Model() {
         led={{ text: gauge?.chosen ? (gauge.key === "mape" ? `${gauge.chosen.value.toFixed(1)}%` : gauge.chosen.value.toFixed(3)) : null, loading: board.isLoading, label: gauge ? `Backtest ${gauge.key.toUpperCase()} · lower is better` : "Backtest error" }} />
       <Leaderboard />
       <div className="grid gap-4 md:grid-cols-4">
-        <Glass className="p-5"><div className="text-xs text-muted-foreground">Model</div><div className="mt-2 text-lg font-semibold">Random Forest Regressor</div><div className="mt-1 text-xs text-muted-foreground">scikit-learn ensemble of decision trees</div></Glass>
+        <Glass className="card-lift p-5"><div className="text-xs text-muted-foreground">Model</div><div className="kpi-3d mt-2 text-lg font-semibold">Random Forest Regressor</div><div className="mt-1 text-xs text-muted-foreground">scikit-learn ensemble of decision trees</div></Glass>
         {COLUMNS.map((c) => (
-          <Glass key={c.key} className="p-5">
+          <Glass key={c.key} className="card-lift p-5">
             <div className="text-xs text-muted-foreground">{c.label}</div>
-            {metrics.isLoading ? <Loading className="min-h-0 justify-start" /> : <div className="num mt-2 text-2xl font-semibold">{forecast ? c.fmt(forecast[c.key]) : <span className="text-base text-muted-foreground">Not provided by backend</span>}</div>}
+            {metrics.isLoading ? <Loading className="min-h-0 justify-start" /> : <div className="kpi-3d num mt-2 text-2xl font-semibold">{forecast ? c.fmt(forecast[c.key]) : <span className="text-base text-muted-foreground">Not provided by backend</span>}</div>}
             <p className="mt-1 text-xs text-muted-foreground">{c.hint}</p>
           </Glass>
         ))}

@@ -28,7 +28,7 @@ export function LedNumber({ text, className, symbolClassName, label }: {
   }, [text, ok, inView]);
   const shown = ledFrame(final, p);
   return (
-    <span ref={ref} className={cn("inline-flex items-baseline whitespace-nowrap", className)} role="img" aria-label={label ?? final}>
+    <span ref={ref} className={cn("inline-flex select-none items-baseline whitespace-nowrap", className)} role="img" aria-label={label ?? final}>
       {ledRuns(shown).map((r, i) =>
         r.led
           ? <span key={i} aria-hidden className="font-led font-extrabold">{r.text}</span>

@@ -46,7 +46,7 @@ SECRET_FILE = DATA_DIR / "auth_secret"
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
 MIN_PASSWORD, MAX_PASSWORD = 10, 128
 SCRYPT = dict(n=2**14, r=8, p=1, dklen=32)
-MAX_FAILS, FAIL_WINDOW = 5, 15 * 60
+MAX_FAILS, MAX_REGISTERS, FAIL_WINDOW = 5, 15, 15 * 60
 
 PUBLIC_PATHS = {"/", "/health", "/docs", "/redoc", "/openapi.json"}
 
@@ -209,6 +209,14 @@ def normalise_email(email: str) -> str:
 
 # ------------------------------------------------------------------ rate limit (in memory, per process)
 _fails: dict[str, list[float]] = {}
+_reg_hits: dict[str, list[float]] = {}
+
+
+def _client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for", "").strip()
+    if xff:
+        return xff.split(",")[0].strip() or "?"
+    return request.client.host if request.client else "?"
 
 
 def _blocked(key: str) -> bool:
@@ -217,8 +225,15 @@ def _blocked(key: str) -> bool:
     return len(_fails[key]) >= MAX_FAILS
 
 
+def _reg_blocked(ip: str) -> bool:
+    now = time.time()
+    _reg_hits[ip] = [t for t in _reg_hits.get(ip, []) if now - t < FAIL_WINDOW]
+    return len(_reg_hits[ip]) >= MAX_REGISTERS
+
+
 def reset_rate_limits() -> None:
     _fails.clear()
+    _reg_hits.clear()
 
 
 # ------------------------------------------------------------------ API
@@ -261,9 +276,12 @@ def config():
 
 
 @router.post("/register", status_code=201)
-def register(body: Credentials):
+def register(body: Credentials, request: Request):
     if not registration_open():
         raise HTTPException(403, "Registration is closed.")
+    ip = _client_ip(request)
+    if _reg_blocked(ip):
+        raise HTTPException(429, "Too many account creations from this address. Try again later.")
     email = normalise_email(body.email)
     check_password_rules(body.password)
     pw = hash_password(body.password)
@@ -275,6 +293,7 @@ def register(body: Credentials):
             raise HTTPException(409, "An account with that email already exists.") from None
         uid = cur.lastrowid
         log_event(con, email, "registered", email)
+    _reg_hits.setdefault(ip, []).append(time.time())
     if status == "pending":
         return {"status": "pending", "email": email, "message": "Account created. An admin must approve it before you can sign in."}
     return {"status": "active", "token": make_token(uid, email), "email": email, "role": "user", "expires_in_hours": token_hours()}
@@ -283,7 +302,7 @@ def register(body: Credentials):
 @router.post("/login")
 def login(body: Credentials, request: Request):
     email = body.email.strip().lower()
-    key = f"{request.client.host if request.client else '?'}|{email}"
+    key = f"{_client_ip(request)}|{email}"
     if _blocked(key):
         raise HTTPException(429, "Too many failed attempts. Try again in 15 minutes.")
     with _lock, _conn() as con:

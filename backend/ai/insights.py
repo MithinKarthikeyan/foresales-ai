@@ -95,12 +95,12 @@ def rule_insights(facts: dict) -> list[dict]:
             + (f" Partial months ({', '.join(m['partial_months_excluded'])}) were excluded from this comparison." if m.get("partial_months_excluded") else ""))
     if "weekday" in facts:
         add("Trends", "Weekly pattern", f"On average, {facts['weekday']['best']} is the strongest sales day and {facts['weekday']['worst']} the weakest.")
-    for field, label in (("product", "product"), ("category", "category"), ("region", "region"), ("country", "country")):
+    for field, label, plural in (("product", "product", "products"), ("category", "category", "categories"), ("region", "region", "regions"), ("country", "country", "countries")):
         if field in facts:
             f = facts[field]
             t = f["top"][0]
             add("Products" if field in ("product", "category") else "Regions", f"Top {label}",
-                f"'{t['name']}' leads with {fmt(t['revenue'])} ({t['share']:.1f}% of revenue) among {f['count']} {label}s.")
+                f"'{t['name']}' leads with {fmt(t['revenue'])} ({t['share']:.1f}% of revenue) among {f['count']} {label if f['count'] == 1 else plural}.")
             if t["share"] >= 50 and f["count"] > 1:
                 add("Risks", f"Revenue concentrated in one {label}", f"A single {label} ('{t['name']}') generates {t['share']:.1f}% of revenue. A drop there would hit the business hard.", "warning")
             if f["bottom"]:

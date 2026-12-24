@@ -7,7 +7,7 @@ import { useProductStats } from "@/hooks/use-store";
 import { gaugeScale, weeklyAttention } from "@/lib/overview";
 import { cn } from "@/lib/utils";
 
-export type Alert = { id: string; tone: "danger" | "warn" | "info"; icon: React.ElementType; title: string; detail: string; to: string };
+export type Alert = { id: string; tone: "danger" | "warn" | "info"; icon: React.ElementType; title: string; detail: string; to: string; search?: Record<string, string> };
 
 /** Alerts worked out from real backend data. Nothing here is a fake notification. */
 export function useAlerts(): Alert[] {
@@ -21,10 +21,10 @@ export function useAlerts(): Alert[] {
     const out: Alert[] = [];
     if (health.isError) out.push({ id: "backend-down", tone: "danger", icon: ServerCrash, title: "Backend not reachable", detail: "Start the FastAPI server or change its address in Settings.", to: "/settings" });
     for (const a of weeklyAttention(weekly.data).filter((a) => a.trend === "Falling").slice(0, 3)) {
-      out.push({ id: `fall-${dataset}-${a.category}-${a.week}`, tone: "danger", icon: TrendingDown, title: `${a.category} fell ${Math.abs(a.pct).toFixed(0)}%`, detail: `Week of ${a.week} vs the week before.`, to: "/" });
+      out.push({ id: `fall-${dataset}-${a.category}-${a.week}`, tone: "danger", icon: TrendingDown, title: `${a.category} fell ${Math.abs(a.pct).toFixed(0)}%`, detail: `Week of ${a.week} vs the week before.`, to: "/demo" });
     }
     const q = stats.data?.quiet;
-    if (amazon && q && q.sizes > 0) out.push({ id: `quiet-${q.sizes}`, tone: "warn", icon: PackageX, title: `${q.sizes.toLocaleString("en-IN")} sizes went quiet`, detail: `Across ${q.styles} styles: sold before, no orders in the last ${stats.data?.window.days ?? 14} days.`, to: "/products" });
+    if (amazon && q && q.sizes > 0) out.push({ id: `quiet-${q.sizes}`, tone: "warn", icon: PackageX, title: `${q.sizes.toLocaleString("en-IN")} sizes went quiet`, detail: `Across ${q.styles} styles: sold before, no orders in the last ${stats.data?.window.days ?? 14} days.`, to: "/sample-products", search: { quiet: "1" } });
     const g = gaugeScale(board.data?.leaderboard ?? []);
     if (g?.chosen && g.danger != null) {
       const beats = g.chosen.value < g.danger;
@@ -68,7 +68,7 @@ export function BellMenu({ className }: { className?: string }) {
           <ul className="grid gap-1">
             {alerts.map((a) => (
               <li key={a.id}>
-                <Link to={a.to} onClick={() => setOpen(false)} className="flex items-start gap-3 rounded-2xl p-2 transition-colors hover:bg-accent">
+                <Link to={a.to} {...(a.search ? { search: a.search as never } : {})} onClick={() => setOpen(false)} className="flex items-start gap-3 rounded-2xl p-2 transition-colors hover:bg-accent">
                   <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", TONE[a.tone])}><a.icon className="h-4 w-4" aria-hidden /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 text-[13.5px] font-medium">{a.title}{!seen.has(a.id) && <span className="h-1.5 w-1.5 rounded-full bg-[#E5484D]" aria-label="new" />}</span>

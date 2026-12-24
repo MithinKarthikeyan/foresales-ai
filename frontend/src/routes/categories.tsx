@@ -45,10 +45,10 @@ function Categories() {
       </PageHeader>
       {!points.length ? <Glass><Empty /></Glass> : (
         <>
-          <Glass className="relative overflow-hidden p-6 shadow-glow">
+          <Glass className="card-lift relative p-6 shadow-glow">
             
             <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-ember"><Crown className="h-3.5 w-3.5" /> Highest revenue category</div>
-            <div className="mt-2 text-3xl font-semibold tracking-tight">{points[0]!.label}</div>
+            <div className="kpi-3d mt-2 text-3xl font-semibold tracking-tight">{points[0]!.label}</div>
             <div className="num mt-1 text-sm text-muted-foreground">{fmtSales(points[0]!.value)} · {((points[0]!.value / total) * 100).toFixed(1)}% of total</div>
           </Glass>
           <Panel title="Category Orbit" subtitle="Sphere size = share of revenue. Click a sphere to focus it." className="print-hide">

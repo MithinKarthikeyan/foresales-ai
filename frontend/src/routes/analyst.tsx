@@ -62,14 +62,14 @@ function Analyst({ id }: { id: string }) {
             </div>
           )}
           {msgs.map((m, i) => m.role === "user" ? (
-            <div key={i} className="flex justify-end"><div className="max-w-[80%] rounded-[20px] bg-muted px-4 py-3 text-[14.5px]">{m.text}</div></div>
+            <div key={i} className="flex justify-end"><div className="max-w-[80%] break-words [overflow-wrap:anywhere] rounded-[20px] bg-muted px-4 py-3 text-[14.5px]">{m.text}</div></div>
           ) : m.role === "err" ? (
-            <div key={i} className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">{m.text}</div>
+            <div key={i} className="break-words [overflow-wrap:anywhere] rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-ink">{m.text}</div>
           ) : (
-            <div key={i} className="flex gap-2">
+            <div key={i} className="flex min-w-0 gap-2">
               <div className="min-w-0 flex-1 space-y-3">
                 <div className="mb-1 flex items-center gap-1.5 text-[12px] text-muted-foreground"><Sparkle className="h-3 w-3 text-[#E5484D]" aria-hidden />AI · calculated from your data</div>
-                <div className="max-w-[85%] rounded-[20px] bg-[var(--ai)] px-4 py-3 text-[14.5px] leading-relaxed text-white">{m.result.answer}
+                <div className="max-w-[85%] break-words [overflow-wrap:anywhere] rounded-[20px] bg-[var(--ai)] px-4 py-3 text-[14.5px] leading-relaxed text-white">{m.result.answer}
                   <div className="mt-2 inline-flex items-center gap-1 text-[10.5px] uppercase tracking-wider text-white/80"><Database className="h-3 w-3" /> Calculated from your data</div>
                 </div>
                 {m.result.chart && <SpecChart spec={{ key: `ask-${i}`, title: "Chart", type: m.result.chart.type, available: true, reason: null, data: m.result.chart.data }} height={220} />}

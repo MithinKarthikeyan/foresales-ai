@@ -3,7 +3,7 @@ import { FileSpreadsheet, Loader2, UploadCloud } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const OK = [".csv", ".xlsx", ".xls"];
-const MAX_MB = 100;   // the server enforces its own (configurable) limit too
+const MAX_MB = 50;   // matches backend MAX_UPLOAD_MB default (50 MB)
 
 export function Dropzone({ busy, onFile, onReject, className }: { busy: boolean; onFile: (f: File) => void; onReject: (msg: string, kind: "unsupported" | "error") => void; className?: string }) {
   const input = useRef<HTMLInputElement>(null);
@@ -15,7 +15,7 @@ export function Dropzone({ busy, onFile, onReject, className }: { busy: boolean;
     const ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : "";
     if (!OK.includes(ext)) return onReject(`"${file.name}" is an unsupported file type. Please upload a .csv, .xlsx or .xls file.`, "unsupported");
     if (file.size === 0) return onReject(`"${file.name}" is empty. Please choose a file that contains sales data.`, "error");
-    if (file.size > MAX_MB * 1e6) return onReject(`"${file.name}" is ${(file.size / 1e6).toFixed(0)} MB. The limit is ${MAX_MB} MB.`, "error");
+    if (file.size > MAX_MB * 1024 * 1024) return onReject(`"${file.name}" is ${(file.size / (1024 * 1024)).toFixed(1)} MB. The limit is ${MAX_MB} MB.`, "error");
     onFile(file);
   };
 

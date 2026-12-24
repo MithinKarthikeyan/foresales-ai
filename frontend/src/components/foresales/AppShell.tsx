@@ -367,7 +367,7 @@ function Tab({ item, path, badge, bubbleReady, hovered }: {
       )}
     >
       {item.label}
-      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", lit ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
+      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", lit ? "bg-emerald-500/15 text-emerald-800 dark:bg-white/25 dark:text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
     </Link>
   );
 }
@@ -396,7 +396,7 @@ function MenuTab({ label, groups, path, badge, bubbleReady, hovered }: {
         )}
       >
         {current ? current.label : label}
-        {badge != null && badge > 0 && <span className={cn(countBadge, lit ? "bg-white/25 text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
+        {badge != null && badge > 0 && <span className={cn(countBadge, lit ? "bg-emerald-500/15 text-emerald-800 dark:bg-white/25 dark:text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
         <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={12} className="glass-popover max-h-[70vh] w-[328px] overflow-y-auto rounded-[22px] p-1.5">
@@ -599,7 +599,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <HeroCtx.Provider value={hero}>
-      <div className="relative min-h-screen" style={{ background: "var(--page)" }}>
+      <div className="relative min-h-screen overflow-x-clip" style={{ background: "var(--page)" }}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-fire focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <NorthernLightsCanvas fixed />
         <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
           <header className="sticky top-0 z-30 px-3 pt-4 pb-2 sm:px-5 lg:px-8">
@@ -651,10 +657,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </div>
             {isDemo && (
-              <div className="mt-2.5 flex justify-center">
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-warn-ink/20 bg-warn-soft px-3.5 py-1 text-[12px] font-medium text-warn-ink shadow-card">
-                  <span className="h-1.5 w-1.5 rounded-full bg-warn-ink" aria-hidden />
-                  Demo data — viewing the built-in {prefs.dataset === "favorita" ? "Favorita" : "Amazon"} sample dataset.
+              <div className="mt-2 flex justify-center px-1">
+                <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-warn-ink/20 bg-warn-soft px-3 py-1 text-center text-[11.5px] font-medium leading-snug text-warn-ink shadow-card sm:rounded-full sm:px-3.5 sm:text-[12px]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warn-ink" aria-hidden />
+                  <span>Demo data — viewing the built-in {prefs.dataset === "favorita" ? "Favorita" : "Amazon"} sample dataset.</span>
                   <Link to="/" className="font-semibold underline underline-offset-2 hover:opacity-80">Upload your own file</Link>
                 </div>
               </div>
@@ -675,7 +681,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <CommandPalette open={palette} onOpenChange={setPalette} />
           <ShortcutsDialog open={help} onOpenChange={setHelp} />
 
-          <main className="relative z-10 px-3 pb-12 sm:px-4 lg:px-8"><div key={path} className="page-enter">{children}</div></main>
+          <main id="main-content" className="relative z-10 min-w-0 px-3 pb-12 sm:px-4 lg:px-8"><div key={path} className="page-enter min-w-0">{children}</div></main>
         </div>
       </div>
     </HeroCtx.Provider>

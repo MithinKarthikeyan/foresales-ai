@@ -65,8 +65,8 @@ function Regions() {
         led={regions.isError ? undefined : { label: top ? `${top.state} share` : "Top state share", text: top?.share != null ? `${top.share.toFixed(1)}%` : null, loading: regions.isLoading }} />
 
       {regions.isError ? <StoreError error={regions.error} onRetry={() => void regions.refetch()} /> : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-          <Glass className="flex flex-col p-0 lg:max-h-[calc(100vh-9rem)] lg:min-h-[640px]">
+        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <Glass className="flex min-w-0 flex-col p-0 lg:max-h-[calc(100vh-9rem)] lg:min-h-[640px]">
             <div className="flex flex-wrap items-center gap-2 p-4 pb-3">
               <SearchPill value={q} onChange={setQ} placeholder="State or city…" className="min-w-40 flex-1" />
               <PillSelect label="Sort" value={sort} onChange={setSort} options={[{ value: "revenue", label: "Revenue" }, { value: "orders", label: "Orders" }, { value: "change", label: "Change, 14 days" }]} />
@@ -120,7 +120,7 @@ function RegionDetailPanel({ r }: { r: Region }) {
   const fulTotal = Object.values(ful).reduce((a, b) => a + b, 0);
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative overflow-hidden rounded-[var(--radius)] border border-emerald-500/20 bg-[radial-gradient(115%_95%_at_100%_0%,rgb(16_185_129/0.15)_0%,rgb(56_189_248/0.08)_45%,rgb(255_255_255/0.88)_100%)] p-6 text-foreground shadow-[var(--shadow-card)] dark:bg-[radial-gradient(115%_95%_at_100%_0%,rgb(16_185_129/0.24)_0%,rgb(10_22_17/0.90)_55%,rgb(6_12_10/0.96)_100%)]">
+      <div className="card-lift relative rounded-[var(--radius)] border border-emerald-500/20 bg-[radial-gradient(115%_95%_at_100%_0%,rgb(16_185_129/0.15)_0%,rgb(56_189_248/0.08)_45%,rgb(255_255_255/0.88)_100%)] p-6 text-foreground shadow-[var(--shadow-card)] dark:bg-[radial-gradient(115%_95%_at_100%_0%,rgb(16_185_129/0.24)_0%,rgb(10_22_17/0.90)_55%,rgb(6_12_10/0.96)_100%)]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-[13px] text-muted-foreground"><MapPin className="h-3.5 w-3.5 text-ember" />Ship-to state</div>

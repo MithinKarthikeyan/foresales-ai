@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, Download, MapPin, Package, Sparkles, Store, Tag, Truck, X, Building2 } from "lucide-react";
 import { toast } from "sonner";
@@ -115,8 +116,8 @@ function Orders() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
-        <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 py-1 2xl:mx-0 2xl:px-0" role="group" aria-label="Order status">
+      <div className="flex min-w-0 flex-col gap-3 2xl:flex-row 2xl:items-center">
+        <div className="no-scrollbar flex min-w-0 max-w-full gap-2 overflow-x-auto py-1" role="group" aria-label="Order status">
           {(["all", ...GROUPS] as const).map((g) => (
             <FilterChip key={g} active={status === g} onClick={() => setStatus(g)} label={LABEL[g]} count={counts?.[g]} />
           ))}
@@ -214,11 +215,12 @@ function Checkbox({ checked, onChange, label }: { checked: boolean; onChange: ()
 
 function BulkBar({ count, onClear, onExport, onCopy }: { count: number; onClear: () => void; onExport: () => void; onCopy: () => void }) {
   const ok = useMotionOk();
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <AnimatePresence>
       {count > 0 && (
         <motion.div role="toolbar" aria-label="Selected orders"
-          className="glass-popover fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-2 rounded-full border border-glass-border p-1.5 pl-5 text-foreground"
+          className="glass-popover fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-xl items-center gap-2 rounded-full border border-glass-border p-1.5 pl-5 text-foreground"
           initial={ok ? { y: 90, opacity: 0 } : false} animate={{ y: 0, opacity: 1 }} exit={ok ? { y: 90, opacity: 0 } : { opacity: 0 }}
           transition={{ type: "spring", stiffness: 460, damping: 36 }}>
           <span className="text-[13.5px] font-medium"><span className="num">{count}</span> selected</span>
@@ -229,7 +231,8 @@ function BulkBar({ count, onClear, onExport, onCopy }: { count: number; onClear:
           </div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 

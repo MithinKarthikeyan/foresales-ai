@@ -27,7 +27,7 @@ function NotFoundComponent() {
         <h1 className="text-fire font-display text-7xl font-bold">404</h1>
         <h2 className="mt-4 text-xl font-semibold">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">The page you&apos;re looking for doesn&apos;t exist.</p>
-        <Link to="/" className="press mt-6 inline-flex rounded-full bg-fire px-5 py-2.5 text-sm font-semibold text-white">Go to Overview</Link>
+        <Link to="/" className="press mt-6 inline-flex rounded-full bg-fire px-5 py-2.5 text-sm font-semibold text-white">Go to Upload</Link>
       </div>
     </div>
   );

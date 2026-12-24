@@ -209,13 +209,16 @@ class AskBody(BaseModel):
 
 @router.post("/{ds_id}/ask")
 def ask(ds_id: str, body: AskBody, x_session_id: str | None = Header(None)):
-    if not body.question.strip():
+    q = body.question.strip()
+    if not q:
         raise HTTPException(status_code=422, detail="Please type a question.")
+    if len(q) > 2000:
+        raise HTTPException(status_code=422, detail="Question is too long (maximum 2,000 characters).")
     from ai import analyst
 
     df = clean(sid(x_session_id), ds_id)[2]
     try:
-        return jsonable(analyst.run(df, body.question.strip()))
+        return jsonable(analyst.run(df, q))
     except Exception as exc:
         return jsonable(dict(source="error", answer=f"I couldn't answer that from this dataset ({type(exc).__name__}). Try rephrasing.", tables=[], chart=None, spec=None))
 
@@ -253,17 +256,17 @@ def _report(ds_id, session, ai):
 
 
 @router.get("/{ds_id}/report.pdf")
-def report_pdf(ds_id: str, ai: bool = True, session: str | None = None, x_session_id: str | None = Header(None)):
+def report_pdf(ds_id: str, ai: bool = True, x_session_id: str | None = Header(None)):
     from reports import pdf as pdf_report
 
-    data = pdf_report.render(_report(ds_id, sid(x_session_id, session), ai))
+    data = pdf_report.render(_report(ds_id, sid(x_session_id), ai))
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": 'attachment; filename="sales-report.pdf"'})
 
 
 @router.get("/{ds_id}/report.xlsx")
-def report_xlsx(ds_id: str, ai: bool = True, session: str | None = None, x_session_id: str | None = Header(None)):
+def report_xlsx(ds_id: str, ai: bool = True, x_session_id: str | None = Header(None)):
     from reports import excel as excel_report
 
-    data = excel_report.render(_report(ds_id, sid(x_session_id, session), ai))
+    data = excel_report.render(_report(ds_id, sid(x_session_id), ai))
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": 'attachment; filename="sales-report.xlsx"'})

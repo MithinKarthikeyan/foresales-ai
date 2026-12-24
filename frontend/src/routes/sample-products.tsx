@@ -100,8 +100,8 @@ function Products() {
         title="Products"
         led={products.isError ? undefined : { label: "Sizes gone quiet", text: m ? String(m.quiet.sizes).padStart(3, "0") : null, loading: !m }} />
 
-      <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
-        <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 py-1 2xl:mx-0 2xl:px-0" role="group" aria-label="Category">
+      <div className="flex min-w-0 flex-col gap-3 2xl:flex-row 2xl:items-center">
+        <div className="no-scrollbar flex min-w-0 max-w-full gap-2 overflow-x-auto py-1" role="group" aria-label="Category">
           <FilterChip tone="ink" active={!search.category} onClick={() => set({ category: undefined })} label="All" count={m?.all} />
           {m?.categories.map((c) => <FilterChip key={c.category} tone="ink" active={search.category === c.category} onClick={() => set({ category: c.category })} label={c.category} count={c.styles} />)}
         </div>
@@ -214,7 +214,7 @@ function ProductDrawer({ style, fromList, weeks, onClose }: { style: string | nu
           </div>
           <div className="grid grid-cols-2 gap-2">
             {[["Units", fmtNum(p.units)], ["Orders", fmtNum(p.orders)], ["Avg price", fmtMoney(p.avg_price)], ["Last 14 days", `${p.recent_units} units`]].map(([k, v]) => (
-              <div key={k} className="glass p-3.5"><div className="text-[12px] text-muted-foreground">{k}</div><div className="num mt-0.5 text-[17px] font-semibold">{v}</div></div>
+              <div key={k} className="glass card-lift p-3.5"><div className="text-[12px] text-muted-foreground">{k}</div><div className="kpi-3d num mt-0.5 text-[17px] font-semibold">{v}</div></div>
             ))}
           </div>
           <Glass className="p-4">

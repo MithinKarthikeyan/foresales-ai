@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_PREFS, parsePrefs, shouldUse3D, type Env } from "@/lib/prefs";
 import { PAGE_COMMANDS, matchPages } from "@/lib/commands";
 import { fmtDelta, fmtMoney, fmtNum, movingAverage, pctChange, weekdayPattern } from "@/lib/format";
+import { validateApiBaseUrl } from "@/services/api";
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "@/routeTree.gen";
@@ -67,9 +68,28 @@ describe("command palette routes", () => {
     expect(matchPages("zzzz")).toEqual([]);
     expect(matchPages("")).toEqual(PAGE_COMMANDS);
   });
-  it("only links to pages that exist in the route tree", () => {
+  it("only links to pages that exist in the route tree and has unique keys", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const ids = Object.keys(router.routesByPath);
-    for (const c of PAGE_COMMANDS) expect(ids).toContain(c.to);
+    const seen = new Set<string>();
+    for (const c of PAGE_COMMANDS) {
+      expect(ids).toContain(c.to);
+      expect(seen.has(c.to)).toBe(false);
+      seen.add(c.to);
+    }
+    expect(seen.has("/dataset")).toBe(true);
+  });
+});
+
+describe("validateApiBaseUrl", () => {
+  it("accepts localhost, IPv4, and valid domains, and rejects arbitrary strings", () => {
+    expect(validateApiBaseUrl("http://127.0.0.1:8000")).toEqual({ ok: true, url: "http://127.0.0.1:8000" });
+    expect(validateApiBaseUrl("localhost:8000")).toEqual({ ok: true, url: "http://localhost:8000" });
+    expect(validateApiBaseUrl("https://foresales-api-production.up.railway.app/")).toEqual({
+      ok: true,
+      url: "https://foresales-api-production.up.railway.app",
+    });
+    expect(validateApiBaseUrl("invalid-url-qa").ok).toBe(false);
+    expect(validateApiBaseUrl("has spaces.com").ok).toBe(false);
   });
 });

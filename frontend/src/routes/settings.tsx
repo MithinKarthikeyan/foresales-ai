@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { detectEnv, setPrefs, shouldUse3D, usePrefs } from "@/lib/prefs";
 import { toast } from "sonner";
 import { Panel, PageHeader, FireButton, GhostButton, StatusDot } from "@/components/foresales/ui";
-import { api, ApiError, DEFAULT_API_URL, getApiBaseUrl, getChatPath, setApiBaseUrl, setChatPath } from "@/services/api";
+import { api, ApiError, DEFAULT_API_URL, getApiBaseUrl, getChatPath, setApiBaseUrl, setChatPath, validateApiBaseUrl } from "@/services/api";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -29,6 +29,7 @@ const ENDPOINTS: [string, () => Promise<unknown>, string][] = [
 function SettingsPage() {
   const qc = useQueryClient();
   const [url, setUrl] = useState("");
+  const [urlErr, setUrlErr] = useState<string | null>(null);
   const [chat, setChat] = useState("");
   const prefs = usePrefs();
   const [env, setEnv] = useState(detectEnv());
@@ -38,9 +39,24 @@ function SettingsPage() {
   useEffect(() => { setUrl(getApiBaseUrl()); setChat(getChatPath()); }, []);
   const input = "h-9 w-full rounded-lg border border-input bg-muted px-3 font-mono text-sm outline-none focus:border-primary/50";
 
-  const save = () => { setApiBaseUrl(url || DEFAULT_API_URL); setChatPath(chat || "/chat"); qc.invalidateQueries(); toast.success("Settings saved"); };
+  const save = (): boolean => {
+    const check = validateApiBaseUrl(url);
+    if (!check.ok) {
+      setUrlErr(check.error);
+      toast.error(check.error);
+      return false;
+    }
+    setUrlErr(null);
+    setApiBaseUrl(check.url);
+    setUrl(check.url);
+    const nextChat = (chat.trim() || "/chat");
+    setChatPath(nextChat);
+    qc.invalidateQueries();
+    toast.success("Settings saved");
+    return true;
+  };
   const test = async () => {
-    save();
+    if (!save()) return;
     setChecks(ENDPOINTS.map(([name, , path]) => ({ name, path, state: "loading" })));
     await Promise.all(ENDPOINTS.map(async ([name, fn, path], i) => {
       const t = performance.now();
@@ -72,11 +88,15 @@ function SettingsPage() {
 
       <Panel title="Backend connection">
         <div className="grid gap-4 md:grid-cols-2">
-          <div><label className="mb-1.5 block text-xs text-muted-foreground" htmlFor="url">FastAPI base URL</label><input id="url" className={input} value={url} onChange={(e) => setUrl(e.target.value)} /></div>
+          <div>
+            <label className="mb-1.5 block text-xs text-muted-foreground" htmlFor="url">FastAPI base URL</label>
+            <input id="url" type="url" aria-invalid={!!urlErr} className={input} value={url} onChange={(e) => { setUrl(e.target.value); if (urlErr) setUrlErr(null); }} placeholder={DEFAULT_API_URL} />
+            {urlErr && <p role="alert" className="mt-1.5 text-xs text-destructive">{urlErr}</p>}
+          </div>
           <div><label className="mb-1.5 block text-xs text-muted-foreground" htmlFor="chat">Chat endpoint path (POST)</label><input id="chat" className={input} value={chat} onChange={(e) => setChat(e.target.value)} /></div>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Default from <code className="font-mono">VITE_API_BASE_URL</code>: {DEFAULT_API_URL}. Saved in this browser only.</p>
-        <div className="mt-4 flex gap-2"><FireButton onClick={test}><PlugZap className="h-4 w-4" /> Test connection</FireButton><GhostButton onClick={save}><Save className="h-3.5 w-3.5" /> Save</GhostButton></div>
+        <p className="mt-2 break-all text-xs text-muted-foreground">Default from <code className="font-mono">VITE_API_BASE_URL</code>: {DEFAULT_API_URL}. Saved in this browser only.</p>
+        <div className="mt-4 flex gap-2"><FireButton onClick={test}><PlugZap className="h-4 w-4" /> Test connection</FireButton><GhostButton onClick={() => { save(); }}><Save className="h-3.5 w-3.5" /> Save</GhostButton></div>
       </Panel>
 
       {checks.length > 0 && (

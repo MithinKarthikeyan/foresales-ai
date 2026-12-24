@@ -20,17 +20,17 @@ function Report({ id }: { id: string }) {
     setBusy(ext);
     try { await ws.downloadReport(id, ext, ai); } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   };
-  const link = "group flex items-center gap-4 rounded-2xl border border-glass-border bg-glass p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-glow";
+  const link = "glass card-lift group flex items-center gap-4 rounded-2xl p-5 hover:border-primary/40";
   return (
     <div className="animate-rise">
       <PageHeader title="Dataset report" subtitle="Generated from the dataset you have open, using the same calculations as the dashboard, so the numbers match." />
       <div className="grid gap-4 md:grid-cols-2">
         <button type="button" onClick={() => download("pdf")} disabled={busy !== null} aria-busy={busy === "pdf"} className={`${link} text-left disabled:opacity-60`}>
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-fire shadow-glow">{busy === "pdf" ? <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" /> : <FileText className="h-6 w-6 text-primary-foreground" />}</span>
+          <span className="icon-3d grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-fire shadow-glow">{busy === "pdf" ? <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" /> : <FileText className="h-6 w-6 text-primary-foreground" />}</span>
           <span><span className="block text-base font-medium">Download PDF report</span><span className="text-xs text-muted-foreground">Readable summary to share. Takes a few seconds to build.</span></span>
         </button>
         <button type="button" onClick={() => download("xlsx")} disabled={busy !== null} aria-busy={busy === "xlsx"} className={`${link} text-left disabled:opacity-60`}>
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-fire shadow-glow">{busy === "xlsx" ? <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" /> : <FileSpreadsheet className="h-6 w-6 text-primary-foreground" />}</span>
+          <span className="icon-3d grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-fire shadow-glow">{busy === "xlsx" ? <Loader2 className="h-6 w-6 animate-spin text-primary-foreground" /> : <FileSpreadsheet className="h-6 w-6 text-primary-foreground" />}</span>
           <span><span className="block text-base font-medium">Download Excel workbook</span><span className="text-xs text-muted-foreground">One sheet per topic, ready for your own analysis.</span></span>
         </button>
       </div>

@@ -19,13 +19,41 @@ const DEFAULT_URL = normalizeApiUrl(
 const URL_KEY = "foresales.apiBaseUrl";
 const CHAT_KEY = "foresales.chatPath";
 
+export function validateApiBaseUrl(raw: string): { ok: true; url: string } | { ok: false; error: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { ok: true, url: DEFAULT_URL };
+  if (/\s/.test(trimmed) || trimmed.length > 512) {
+    return { ok: false, error: "Enter a valid http:// or https:// backend URL." };
+  }
+  const normalized = normalizeApiUrl(trimmed);
+  try {
+    const parsed = new URL(normalized);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { ok: false, error: "Backend URL must start with http:// or https://." };
+    }
+    const host = parsed.hostname;
+    const isLocal = host === "localhost" || /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    const isDomain = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(host);
+    if (!isLocal && !isDomain) {
+      return { ok: false, error: "Enter a valid backend hostname (for example http://127.0.0.1:8000 or https://api.example.com)." };
+    }
+    return { ok: true, url: normalized };
+  } catch {
+    return { ok: false, error: "Enter a valid http:// or https:// backend URL." };
+  }
+}
+
 export function getApiBaseUrl(): string {
   if (typeof window === "undefined") return DEFAULT_URL;
   const saved = localStorage.getItem(URL_KEY);
-  return saved ? normalizeApiUrl(saved) || DEFAULT_URL : DEFAULT_URL;
+  if (!saved) return DEFAULT_URL;
+  const check = validateApiBaseUrl(saved);
+  return check.ok ? check.url : DEFAULT_URL;
 }
 export function setApiBaseUrl(url: string) {
-  localStorage.setItem(URL_KEY, normalizeApiUrl(url));
+  const check = validateApiBaseUrl(url);
+  if (!check.ok) throw new Error(check.error);
+  localStorage.setItem(URL_KEY, check.url);
 }
 export function getChatPath(): string {
   if (typeof window === "undefined") return "/chat";

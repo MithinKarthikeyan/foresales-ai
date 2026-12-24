@@ -127,7 +127,7 @@ function SegmentTab({ id }: { id: string }) {
     <Panel title={`${s.k} customer segments`} subtitle={s.method}>
       <div className="grid gap-3 md:grid-cols-2">
         {s.segments!.map((g) => (
-          <Glass key={g.segment} className="p-4">
+          <Glass key={g.segment} className="card-lift p-4">
             <div className="flex items-center justify-between"><span className="font-medium">{g.segment}</span><Badge tone="fire">{g.share_of_revenue}% of revenue</Badge></div>
             <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
               <div><dt className="text-muted-foreground">Customers</dt><dd className="num mt-0.5 text-sm">{g.customers.toLocaleString()}</dd></div>

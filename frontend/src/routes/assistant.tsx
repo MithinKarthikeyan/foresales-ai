@@ -205,14 +205,14 @@ function Assistant() {
       <PageHeader eyebrow={`${threads.length} conversation${threads.length === 1 ? "" : "s"} · saved in this browser`} title="Assistant"
         led={{ text: String(answers).padStart(3, "0"), label: "Answers so far" }} />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[300px_minmax(0,1fr)_320px]">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[300px_minmax(0,1fr)_320px]">
         {/* Conversations */}
-        <Glass className="hidden h-[min(78vh,800px)] min-h-[560px] flex-col p-3 xl:flex">
+        <Glass className="hidden h-[min(78vh,800px)] min-h-[560px] min-w-0 flex-col p-3 xl:flex">
           {threadPanel}
         </Glass>
 
         {/* Chat */}
-        <Glass className="flex h-[min(78vh,800px)] min-h-[560px] flex-col">
+        <Glass className="flex h-[min(78vh,800px)] min-h-[560px] min-w-0 flex-col">
           <div className="flex items-center gap-3 border-b border-border px-5 py-4">
             <span className="relative"><BrandMark className="h-11 w-11" /><span className="absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-card"><StatusDot state={ai} /></span></span>
             <div className="min-w-0 flex-1">
@@ -252,9 +252,9 @@ function Assistant() {
                       <Sparkle className={cn("h-3 w-3", m.role === "error" ? "text-destructive" : "fill-[#E5484D] text-[#E5484D]")} aria-hidden />{m.role === "error" ? "Error" : "AI"} · {time(m.at)}
                     </div>
                   )}
-                  <div className={cn("group", m.sections?.length ? "w-full max-w-3xl" : "max-w-[88%] md:max-w-[75%]")}>
-                    {m.sections?.length ? <div className="rounded-[22px] border border-info-ink/15 bg-info-soft/60 p-3"><ChatAnswer sections={m.sections} /></div> : (
-                      <div className={cn("inline-block whitespace-pre-wrap rounded-[22px] px-4 py-3 text-left text-[14.5px] leading-relaxed",
+                  <div className={cn("group min-w-0", m.sections?.length ? "w-full max-w-3xl" : "max-w-[88%] md:max-w-[75%]")}>
+                    {m.sections?.length ? <div className="min-w-0 overflow-x-auto rounded-[22px] border border-info-ink/15 bg-info-soft/60 p-3"><ChatAnswer sections={m.sections} /></div> : (
+                      <div className={cn("inline-block max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-[22px] px-4 py-3 text-left text-[14.5px] leading-relaxed",
                         m.role === "user" ? "bg-muted text-foreground" : m.role === "error" ? "bg-danger-soft text-danger-ink" : "bg-[var(--ai)] text-white shadow-[0_12px_28px_-14px_var(--orange-glow)]")}>
                         {m.text.slice(0, shown)}
                       </div>
@@ -301,7 +301,7 @@ function Assistant() {
                 )}
               </div>
             </div>
-            <p className="mt-2 text-center text-[11px] text-muted-foreground">Sends POST {getChatPath()} to your backend · chats stay in this browser · <Link to="/settings" className="underline">Settings</Link></p>
+            <p className="mt-2 break-words text-center text-[11px] text-muted-foreground">Sends POST {getChatPath()} to your backend · chats stay in this browser · <Link to="/settings" className="underline">Settings</Link></p>
           </form>
         </Glass>
 
@@ -323,8 +323,8 @@ function ContextPanel({ lastAnswer, onCopy }: { lastAnswer: string | null; onCop
   const total = fc.data?.rows.length ? fc.data.rows.reduce((t, r) => t + r.predicted, 0) : null;
   const fmt2 = (n: number) => fmtCompact2(n, !fav);
   return (
-    <aside className="flex flex-col gap-4" aria-label="Context">
-      <Glass className="p-5">
+    <aside className="flex min-w-0 flex-col gap-4" aria-label="Context">
+      <Glass className="card-lift min-w-0 p-5">
         <div className="flex items-center gap-2.5"><IconChip icon={Database} className="h-10 w-10" /><div><div className="text-[15.5px] font-semibold">{fav ? "Favorita grocery" : "Amazon sales"}</div><div className="text-[12.5px] text-muted-foreground">Dataset the AI answers from</div></div></div>
         <dl className="mt-4 space-y-3 text-[13px]">
           <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-muted"><CalendarDays className="h-4 w-4" aria-hidden /></span><span>{pts.length ? `${fmtDate(pts[0]!.label)} – ${fmtDate(pts.at(-1)!.label)}` : "Range loading…"}<span className="block text-[11.5px] text-muted-foreground">{pts.length ? `${pts.length} days of sales` : ""}</span></span></div>
@@ -332,13 +332,13 @@ function ContextPanel({ lastAnswer, onCopy }: { lastAnswer: string | null; onCop
         </dl>
       </Glass>
 
-      <div className="relative overflow-hidden rounded-[var(--radius)] border border-emerald-500/20 bg-[radial-gradient(120%_90%_at_0%_0%,rgb(16_185_129/0.15)_0%,rgb(255_255_255/0.88)_55%,rgb(241_245_249/0.92)_100%)] p-5 text-foreground shadow-[var(--shadow-card)] dark:bg-[radial-gradient(120%_90%_at_0%_0%,rgb(16_185_129/0.22)_0%,rgb(10_22_17/0.90)_55%,rgb(6_12_10/0.96)_100%)]">
+      <div className="card-lift relative min-w-0 rounded-[var(--radius)] border border-emerald-500/20 bg-[radial-gradient(120%_90%_at_0%_0%,rgb(16_185_129/0.15)_0%,rgb(255_255_255/0.88)_55%,rgb(241_245_249/0.92)_100%)] p-5 text-foreground shadow-[var(--shadow-card)] dark:bg-[radial-gradient(120%_90%_at_0%_0%,rgb(16_185_129/0.22)_0%,rgb(10_22_17/0.90)_55%,rgb(6_12_10/0.96)_100%)]">
         <div className="flex items-start justify-between gap-2">
           <div><div className="text-[16.5px] font-semibold">Forecast</div><div className="text-[12.5px] text-muted-foreground">Next {HORIZON} days{fav ? ` · store ${FAV_SERIES.store}, ${FAV_SERIES.family}` : ""}</div></div>
           <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-[11.5px] text-emerald-700 dark:text-emerald-300">{fc.isLoading ? "Loading" : fc.isError ? "Unavailable" : "Predicted"}</span>
         </div>
         <div className="mt-7">
-          {fc.isLoading ? <div className="h-12 w-40 animate-pulse rounded-lg bg-foreground/10" /> : <LedNumber text={total != null ? fmt2(total) : null} label={`Predicted total, next ${HORIZON} days: ${total != null ? fmt2(total) : "not available"}`} className="text-[48px]" />}
+          {fc.isLoading ? <div className="h-12 w-40 animate-pulse rounded-lg bg-foreground/10" /> : <LedNumber text={total != null ? fmt2(total) : null} label={`Predicted total, next ${HORIZON} days: ${total != null ? fmt2(total) : "not available"}`} className="kpi-3d text-[48px]" />}
         </div>
         <p className="mt-3 text-[12.5px] text-muted-foreground">{fc.data?.rows.some((r) => r.lower != null) ? "Each day comes with an 80% band." : "Predicted, not actual sales."}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
@@ -347,7 +347,7 @@ function ContextPanel({ lastAnswer, onCopy }: { lastAnswer: string | null; onCop
         </div>
       </div>
 
-      <Glass className="p-5">
+      <Glass className="card-lift min-w-0 p-5">
         <div className="flex items-center gap-2 text-[15px] font-semibold"><Sparkle className="h-4 w-4" aria-hidden />AI note</div>
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">Parts of an answer marked “From your data” are calculated by the backend. Parts marked “AI-generated” are written by Gemini, so check those numbers against the Overview.</p>
         <div className="mt-3 flex items-center gap-2 rounded-2xl bg-muted px-3 py-2 text-[12px] text-muted-foreground"><Bot className="h-3.5 w-3.5 shrink-0" />Conversations are saved only in this browser.</div>

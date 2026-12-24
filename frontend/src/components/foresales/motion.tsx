@@ -16,15 +16,15 @@ export function useMotionOk() {
   return !reduced && pref;
 }
 
-/** Crisp optical de-blur + gentle rise on mount. `i` staggers siblings by 36ms each (capped so lists never lag). */
+/** Crisp GPU-composited gentle rise on mount (no `filter` property so children preserve 3D perspective & backdrop refraction). */
 export function Reveal({ children, i = 0, y = 10, className }: { children: ReactNode; i?: number; y?: number; className?: string }) {
   const ok = useMotionOk();
   if (!ok) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, scale: 0.988, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      initial={{ opacity: 0, y, scale: 0.988 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.38, ease: EASE_OUT, delay: Math.min(i, 7) * 0.036 }}
     >
       {children}

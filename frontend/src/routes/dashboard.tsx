@@ -42,23 +42,26 @@ function Dashboard({ id }: { id: string }) {
               </Reveal>
             ))}
           </div>
-          {kpis.data!.kpis.some((k) => !k.available) && (
-            <details className="group mt-3.5 rounded-2xl border border-glass-border bg-surface/55 px-4 py-2.5 text-xs text-muted-foreground">
-              <summary className="cursor-pointer font-medium transition-colors hover:text-foreground">
-                {kpis.data!.kpis.filter((k) => !k.available).length} metrics hidden: your data doesn&apos;t include what they need
-              </summary>
-              <div className="mt-3 grid gap-3 pb-1 sm:grid-cols-2 xl:grid-cols-4">
-                {kpis.data!.kpis.filter((k) => !k.available).map((k) => <KpiTile key={k.key} kpi={k} />)}
-              </div>
-            </details>
-          )}
+          {(() => {
+            const hiddenKpis = kpis.data!.kpis.filter((k) => !k.available);
+            return hiddenKpis.length > 0 && (
+              <details className="group mt-3.5 rounded-2xl border border-glass-border bg-surface/55 px-4 py-2.5 text-xs text-muted-foreground">
+                <summary className="cursor-pointer font-medium transition-colors hover:text-foreground">
+                  {hiddenKpis.length} {hiddenKpis.length === 1 ? "metric" : "metrics"} hidden: your data doesn&apos;t include what {hiddenKpis.length === 1 ? "it needs" : "they need"}
+                </summary>
+                <div className="mt-3 grid gap-3 pb-1 sm:grid-cols-2 xl:grid-cols-4">
+                  {hiddenKpis.map((k) => <KpiTile key={k.key} kpi={k} />)}
+                </div>
+              </details>
+            );
+          })()}
         </>
       )}
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+      <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
         {charts.isLoading ? <Loading className="lg:col-span-2" /> : charts.isError ? <Glass className="p-4 lg:col-span-2"><ErrorState error={charts.error} onRetry={() => charts.refetch()} /></Glass>
           : shown.map((c, i) => (
-            <Reveal key={c.key} i={i + 2} className={i === 0 ? "lg:col-span-2" : ""}>
+            <Reveal key={c.key} i={i + 2} className={cn("min-w-0", i === 0 && "lg:col-span-2")}>
               <SpecChart spec={c} height={i === 0 ? 310 : 265} />
             </Reveal>
           ))}
@@ -66,7 +69,7 @@ function Dashboard({ id }: { id: string }) {
 
       {hidden.length > 0 && (
         <details className="mt-4 rounded-2xl border border-glass-border bg-surface/55 px-4 py-2.5 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-medium transition-colors hover:text-foreground">{hidden.length} charts unavailable for this dataset</summary>
+          <summary className="cursor-pointer font-medium transition-colors hover:text-foreground">{hidden.length} {hidden.length === 1 ? "chart" : "charts"} unavailable for this dataset</summary>
           <ul className="mt-2 space-y-1 pb-1 pl-4">{hidden.map((c) => <li key={c.key} className="list-disc"><span className="text-foreground">{c.title}:</span> {c.reason}</li>)}</ul>
         </details>
       )}

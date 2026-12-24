@@ -272,7 +272,8 @@ export function NorthernLightsCanvas({ className = "", fixed = true }: { classNa
       curX += (targetX - curX) * 0.06;
       curY += (targetY - curY) * 0.06;
       const targetLight = lightRef.current ? 1.0 : 0.0;
-      curLight += (targetLight - curLight) * (motionOk ? 0.09 : 1.0);
+      const hasVt = typeof (document as Document & { startViewTransition?: unknown }).startViewTransition === "function";
+      curLight += (targetLight - curLight) * (!motionOk || hasVt ? 1.0 : 0.14);
 
       gl!.uniform2f(uRes, width, height);
       gl!.uniform1f(uTime, motionOk ? (now - t0) * 0.001 : 4.2);

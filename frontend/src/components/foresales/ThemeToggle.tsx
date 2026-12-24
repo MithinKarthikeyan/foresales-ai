@@ -31,7 +31,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   }, []);
 
   const triggerTheme = (nextDark: boolean) => {
-    if (phase === "eclipse" && nextDark === targetDark) return;
+    if (phase === "eclipse") return;
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
 
@@ -48,7 +48,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     const t1 = window.setTimeout(() => {
       const el = btnRef.current;
       const doc = document as Document & {
-        startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+        startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished?: Promise<void> };
       };
 
       if (el && typeof doc.startViewTransition === "function") {
@@ -73,24 +73,29 @@ export function ThemeToggle({ className }: { className?: string }) {
                   ],
                 },
                 {
-                  duration: 540,
+                  duration: 460,
                   easing: "cubic-bezier(0.22, 1, 0.36, 1)",
                   pseudoElement: "::view-transition-new(root)",
                 },
               );
             })
             .catch(() => {});
+          vt.finished?.finally(() => {
+            setPhase("idle");
+          });
         } catch {
           setPrefs({ theme: nextTheme });
+          setPhase("idle");
         }
       } else {
         setPrefs({ theme: nextTheme });
+        setPhase("idle");
       }
-    }, 220);
+    }, 180);
 
     const t2 = window.setTimeout(() => {
       setPhase("idle");
-    }, 500);
+    }, 760);
 
     timers.current = [t1, t2];
   };

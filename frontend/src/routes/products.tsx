@@ -90,7 +90,7 @@ function UploadedProducts({ id }: { id: string }) {
                   <Glass className="card-lift flex h-full flex-col justify-between gap-3.5 p-5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-glass-border bg-surface text-ember">
+                        <span className="icon-3d grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-glass-border bg-surface text-ember">
                           <Package className="h-4 w-4" aria-hidden />
                         </span>
                         <h3 className="truncate font-display text-[15.5px] font-semibold tracking-[-0.02em]" title={p.product}>{p.product}</h3>

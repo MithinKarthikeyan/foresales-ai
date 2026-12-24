@@ -21,7 +21,7 @@ export const PAGE_COMMANDS: PageCommand[] = [
   { to: "/settings", label: "Settings", keywords: "backend url 3d theme" },
   { to: "/admin", label: "Admin (users)", keywords: "approve suspend delete password users" },
   { to: "/upload", label: "Upload & datasets", keywords: "csv excel your data" },
-  { to: "/dashboard", label: "Dashboard (your data)", keywords: "workspace" },
+  { to: "/dataset", label: "Dataset & quality (your data)", keywords: "preview mapping columns quality schema" },
   { to: "/insights", label: "AI insights", keywords: "gemini summary" },
   { to: "/analyst", label: "AI analyst", keywords: "ask your data" },
   { to: "/predict", label: "Forecast & ML (your data)", keywords: "anomaly segments" },

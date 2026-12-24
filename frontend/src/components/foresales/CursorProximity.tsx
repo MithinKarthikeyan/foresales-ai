@@ -111,7 +111,7 @@ export function CursorProximityEffect() {
 
       if (motionOk) {
         const settlingBack = targetRx === 0 && targetRy === 0;
-        const lift = settlingBack ? 0 : -4;
+        const lift = settlingBack ? 0 : -4.5;
         el.style.transformStyle = "preserve-3d";
         el.style.transform = `perspective(1100px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg) translate3d(0, ${lift}px, 0)`;
       }
@@ -181,10 +181,11 @@ export function CursorProximityEffect() {
       const nx = Math.max(-0.5, Math.min(0.5, lx / w - 0.5)) * 2;
       const ny = Math.max(-0.5, Math.min(0.5, ly / h - 0.5)) * 2;
 
+      const sizeScale = Math.max(0.48, Math.min(1, 560 / Math.max(w, h)));
       targetMx = lx;
       targetMy = ly;
-      targetRx = motionOk ? -ny * 4.5 : 0;
-      targetRy = motionOk ? nx * 5.5 : 0;
+      targetRx = motionOk ? -ny * 5.4 * sizeScale : 0;
+      targetRy = motionOk ? nx * 6.4 * sizeScale : 0;
       schedule();
     };
 

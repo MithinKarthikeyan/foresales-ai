@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { LayoutGroup, motion } from "motion/react";
 import { PILL_SPRING, useMotionOk } from "./motion";
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Inbox, RefreshCw, Search, X } from "lucide-react";
@@ -14,7 +15,7 @@ export function Glass({ className, children }: { className?: string | undefined;
 
 export function Panel({ title, subtitle, action, className, children }: { title: string; subtitle?: string | undefined; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <Glass className={cn("card-lift p-5 sm:p-6", className)}>
+    <Glass className={cn("card-lift min-w-0 p-5 sm:p-6", className)}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h3 className="font-display text-[16.5px] font-semibold tracking-[-0.022em] text-foreground">{title}</h3>
@@ -51,10 +52,10 @@ export function PageHeader({ title, subtitle, children, led, eyebrow, flush }: {
           {children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>}
         </div>
         {led && (
-          <div className="glass shrink-0 rounded-2xl px-4 py-3 text-left md:text-right">
+          <div className="glass card-lift shrink-0 rounded-2xl px-4 py-3 text-left md:text-right">
             <div className="mono-eyebrow text-[var(--hero-muted)]">{led.label}</div>
             {led.loading ? <div className="mt-2 h-11 w-32 animate-pulse rounded-lg bg-foreground/10 md:ml-auto" /> :
-              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="mt-1.5 text-[36px] text-[var(--hero-text)] md:text-[48px]" />}
+              <LedNumber text={led.text} label={`${led.label}: ${led.text ?? "not available"}`} className="kpi-3d mt-1.5 text-[36px] text-[var(--hero-text)] md:text-[48px]" />}
           </div>
         )}
       </div>
@@ -153,7 +154,7 @@ export function Kpi({ label, value, hint, icon: Icon, loading, numeric, format, 
       </div>
       <div className="flex items-end justify-between gap-3">
         <IconChip icon={Icon} />
-        {loading ? <div className="skeleton h-9 w-32" /> : <LedNumber text={text} label={`${label}: ${text}`} className="text-[30px] text-foreground sm:text-[34px]" />}
+        {loading ? <div className="skeleton h-9 w-32" /> : <LedNumber text={text} label={`${label}: ${text}`} className="kpi-3d text-[30px] text-foreground sm:text-[34px]" />}
       </div>
     </Glass>
   );
@@ -205,11 +206,12 @@ export function Empty({ label = "No data returned", className }: { label?: strin
   );
 }
 
-export function FireButton({ className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function FireButton({ className, asChild, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot : "button";
   return (
-    <button {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/25 bg-fire px-5 text-sm font-semibold text-white transition-[transform,filter,opacity,box-shadow] duration-150 hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
+    <Comp {...p} className={cn("press inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/25 bg-fire px-5 text-sm font-semibold text-white transition-[transform,filter,opacity,box-shadow] duration-150 hover:brightness-110 disabled:opacity-50 disabled:shadow-none", className)}>
       {children}
-    </button>
+    </Comp>
   );
 }
 
@@ -285,7 +287,7 @@ export function DataTable<R extends Record<string, unknown>>({ rows, columns, pa
           {toolbar}
         </div>
       )}
-      <div className="glass-well overflow-x-auto rounded-2xl">
+      <div className="glass-well max-w-full overflow-x-auto rounded-2xl">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-glass-border bg-surface/80 text-left font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">

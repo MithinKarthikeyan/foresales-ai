@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pathlib import Path
@@ -23,6 +23,8 @@ CORS_ORIGINS = [
     "http://127.0.0.1:8080",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
 ] + [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
 
 app = FastAPI(
@@ -35,7 +37,7 @@ app = FastAPI(
 
 def _error_response(exc: Exception) -> JSONResponse:
     log.exception("Unhandled error", exc_info=exc)
-    return JSONResponse(status_code=500, content={"detail": f"Internal server error: {type(exc).__name__}: {exc}"})
+    return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
 
 @app.middleware("http")
@@ -59,8 +61,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Session-Id", "Accept"],
     expose_headers=["Content-Disposition"],
 )
 
@@ -569,15 +571,18 @@ def favorita_drivers():
 
 
 class ChatRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=2000)
 
 
 @app.post("/chat")
 def chat(request: ChatRequest):
+    q = request.question.strip()
+    if not q:
+        raise HTTPException(status_code=422, detail="Please type a question.")
     try:
         from ai_agent import answer_sales_question
 
-        result = answer_sales_question(request.question)
+        result = answer_sales_question(q)
 
         return {
             "status": "success",
@@ -586,7 +591,8 @@ def chat(request: ChatRequest):
         }
 
     except Exception as exc:
+        log.exception("Chat endpoint failed", exc_info=exc)
         raise HTTPException(
             status_code=500,
-            detail=f"AI assistant failed: {exc}",
+            detail="AI assistant is currently unavailable.",
         ) from exc

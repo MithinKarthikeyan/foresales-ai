@@ -52,7 +52,7 @@ export default function CanvasBase({ children, camera = [0, 5, 9], fov = 42, blo
   }, []);
   return (
     <QualityCtx.Provider value={q}>
-      <Canvas dpr={Math.min(dpr, 1.5)} camera={{ position: camera, fov }} frameloop={still ? "demand" : "always"}
+      <Canvas aria-hidden="true" dpr={Math.min(dpr, 1.5)} camera={{ position: camera, fov }} frameloop={still ? "demand" : "always"}
         gl={{ antialias: q === "high", alpha: true, powerPreference: "low-power" }}>
         <PerformanceMonitor onDecline={() => { setQ("low"); setDpr(1); }} onIncline={() => { setQ("high"); setDpr(1.5); }} />
         <AdaptiveDpr pixelated />

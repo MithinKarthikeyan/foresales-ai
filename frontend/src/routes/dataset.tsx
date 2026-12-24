@@ -26,7 +26,7 @@ function DatasetPage({ id }: { id: string }) {
     <div className="space-y-5 animate-rise">
       <PageHeader title={meta.filename} subtitle={`${meta.rows.toLocaleString()} rows · ${meta.columns} columns · ${bytes(meta.size_bytes)}`}>
         <Segmented<Tab> value={tab} onChange={setTab} options={[{ value: "preview", label: "Preview" }, { value: "mapping", label: needsReview ? "Mapping •" : "Mapping" }, { value: "quality", label: "Data quality" }]} />
-        <Link to="/dashboard"><FireButton>Open dashboard</FireButton></Link>
+        <FireButton asChild><Link to="/dashboard">Open dashboard</Link></FireButton>
       </PageHeader>
       {tab === "preview" && <Preview id={id} />}
       {tab === "mapping" && <Mapping meta={meta} />}
@@ -119,7 +119,7 @@ function QualityTab({ id }: { id: string }) {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[["Quality score", `${d.quality_score}/100`, tone], ["Completeness", `${d.completeness}%`, ""], ["Duplicate rows", d.duplicates.toLocaleString(), d.duplicates ? "text-warning" : ""], ["Columns with gaps", String(d.missing_by_column.length), ""]].map(([l, v, c]) => (
-          <Glass key={l} className="p-4"><div className="text-xs uppercase tracking-wider text-muted-foreground">{l}</div><div className={cn("num mt-2 text-2xl font-semibold", c)}>{v}</div></Glass>
+          <Glass key={l} className="card-lift p-4"><div className="text-xs uppercase tracking-wider text-muted-foreground">{l}</div><div className={cn("kpi-3d num mt-2 text-2xl font-semibold", c)}>{v}</div></Glass>
         ))}
       </div>
       <Panel title="What was done to your data" subtitle={d.note}>

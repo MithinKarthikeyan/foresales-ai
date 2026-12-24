@@ -41,7 +41,12 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, [open, onOpenChange]);
-  useEffect(() => { if (!open) setQ(""); }, [open]);
+  useEffect(() => {
+    if (!open) {
+      setQ("");
+      setSelected("");
+    }
+  }, [open]);
 
   const close = () => onOpenChange(false);
   const go = (to: string, search?: Record<string, string>) => { close(); void navigate({ to, search: search as never }); };
@@ -50,8 +55,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const actions = [
     { key: "forecast", label: "Generate a 14-day forecast", icon: TrendingUp, hint: "G F", run: () => go("/forecast") },
     ...(amazon ? [
-      { key: "returned", label: "Show returned orders", icon: ShoppingBag, hint: "", run: () => go("/orders", { status: "returned" }) },
-      { key: "quiet", label: "Review sizes that went quiet", icon: Package, hint: "", run: () => go("/products", { quiet: "1" }) },
+      { key: "returned", label: "Show returned orders", icon: ShoppingBag, hint: "", run: () => go("/sample-orders", { status: "returned" }) },
+      { key: "quiet", label: "Review sizes that went quiet", icon: Package, hint: "", run: () => go("/sample-products", { quiet: "1" }) },
     ] : []),
     { key: "dataset", label: `Switch to ${other === "amazon" ? "Amazon sales" : "Favorita grocery"}`, icon: Database, hint: "", run: () => { setPrefs({ dataset: other }); void qc.invalidateQueries(); close(); } },
     { key: "report", label: "Download the demo sales report", icon: Download, hint: "", run: () => go("/reports") },
@@ -64,8 +69,15 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const loading = searchOn && (orders.isFetching || products.isFetching);
   // Highlight the first hit when search results arrive (cmdk keeps the old selection otherwise).
   const [selected, setSelected] = useState("");
-  const firstHit = orderRows[0] ? `order ${orderRows[0].order_id}` : productRows[0] ? `product ${productRows[0].style}` : "";
-  useEffect(() => { if (firstHit) setSelected(firstHit); }, [firstHit]);
+  const firstHit = orderRows[0]
+    ? `order ${orderRows[0].order_id}`
+    : productRows[0]
+      ? `product ${productRows[0].style}`
+      : "";
+  useEffect(() => {
+    if (firstHit) setSelected(firstHit);
+    else setSelected("");
+  }, [firstHit, q]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -85,7 +97,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             {orderRows.length > 0 && (
               <CommandGroup heading="Orders">
                 {orderRows.map((o) => (
-                  <CommandItem key={o.order_id} value={`order ${o.order_id}`} onSelect={() => go("/orders", { order: o.order_id })} className={item}>
+                  <CommandItem key={o.order_id} value={`order ${o.order_id}`} onSelect={() => go("/sample-orders", { order: o.order_id })} className={item}>
                     <span className={chip}><ShoppingBag className="h-4 w-4" aria-hidden /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-foreground"><span className="font-mono text-[12.5px]">#{o.order_id}</span> · {o.city ?? o.state}</span>
@@ -100,7 +112,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             {productRows.length > 0 && (
               <CommandGroup heading="Products">
                 {productRows.map((p) => (
-                  <CommandItem key={p.style} value={`product ${p.style}`} onSelect={() => go("/products", { style: p.style })} className={item}>
+                  <CommandItem key={p.style} value={`product ${p.style}`} onSelect={() => go("/sample-products", { style: p.style })} className={item}>
                     <span className={cn(chip, `tile-${p.category.toLowerCase().replace(/\s+/g, "-")}`, "border-transparent text-white")}><Package className="h-4 w-4" aria-hidden /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-foreground">{p.style} · {p.category}</span>

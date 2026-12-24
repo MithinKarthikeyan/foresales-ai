@@ -22,8 +22,11 @@ type Src = "trends" | "categories" | "top" | "summary";
 
 function Explorer() {
   const [src, setSrc] = useState<Src>("trends");
-  const q = { trends: useTrends(), categories: useCategories(), top: useTopCategories(), summary: useSummary() }[src];
+  const trends = useTrends();
+  const q = { trends, categories: useCategories(), top: useTopCategories(), summary: useSummary() }[src];
   const summary = useSummary();
+  const rangeStart = summary.data?.start ?? trends.data?.points[0]?.label ?? null;
+  const rangeEnd = summary.data?.end ?? trends.data?.points.at(-1)?.label ?? null;
 
   const rows = useMemo<Record<string, unknown>[]>(() => {
     const raw = q.data?.raw;
@@ -37,7 +40,7 @@ function Explorer() {
       <PageHeader title="Data Explorer" subtitle="Inspect exactly what each backend endpoint returns.">
         <GhostButton disabled={!rows.length} onClick={() => downloadCsv(`${src}.csv`, rows)}><Download className="h-3.5 w-3.5" /> Export CSV</GhostButton>
       </PageHeader>
-      <DataNotice>The backend exposes aggregated endpoints only — raw transaction rows are not available through the API. Dataset range: {fmtDate(summary.data?.start)} – {fmtDate(summary.data?.end)}.</DataNotice>
+      <DataNotice>The backend exposes aggregated endpoints only — raw transaction rows are not available through the API. Dataset range: {fmtDate(rangeStart)} – {fmtDate(rangeEnd)}.</DataNotice>
       <Segmented value={src} onChange={setSrc} options={[{ value: "trends", label: "/sales/trends" }, { value: "categories", label: "/sales/categories" }, { value: "top", label: "/sales/top-categories" }, { value: "summary", label: "/sales/summary" }]} />
       <Panel title="Available columns" subtitle={`${rows.length} rows`}>
         <div className="flex flex-wrap gap-1.5">{columns.length ? columns.map((c) => <code key={c} className="rounded-md border border-glass-border bg-muted px-2 py-0.5 font-mono text-xs">{c}</code>) : <span className="text-xs text-muted-foreground">—</span>}</div>

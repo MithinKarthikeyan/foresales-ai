@@ -41,11 +41,11 @@ function NoDataset({ expired, onClear }: { expired?: boolean; onClear?: () => vo
   return (
     <>
     <PageHeader eyebrow="Your data" title={expired ? "Dataset expired" : "No dataset open"} subtitle="These pages work on a CSV or Excel file you upload. Your file stays private to this browser session." />
-    <Glass className="mx-auto max-w-lg p-8 text-center animate-rise">
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-fire"><Upload className="h-5 w-5 text-white" /></div>
+    <Glass className="liquid-hero card-lift mx-auto max-w-lg p-8 text-center animate-rise">
+      <div className="icon-3d mx-auto grid h-12 w-12 place-items-center rounded-full bg-fire"><Upload className="h-5 w-5 text-white" /></div>
       <h2 className="mt-4 text-lg font-semibold">{expired ? "That dataset is no longer available" : "No dataset selected"}</h2>
       <p className="mt-1.5 text-sm text-muted-foreground">{expired ? "Uploaded data is kept for a limited time. Upload it again to continue." : "Upload a CSV or Excel file (or try the demo) to see your analytics."}</p>
-      <Link to="/upload" onClick={onClear}><FireButton className="mt-5">Go to upload</FireButton></Link>
+      <FireButton asChild className="mt-5"><Link to="/" onClick={onClear}>Go to upload</Link></FireButton>
     </Glass>
     </>
   );
@@ -76,7 +76,7 @@ const fmtKpi = (k: Kpi) => (n: number) => (k.format === "percent" ? `${n.toFixed
 /** KPI tile: counts up, tilts toward the pointer via CursorProximityEffect, explains itself when unavailable. */
 export function KpiTile({ kpi }: { kpi: Kpi }) {
   return (
-    <Glass className={cn("card-lift group relative flex h-full flex-col justify-between overflow-hidden p-5", kpi.available ? "hover:border-primary/35" : "opacity-70")}>
+    <Glass className={cn("card-lift group relative flex h-full flex-col justify-between p-5", kpi.available ? "hover:border-primary/35" : "opacity-70")}>
       <div className="flex items-center justify-between gap-2">
         <span className="mono-eyebrow text-muted-foreground">{kpi.label}</span>
         <span className={cn("h-2 w-2 shrink-0 rounded-full", kpi.available ? "bg-ember shadow-[0_0_8px_var(--ember)]" : "bg-muted-foreground/40")} aria-hidden />
