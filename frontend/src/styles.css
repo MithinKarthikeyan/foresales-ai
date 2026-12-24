@@ -355,8 +355,8 @@ html.light .glass-frame {
 
 /* Single-pass capsule SDF Liquid Glass refraction ONLY on top bar dock, active pill/toggle & focal hero card (max 4 elements = 120Hz!) */
 html.has-liquid-refract .liquid-bar {
-  -webkit-backdrop-filter: url(#liquid-bar-refract) saturate(145%) brightness(1.03);
-  backdrop-filter: url(#liquid-bar-refract) saturate(145%) brightness(1.03);
+  -webkit-backdrop-filter: url(#liquid-bar-refract) blur(8px) saturate(160%) brightness(1.03);
+  backdrop-filter: url(#liquid-bar-refract) blur(8px) saturate(160%) brightness(1.03);
 }
 html.has-liquid-refract .liquid-lens {
   -webkit-backdrop-filter: url(#liquid-pill-refract) saturate(155%) brightness(1.05);

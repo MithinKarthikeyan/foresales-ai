@@ -603,7 +603,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NorthernLightsCanvas fixed />
         <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
           <header className="sticky top-0 z-30 px-3 pt-4 pb-2 sm:px-5 lg:px-8">
-            <div className="relative mx-auto flex max-w-[1320px] min-w-0 items-center gap-3 overflow-visible rounded-2xl border border-white/15 bg-[#0B100D]/85 px-3.5 py-2 shadow-[0_14px_36px_-14px_rgb(0_0_0/0.65)] backdrop-blur-xl [html.light_&]:border-slate-900/10 [html.light_&]:bg-white/85 [html.light_&]:shadow-[0_14px_36px_-14px_rgb(15_23_42/0.18)]">
+            <div className="liquid-bar relative mx-auto flex max-w-[1320px] min-w-0 items-center gap-3 overflow-visible rounded-full border border-white/25 bg-[linear-gradient(180deg,rgb(30_38_34/0.58)_0%,rgb(10_14_12/0.72)_100%)] px-4 py-2 shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.5),inset_0_-1.5px_2px_rgb(255_255_255/0.14),inset_0_0_18px_rgb(255_255_255/0.05),0_20px_44px_-14px_rgb(0_0_0/0.6)] backdrop-blur-xl backdrop-saturate-150 [html.light_&]:border-white/90 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.70)_0%,rgb(244_248_252/0.58)_100%)]">
+              <span aria-hidden className="pointer-events-none absolute inset-x-14 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+              <span aria-hidden className="pointer-events-none absolute inset-x-6 top-[3px] h-[38%] rounded-full bg-gradient-to-b from-white/[0.14] to-transparent [html.light_&]:from-white/70" />
               <Link to="/" className="press shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <div className="hidden min-w-0 flex-1 justify-center lg:flex">
