@@ -442,7 +442,7 @@ function DatasetPill({ className }: { className?: string }) {
     <label className={cn(pill, "relative cursor-pointer pr-8 focus-within:ring-2 focus-within:ring-ring", className)}>
       <span className="sr-only">Dataset</span>
       <select value={prefs.dataset} onChange={(e) => { setPrefs({ dataset: e.target.value as DatasetKey }); void qc.invalidateQueries(); }}
-        className="cursor-pointer appearance-none bg-transparent text-[13px] font-medium text-foreground outline-none [&>option]:text-black">
+        className="no-native-arrow cursor-pointer bg-transparent pr-1 text-[13px] font-medium text-foreground outline-none [&>option]:text-black">
         <option value="amazon">Amazon</option>
         <option value="favorita">Favorita</option>
       </select>
@@ -668,11 +668,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
 
           <Sheet open={mobile} onOpenChange={setMobile}>
-            <SheetContent side="right" className="glass-popover w-[86vw] max-w-sm overflow-y-auto p-5">
+            <SheetContent side="right" className="glass-popover w-[86vw] max-w-sm overflow-y-auto p-5 pt-12">
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <div className="glass-well relative mb-5 flex flex-wrap items-center gap-2 overflow-hidden rounded-2xl p-3">
                 <AiPill compact />
                 <DatasetPill />
+                <ThemeToggle />
               </div>
               <MobileNav path={path} onNavigate={() => setMobile(false)}
                 items={[{ title: "Main", list: TABS }, { title: "Demo", list: DEMO_ITEMS }, { title: "Analysis", list: more }, { title: "Your data", list: YOUR_DATA }]} />

@@ -88,7 +88,8 @@ class JsonErrorTests(unittest.TestCase):
         with patch.object(main, "load_sales_aggregates", side_effect=RuntimeError("disk on fire")):
             r = client.get("/sales/summary", headers={"Origin": "http://localhost:5173"})
         self.assertEqual(r.status_code, 500)
-        self.assertIn("disk on fire", r.json()["detail"])
+        self.assertEqual(r.json()["detail"], "Internal server error.")
+        self.assertNotIn("disk on fire", r.json()["detail"])
         self.assertEqual(r.headers.get("access-control-allow-origin"), "http://localhost:5173")
 
 

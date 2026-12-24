@@ -79,7 +79,7 @@ export function BellMenu({ className }: { className?: string }) {
             ))}
           </ul>
         )}
-        <p className="px-2 pb-1 pt-2 text-[11px] text-muted-foreground">Worked out from your backend data. Historical dataset, not live.</p>
+        <p className="px-2 pb-2 pt-2 text-[11px] leading-relaxed text-muted-foreground">Worked out from your backend data. Historical dataset, not live.</p>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -275,7 +275,7 @@ html.dark, .dark {
   --hero-glow: rgb(16 185 129 / 0.22);
   --hero-ember: rgb(214 199 178 / 0.16);
   --hero-text: #F4F4F5;
-  --hero-muted: #A1A1AA;
+  --hero-muted: #E4E4E7;
   --surface-dark: #090A0D;
 
   --gradient-fire: linear-gradient(180deg, #10B981 0%, #059669 65%, #047857 100%);
@@ -310,13 +310,15 @@ html.dark, .dark {
   ::selection { background: rgb(34 197 94 / 0.30); color: var(--foreground); }
   html { -webkit-tap-highlight-color: transparent; }
   button, a, [role="button"] { touch-action: manipulation; }
-  select.appearance-none {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-image: none;
+  select.appearance-none,
+  select.no-native-arrow {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
   }
-  select.appearance-none::-ms-expand {
+  select.appearance-none::-ms-expand,
+  select.no-native-arrow::-ms-expand {
     display: none;
   }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
