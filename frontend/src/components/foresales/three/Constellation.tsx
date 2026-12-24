@@ -1,12 +1,80 @@
-/** Model Constellation: 3D spiral galaxy where star size/glow = accuracy rank, chosen model is the brightest star, lines = blend weights / constellation links. */
-import { Line, OrbitControls } from "@react-three/drei";
+/** Model Constellation: realistic 3D Solar System inside a spiral galaxy.
+ * A glowing Sun sits at the center casting real light onto textured, rotating model planets. */
+import { OrbitControls } from "@react-three/drei";
 import { Label3D } from "./Label3D";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import CanvasBase, { useQuality, useSceneColors } from "./CanvasBase";
 
 export type Star = { key: string; label: string; error: number; chosen: boolean };
+
+/** Deterministic PRNG so procedural planet textures never flicker. */
+function makeRand(seedInit: number) {
+  let seed = seedInit;
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+
+/** Generate a procedural equirectangular planet/sun surface texture on an offscreen canvas. */
+function createBodyTexture(palette: [string, string, string], seed: number, bands = 6): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const w = 256;
+  const h = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const rand = makeRand(seed);
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, palette[0]);
+  grad.addColorStop(0.5, palette[1]);
+  grad.addColorStop(1, palette[2]);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Atmospheric bands / surface mottling
+  for (let i = 0; i < bands * 4; i++) {
+    const y = rand() * h;
+    const bh = 2 + rand() * (h / (bands * 1.4));
+    ctx.fillStyle = i % 2 === 0 ? palette[0] : palette[2];
+    ctx.globalAlpha = 0.14 + rand() * 0.22;
+    ctx.fillRect(0, y, w, bh);
+  }
+
+  // Organic cloud / surface patches
+  for (let i = 0; i < 65; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const rx = 6 + rand() * 26;
+    const ry = 2 + rand() * 8;
+    ctx.fillStyle = rand() > 0.45 ? palette[2] : palette[0];
+    ctx.globalAlpha = 0.12 + rand() * 0.2;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, (rand() - 0.5) * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const DEFAULT_PALETTE: [string, string, string] = ["#065f46", "#10b981", "#a7f3d0"];
+
+const PLANET_PALETTES: [string, string, string][] = [
+  DEFAULT_PALETTE, // Winning model: lush emerald-cyan world
+  ["#1e3a8a", "#38bdf8", "#e0f2fe"], // Ice-blue Neptune-like
+  ["#7c2d12", "#d97706", "#fde68a"], // Warm ochre/amber Jupiter-like
+  ["#4c1d95", "#8b5cf6", "#ddd6fe"], // Deep violet-amethyst world
+  ["#334155", "#94a3b8", "#f1f5f9"], // Silver rocky world
+];
 
 /** Lightweight single-draw-call spiral galaxy + deep-space starfield. */
 function SpiralGalaxy() {
@@ -15,38 +83,28 @@ function SpiralGalaxy() {
   const groupRef = useRef<THREE.Group | null>(null);
 
   const spiral = useMemo(() => {
-    const count = quality === "low" ? 700 : 1600;
+    const count = quality === "low" ? 600 : 1400;
     const positions = new Float32Array(count * 3);
     const col = new Float32Array(count * 3);
     const arms = 3;
+    const rand = makeRand(1337);
 
     const coreColor = colors.ember.clone().lerp(new THREE.Color("#ffffff"), 0.45);
     const midColor = colors.primary.clone();
     const outerColor = colors.predict.clone();
 
-    // Deterministic pseudo-random so the galaxy stays stable across renders.
-    let seed = 1337;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
-
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
-      const radius = Math.pow(rand(), 1.35) * 9.5;
-      const spinAngle = radius * 0.72;
+      const radius = 2.2 + Math.pow(rand(), 1.25) * 9.5;
+      const spinAngle = radius * 0.65;
       const branchAngle = ((i % arms) / arms) * Math.PI * 2;
-      const spread = 0.25 + radius * 0.085;
+      const spread = 0.3 + radius * 0.085;
 
-      const rx = (rand() - 0.5) * spread * 2;
-      const ry = (rand() - 0.5) * (0.22 + radius * 0.03);
-      const rz = (rand() - 0.5) * spread * 2;
+      positions[i3] = Math.cos(branchAngle + spinAngle) * radius + (rand() - 0.5) * spread * 2;
+      positions[i3 + 1] = (rand() - 0.5) * (0.3 + radius * 0.03) - 0.4;
+      positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + (rand() - 0.5) * spread * 2;
 
-      positions[i3] = Math.cos(branchAngle + spinAngle) * radius + rx;
-      positions[i3 + 1] = ry - 0.25;
-      positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + rz;
-
-      const t = Math.min(1, radius / 9.5);
+      const t = Math.min(1, radius / 11.5);
       const mixed = t < 0.35
         ? coreColor.clone().lerp(midColor, t / 0.35)
         : midColor.clone().lerp(outerColor, (t - 0.35) / 0.65);
@@ -65,15 +123,11 @@ function SpiralGalaxy() {
   const dust = useMemo(() => {
     const count = quality === "low" ? 180 : 380;
     const positions = new Float32Array(count * 3);
-    let seed = 4242;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
+    const rand = makeRand(4242);
     for (let i = 0; i < count; i++) {
       const u = rand() * 2 - 1;
       const theta = rand() * Math.PI * 2;
-      const r = 10 + rand() * 14;
+      const r = 11 + rand() * 14;
       const s = Math.sqrt(1 - u * u);
       positions[i * 3] = r * s * Math.cos(theta);
       positions[i * 3 + 1] = r * u * 0.7;
@@ -86,43 +140,30 @@ function SpiralGalaxy() {
 
   useFrame((_, delta) => {
     if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.04;
+      groupRef.current.rotation.y += delta * 0.025;
     }
   });
 
   return (
     <group ref={groupRef} rotation={[0.14, 0, -0.08]}>
-      {/* Galactic core glow */}
-      <mesh position={[0, -0.25, 0]}>
-        <sphereGeometry args={[0.75, 24, 24]} />
-        <meshBasicMaterial color={colors.primary} transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </mesh>
-      <mesh position={[0, -0.25, 0]}>
-        <sphereGeometry args={[1.65, 24, 24]} />
-        <meshBasicMaterial color={colors.predict} transparent opacity={0.05} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </mesh>
-
-      {/* Spiral arms */}
       <points geometry={spiral}>
         <pointsMaterial
-          size={0.075}
+          size={0.065}
           sizeAttenuation
           vertexColors
           transparent
-          opacity={0.85}
+          opacity={0.55}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
       </points>
-
-      {/* Distant background stars */}
       <points geometry={dust}>
         <pointsMaterial
-          size={0.055}
+          size={0.05}
           sizeAttenuation
           color={colors.fg}
           transparent
-          opacity={0.45}
+          opacity={0.4}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
@@ -131,96 +172,175 @@ function SpiralGalaxy() {
   );
 }
 
-function Stars({ stars, weights }: { stars: Star[]; weights: Record<string, number> }) {
-  const colors = useSceneColors();
-  const refs = useRef<Record<string, THREE.Group | null>>({});
-  const lo = Math.min(...stars.map((s) => s.error));
-  const hi = Math.max(...stars.map((s) => s.error));
+/** Glowing procedural Sun at the center that illuminates all orbiting planets. */
+function Sun() {
+  const sunRef = useRef<THREE.Mesh | null>(null);
+  const texture = useMemo(() => createBodyTexture(["#fef08a", "#f97316", "#ea580c"], 909, 8), []);
 
-  const pos = useMemo(() => {
-    const m: Record<string, THREE.Vector3> = {};
-    stars.forEach((s, i) => {
-      const a = (i / Math.max(1, stars.length)) * Math.PI * 2;
-      const radius = s.chosen ? 2.5 : 3.4;
-      m[s.key] = new THREE.Vector3(Math.cos(a) * radius, Math.sin(i * 1.7) * 0.75, Math.sin(a) * radius);
-    });
-    return m;
-  }, [stars]);
+  useEffect(() => () => { texture?.dispose(); }, [texture]);
 
-  const hub = stars.find((s) => s.key === "stack") ?? stars.find((s) => s.chosen);
-  const hasWeights = Object.values(weights).some((w) => w > 0.005);
-  const bright = (e: number) => (hi === lo ? 1 : 1 - (e - lo) / (hi - lo));
-
-  useFrame(({ clock }) => {
-    for (const s of stars) {
-      const g = refs.current[s.key];
-      if (g && s.chosen) g.scale.setScalar(1 + Math.sin(clock.elapsedTime * 2) * 0.07);
+  useFrame((_, delta) => {
+    if (sunRef.current) {
+      sunRef.current.rotation.y += delta * 0.12;
     }
   });
 
   return (
     <group>
-      {/* Subtle orbital ring */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.1, 0]}>
-        <ringGeometry args={[3.38, 3.42, 96]} />
-        <meshBasicMaterial color={colors.predict} transparent opacity={0.14} side={THREE.DoubleSide} />
+      {/* Real light source radiating from the Sun onto the planets */}
+      <pointLight position={[0, 0, 0]} intensity={24} distance={30} decay={1.2} color="#fff3d6" />
+
+      {/* Sun photosphere */}
+      <mesh ref={sunRef}>
+        <sphereGeometry args={[0.72, 48, 48]} />
+        <meshStandardMaterial
+          map={texture}
+          emissiveMap={texture}
+          emissive="#ff9a2e"
+          emissiveIntensity={1.9}
+          roughness={0.4}
+        />
       </mesh>
 
-      {/* Blend weights (for stacked models) or faint constellation links from the winning star */}
-      {hub &&
-        (hasWeights
-          ? Object.entries(weights)
-              .filter(([k, w]) => w > 0.005 && pos[k] && k !== hub.key)
-              .map(([k, w]) => (
-                <Line key={k} points={[pos[k]!, pos[hub.key]!]} color={colors.predict} lineWidth={1 + w * 10} transparent opacity={0.75} />
-              ))
-          : stars
-              .filter((s) => s.key !== hub.key)
-              .map((s) => (
-                <Line key={s.key} points={[pos[s.key]!, pos[hub.key]!]} color={colors.predict} lineWidth={1} transparent opacity={0.28} />
-              )))}
+      {/* Inner & outer solar corona */}
+      <mesh>
+        <sphereGeometry args={[0.92, 32, 32]} />
+        <meshBasicMaterial color="#fb923c" transparent opacity={0.22} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[1.25, 32, 32]} />
+        <meshBasicMaterial color="#f59e0b" transparent opacity={0.08} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
 
-      {stars.map((s) => {
-        const b = bright(s.error);
-        const r = s.chosen ? 0.44 : 0.2 + b * 0.12;
-        return (
-          <group key={s.key} position={pos[s.key]!}>
-            <group ref={(g) => { refs.current[s.key] = g; }}>
-              {/* Core star */}
-              <mesh>
-                <sphereGeometry args={[r, 32, 32]} />
-                <meshStandardMaterial
-                  color={s.chosen ? colors.ember : colors.fg}
-                  emissive={s.chosen ? colors.primary : colors.predict}
-                  emissiveIntensity={s.chosen ? 1.8 : 0.35 + b * 1.1}
-                />
-              </mesh>
-              {/* Soft outer star corona */}
-              <mesh>
-                <sphereGeometry args={[r * 1.7, 20, 20]} />
-                <meshBasicMaterial
-                  color={s.chosen ? colors.primary : colors.predict}
-                  transparent
-                  opacity={s.chosen ? 0.22 : 0.08 + b * 0.08}
-                  blending={THREE.AdditiveBlending}
-                  depthWrite={false}
-                />
-              </mesh>
-            </group>
-            <Label3D text={s.label} position={[0, r + 0.38, 0]} />
-          </group>
+function SolarSystem({ stars }: { stars: Star[]; weights: Record<string, number> }) {
+  const colors = useSceneColors();
+  const orbitRefs = useRef<Record<string, THREE.Group | null>>({});
+  const spinRefs = useRef<Record<string, THREE.Mesh | null>>({});
+  const lo = Math.min(...stars.map((s) => s.error));
+  const hi = Math.max(...stars.map((s) => s.error));
+  const bright = (e: number) => (hi === lo ? 1 : 1 - (e - lo) / (hi - lo));
+
+  // Best/chosen model sits closest to the Sun or prominently in the inner-mid orbit; others spread outward.
+  const planets = useMemo(() => {
+    const ordered = [...stars].sort((a, b) => (a.chosen === b.chosen ? a.error - b.error : a.chosen ? -1 : 1));
+    return ordered.map((s, i) => {
+      const b = bright(s.error);
+      const orbit = 1.95 + i * 0.95;
+      const radius = s.chosen ? 0.36 : 0.18 + b * 0.11;
+      const speed = 0.26 / (1 + i * 0.35);
+      const phase = i * 1.75;
+      const tilt = ((i % 3) - 1) * 0.08;
+      const palette: [string, string, string] =
+        (s.chosen ? PLANET_PALETTES[0] : PLANET_PALETTES[1 + (i % (PLANET_PALETTES.length - 1))]) ?? DEFAULT_PALETTE;
+      const texture = createBodyTexture(palette, 100 + i * 73, 5 + (i % 4));
+      return { ...s, orbit, radius, speed, phase, tilt, palette, texture };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stars]);
+
+  useEffect(() => {
+    return () => {
+      for (const p of planets) p.texture?.dispose();
+    };
+  }, [planets]);
+
+  useFrame(({ clock }, delta) => {
+    const t = clock.elapsedTime;
+    for (const p of planets) {
+      const g = orbitRefs.current[p.key];
+      if (g) {
+        g.position.set(
+          Math.cos(t * p.speed + p.phase) * p.orbit,
+          Math.sin(t * p.speed + p.phase) * p.orbit * p.tilt,
+          Math.sin(t * p.speed + p.phase) * p.orbit,
         );
-      })}
+      }
+      const mesh = spinRefs.current[p.key];
+      if (mesh) {
+        mesh.rotation.y += delta * (p.chosen ? 0.45 : 0.28);
+      }
+    }
+  });
+
+  return (
+    <group>
+      <Sun />
+
+      {/* Subtle orbital tracks */}
+      {planets.map((p) => (
+        <mesh key={`orbit-${p.key}`} rotation={[Math.PI / 2 + p.tilt * 0.4, 0, 0]}>
+          <ringGeometry args={[p.orbit - 0.012, p.orbit + 0.012, 128]} />
+          <meshBasicMaterial
+            color={p.chosen ? colors.primary : colors.muted}
+            transparent
+            opacity={p.chosen ? 0.28 : 0.14}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      ))}
+
+      {/* Realistic rotating planets */}
+      {planets.map((p) => (
+        <group key={p.key} ref={(g) => { orbitRefs.current[p.key] = g; }}>
+          <mesh
+            ref={(m) => { spinRefs.current[p.key] = m; }}
+            rotation={[0.18, 0, 0.12]}
+          >
+            <sphereGeometry args={[p.radius, 48, 48]} />
+            <meshStandardMaterial
+              map={p.texture}
+              bumpMap={p.texture}
+              bumpScale={0.015}
+              roughness={0.62}
+              metalness={0.08}
+              emissive={p.palette[0]}
+              emissiveIntensity={p.chosen ? 0.22 : 0.08}
+            />
+          </mesh>
+
+          {/* Subtle atmospheric rim glow */}
+          <mesh>
+            <sphereGeometry args={[p.radius * 1.12, 32, 32]} />
+            <meshBasicMaterial
+              color={p.palette[1]}
+              transparent
+              opacity={p.chosen ? 0.18 : 0.09}
+              blending={THREE.AdditiveBlending}
+              side={THREE.BackSide}
+              depthWrite={false}
+            />
+          </mesh>
+
+          {/* Planetary ring on the winning model */}
+          {p.chosen && (
+            <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
+              <ringGeometry args={[p.radius * 1.38, p.radius * 1.88, 64]} />
+              <meshStandardMaterial
+                color={p.palette[2]}
+                transparent
+                opacity={0.48}
+                roughness={0.5}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+          )}
+
+          <Label3D text={p.label} position={[0, p.radius + 0.34, 0]} />
+        </group>
+      ))}
     </group>
   );
 }
 
 export default function Constellation({ stars, weights }: { stars: Star[]; weights: Record<string, number> }) {
   return (
-    <CanvasBase camera={[0, 4.2, 9.2]} bloom>
+    <CanvasBase camera={[0, 4.0, 8.8]} bloom>
       <SpiralGalaxy />
-      <Stars stars={stars} weights={weights} />
-      <OrbitControls autoRotate autoRotateSpeed={0.45} enablePan={false} minDistance={5} maxDistance={15} />
+      <SolarSystem stars={stars} weights={weights} />
+      <OrbitControls enablePan={false} minDistance={4.5} maxDistance={16} />
     </CanvasBase>
   );
 }
