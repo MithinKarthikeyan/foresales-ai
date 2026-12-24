@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-17 06:30 UTC",
+  "generated_at": "2026-12-24 16:24 UTC",
   "method": "Rolling backtest: 3 windows of 14 days. For each window a copy of the model (same settings) is retrained on the days before it, then forecasts the window recursively. Scores are estimates for this model recipe; see saved_model_holdout for the saved file itself.",
   "model": {
     "type": "RandomForestRegressor",
-    "n_estimators": 200,
-    "max_depth": 4,
-    "min_samples_leaf": 3,
+    "n_estimators": 100,
+    "max_depth": 2,
+    "min_samples_leaf": 5,
     "random_state": 42
   },
   "excluded_dates": [
@@ -27,9 +27,9 @@
       "training_rows": 34,
       "scores": {
         "model": {
-          "mae": 41198.66034741547,
-          "rmse": 53780.613171359226,
-          "mape": 5.661891881248682
+          "mae": 42993.93604918688,
+          "rmse": 54999.1058358614,
+          "mape": 5.865833798225504
         },
         "same_weekday_last_week": {
           "mae": 67543.42857142857,
@@ -54,9 +54,9 @@
       "training_rows": 48,
       "scores": {
         "model": {
-          "mae": 101925.43565897025,
-          "rmse": 122445.66037299084,
-          "mape": 12.922064184528178
+          "mae": 49021.424489795914,
+          "rmse": 61618.37684706948,
+          "mape": 6.201313648705191
         },
         "same_weekday_last_week": {
           "mae": 77346.14285714286,
@@ -81,9 +81,9 @@
       "training_rows": 62,
       "scores": {
         "model": {
-          "mae": 170585.27850799184,
-          "rmse": 186380.29127289183,
-          "mape": 28.319627282551714
+          "mae": 144907.23338930315,
+          "rmse": 161676.17758238467,
+          "mape": 24.249135703069065
         },
         "same_weekday_last_week": {
           "mae": 171237.42857142858,
@@ -105,9 +105,9 @@
   ],
   "summary": {
     "model": {
-      "mae": 104569.79150479252,
-      "rmse": 132442.32338673968,
-      "mape": 15.634527782776193
+      "mae": 78974.19797609531,
+      "rmse": 104818.75214811284,
+      "mape": 12.105427716666586
     },
     "same_weekday_last_week": {
       "mae": 105375.66666666667,
@@ -127,8 +127,8 @@
   },
   "interval": {
     "level": 0.8,
-    "lower_ratio": 0.7285279331254585,
-    "upper_ratio": 1.0637364063135617,
+    "lower_ratio": 0.7638446597557336,
+    "upper_ratio": 1.0758412772404438,
     "misses_used": 42,
     "backtest_coverage": 0.8571428571428571,
     "method": "Split-conformal: the 4th and 39th of 42 backtest misses, measured as actual / predicted over every forecast day of the rolling backtest. The forecast is multiplied by these ratios. Same width for every day ahead, because there are too few backtest days to measure each day ahead on its own."
@@ -151,9 +151,9 @@
     },
     "one_step_ahead": {
       "saved_model": {
-        "mae": 72748.27064850909,
-        "rmse": 98104.39077662067,
-        "mape": 12.596426329122643
+        "mae": 70099.66844810592,
+        "rmse": 96115.81093894088,
+        "mape": 12.185302454304857
       },
       "last_value": {
         "mae": 54521.8,
@@ -173,9 +173,9 @@
     },
     "forecast_from_last_training_day": {
       "saved_model": {
-        "mae": 139772.42291863734,
-        "rmse": 163662.78719501392,
-        "mape": 23.469255097385346
+        "mae": 128773.70884121387,
+        "rmse": 150069.34085719482,
+        "mape": 21.608492690708605
       },
       "same_weekday_last_week": {
         "mae": 171866.8,
