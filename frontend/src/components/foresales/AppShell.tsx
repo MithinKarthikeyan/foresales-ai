@@ -609,8 +609,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NorthernLightsCanvas fixed />
         <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
           <header className="sticky top-0 z-30 px-3 pt-4 pb-2 sm:px-5 lg:px-8">
-            <div className="liquid-bar relative mx-auto flex max-w-[1180px] min-w-0 items-center gap-3 overflow-visible rounded-full border border-white/25 bg-[linear-gradient(180deg,rgb(26_30_36/0.68)_0%,rgb(14_17_22/0.76)_100%)] px-3.5 py-1.5 shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.45),inset_0_-1.5px_2px_rgb(255_255_255/0.12),0_20px_44px_-14px_rgb(0_0_0/0.55)] [html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.82)_0%,rgb(245_249_253/0.72)_100%)] [html.light_&]:shadow-[0_18px_42px_-14px_rgb(15_23_42/0.12),0_4px_12px_-2px_rgb(15_23_42/0.05),0_0_0_1px_rgb(15_23_42/0.06),inset_0_2px_1px_0_#FFFFFF,inset_0_-1.5px_2px_0_rgb(255_255_255/0.8)]">
-              <span aria-hidden className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+            <div className="relative mx-auto flex max-w-[1320px] min-w-0 items-center gap-4 overflow-visible px-2 py-2 sm:px-4">
               <Link to="/" className="press shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <div className="hidden min-w-0 flex-1 justify-center lg:flex">
@@ -653,6 +652,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <ThemeToggle className="hidden sm:inline-flex" />
                 <BellMenu className={cn(pill, "w-9 shrink-0 justify-center px-0")} />
                 <UserMenu onShortcuts={openHelp} />
+                <Link
+                  to="/"
+                  className="press ml-1 hidden shrink-0 items-center rounded-full bg-white px-6 py-2.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-emerald-900 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)] ring-1 ring-black/10 transition-transform hover:-translate-y-0.5 md:inline-flex"
+                >
+                  Upload data
+                </Link>
                 <button onClick={() => setMobile(true)} className={cn(pill, "w-9 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
               </div>
             </div>

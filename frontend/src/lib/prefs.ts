@@ -5,10 +5,10 @@ export type Theme = "dark" | "light";
 export type DatasetKey = "amazon" | "favorita";
 export type Prefs = { theme: Theme; fx3d: boolean; motion: boolean; dataset: DatasetKey };
 
-export const DEFAULT_PREFS: Prefs = { theme: "light", fx3d: true, motion: true, dataset: "amazon" };
+export const DEFAULT_PREFS: Prefs = { theme: "dark", fx3d: true, motion: true, dataset: "amazon" };
 const KEY = "foresales.prefs";
-/** Bumped for the Pure White Liquid Glass redesign: light is the default, while an explicit v4 dark preference is respected. */
-export const PREFS_VERSION = 4;
+/** Bumped so dark is the default, while an explicit v5 light preference is respected. */
+export const PREFS_VERSION = 5;
 
 let state: Prefs = DEFAULT_PREFS;
 let loaded = false;
@@ -19,7 +19,7 @@ export function parsePrefs(raw: string | null): Prefs {
   try {
     const v = JSON.parse(raw) as Partial<Prefs> & { v?: number };
     return {
-      theme: v.v === PREFS_VERSION && v.theme === "dark" ? "dark" : "light",
+      theme: v.v === PREFS_VERSION && v.theme === "light" ? "light" : "dark",
       fx3d: typeof v.fx3d === "boolean" ? v.fx3d : DEFAULT_PREFS.fx3d,
       motion: typeof v.motion === "boolean" ? v.motion : DEFAULT_PREFS.motion,
       dataset: v.dataset === "favorita" ? "favorita" : "amazon",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PREFS, parsePrefs, shouldUse3D, type Env } from "@/lib/prefs";
+import { DEFAULT_PREFS, PREFS_VERSION, parsePrefs, shouldUse3D, type Env } from "@/lib/prefs";
 import { PAGE_COMMANDS, matchPages } from "@/lib/commands";
 import { fmtDelta, fmtMoney, fmtNum, movingAverage, pctChange, weekdayPattern } from "@/lib/format";
 import { validateApiBaseUrl } from "@/services/api";
@@ -33,8 +33,8 @@ describe("prefs parsing (3D toggle persistence)", () => {
     expect(parsePrefs("{not json")).toEqual(DEFAULT_PREFS);
   });
   it("reads a saved 3D toggle and ignores unknown values", () => {
-    expect(parsePrefs(JSON.stringify({ fx3d: false, theme: "dark", dataset: "nope" }))).toMatchObject({ fx3d: false, theme: "light", dataset: "amazon" });
-    expect(parsePrefs(JSON.stringify({ v: 4, fx3d: false, theme: "dark", dataset: "nope" }))).toMatchObject({ fx3d: false, theme: "dark", dataset: "amazon" });
+    expect(parsePrefs(JSON.stringify({ fx3d: false, theme: "light", dataset: "nope" }))).toMatchObject({ fx3d: false, theme: "dark", dataset: "amazon" });
+    expect(parsePrefs(JSON.stringify({ v: PREFS_VERSION, fx3d: false, theme: "light", dataset: "nope" }))).toMatchObject({ fx3d: false, theme: "light", dataset: "amazon" });
   });
 });
 
