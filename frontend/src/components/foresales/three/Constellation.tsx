@@ -18,6 +18,30 @@ function makeRand(seedInit: number) {
   };
 }
 
+/** Generate a soft circular radial-glow sprite so stars render as realistic glowing points, not square pixels. */
+function createStarTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const c = size / 2;
+  const g = ctx.createRadialGradient(c, c, 0, c, c, c);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.18, "rgba(255,255,255,0.85)");
+  g.addColorStop(0.45, "rgba(210,240,255,0.28)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /** Generate a procedural equirectangular planet/sun surface texture on an offscreen canvas. */
 function createBodyTexture(palette: [string, string, string], seed: number, bands = 6): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
@@ -76,11 +100,15 @@ const PLANET_PALETTES: [string, string, string][] = [
   ["#334155", "#94a3b8", "#f1f5f9"], // Silver rocky world
 ];
 
-/** Lightweight single-draw-call spiral galaxy + deep-space starfield. */
+/** Lightweight single-draw-call spiral galaxy + realistic multi-layer starfield. */
 function SpiralGalaxy() {
   const colors = useSceneColors();
   const quality = useQuality();
   const groupRef = useRef<THREE.Group | null>(null);
+  const brightMatRef = useRef<THREE.PointsMaterial | null>(null);
+  const starTex = useMemo(() => createStarTexture(), []);
+
+  useEffect(() => () => { starTex?.dispose(); }, [starTex]);
 
   const spiral = useMemo(() => {
     const count = quality === "low" ? 600 : 1400;
@@ -89,7 +117,7 @@ function SpiralGalaxy() {
     const arms = 3;
     const rand = makeRand(1337);
 
-    const coreColor = colors.ember.clone().lerp(new THREE.Color("#ffffff"), 0.45);
+    const coreColor = colors.ember.clone().lerp(new THREE.Color("#fff7ed"), 0.55);
     const midColor = colors.primary.clone();
     const outerColor = colors.predict.clone();
 
@@ -120,27 +148,46 @@ function SpiralGalaxy() {
     return geo;
   }, [colors.ember, colors.primary, colors.predict, quality]);
 
-  const dust = useMemo(() => {
-    const count = quality === "low" ? 180 : 380;
+  const buildStarLayer = (count: number, seed: number, rMin: number, rSpan: number) => {
     const positions = new Float32Array(count * 3);
-    const rand = makeRand(4242);
+    const col = new Float32Array(count * 3);
+    const rand = makeRand(seed);
+    const spectral = [
+      new THREE.Color("#ffffff"),
+      new THREE.Color("#dbeafe"), // blue-white
+      new THREE.Color("#fef3c7"), // warm gold-white
+      new THREE.Color("#bae6fd"), // ice blue
+    ];
     for (let i = 0; i < count; i++) {
       const u = rand() * 2 - 1;
       const theta = rand() * Math.PI * 2;
-      const r = 11 + rand() * 14;
+      const r = rMin + rand() * rSpan;
       const s = Math.sqrt(1 - u * u);
       positions[i * 3] = r * s * Math.cos(theta);
-      positions[i * 3 + 1] = r * u * 0.7;
+      positions[i * 3 + 1] = r * u * 0.72;
       positions[i * 3 + 2] = r * s * Math.sin(theta);
+
+      const c = spectral[Math.floor(rand() * spectral.length)] ?? spectral[0]!;
+      const dim = 0.6 + rand() * 0.4;
+      col[i * 3] = c.r * dim;
+      col[i * 3 + 1] = c.g * dim;
+      col[i * 3 + 2] = c.b * dim;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     return geo;
-  }, [quality]);
+  };
 
-  useFrame((_, delta) => {
+  const dust = useMemo(() => buildStarLayer(quality === "low" ? 220 : 520, 4242, 10, 15), [quality]);
+  const brightStars = useMemo(() => buildStarLayer(quality === "low" ? 45 : 95, 7777, 11, 13), [quality]);
+
+  useFrame(({ clock }, delta) => {
     if (groupRef.current) {
       groupRef.current.rotation.y += delta * 0.025;
+    }
+    if (brightMatRef.current) {
+      brightMatRef.current.opacity = 0.76 + Math.sin(clock.elapsedTime * 1.6) * 0.14;
     }
   });
 
@@ -148,22 +195,40 @@ function SpiralGalaxy() {
     <group ref={groupRef} rotation={[0.14, 0, -0.08]}>
       <points geometry={spiral}>
         <pointsMaterial
-          size={0.065}
+          map={starTex}
+          size={0.14}
           sizeAttenuation
           vertexColors
           transparent
-          opacity={0.55}
+          opacity={0.65}
+          alphaTest={0.01}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
       </points>
       <points geometry={dust}>
         <pointsMaterial
-          size={0.05}
+          map={starTex}
+          size={0.11}
           sizeAttenuation
-          color={colors.fg}
+          vertexColors
           transparent
-          opacity={0.4}
+          opacity={0.68}
+          alphaTest={0.01}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </points>
+      <points geometry={brightStars}>
+        <pointsMaterial
+          ref={brightMatRef}
+          map={starTex}
+          size={0.28}
+          sizeAttenuation
+          vertexColors
+          transparent
+          opacity={0.85}
+          alphaTest={0.01}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
