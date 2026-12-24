@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Wordmark } from "./Logo";
 import { useHealth } from "@/hooks/use-foresales";
 import { useDatasets } from "@/hooks/use-workspace";
@@ -439,15 +440,18 @@ function DatasetPill({ className }: { className?: string }) {
   const prefs = usePrefs();
   const qc = useQueryClient();
   return (
-    <label className={cn(pill, "relative cursor-pointer pr-8 focus-within:ring-2 focus-within:ring-ring", className)}>
-      <span className="sr-only">Dataset</span>
-      <select value={prefs.dataset} onChange={(e) => { setPrefs({ dataset: e.target.value as DatasetKey }); void qc.invalidateQueries(); }}
-        className="no-native-arrow cursor-pointer bg-transparent pr-1 text-[13px] font-medium text-foreground outline-none [&>option]:text-black">
-        <option value="amazon">Amazon</option>
-        <option value="favorita">Favorita</option>
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-    </label>
+    <Select value={prefs.dataset} onValueChange={(v) => { setPrefs({ dataset: v as DatasetKey }); void qc.invalidateQueries(); }}>
+      <SelectTrigger
+        aria-label="Dataset"
+        className={cn(pill, "w-auto gap-2 border-[var(--glass-border)] px-3.5 text-[13px] font-medium text-foreground shadow-none focus:ring-2 focus:ring-ring [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:text-muted-foreground [&>svg]:opacity-100", className)}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end">
+        <SelectItem value="amazon">Amazon</SelectItem>
+        <SelectItem value="favorita">Favorita</SelectItem>
+      </SelectContent>
+    </Select>
   );
 }
 

@@ -4,6 +4,7 @@ import { LayoutGroup, motion } from "motion/react";
 import { PILL_SPRING, useMotionOk } from "./motion";
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Inbox, RefreshCw, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ApiError } from "@/services/api";
 import { fmtDelta } from "@/lib/format";
 import { LedNumber } from "./Led";
@@ -79,13 +80,24 @@ export function FilterChip({ active, onClick, label, count, tone = "fire", disab
 /** Rounded select that matches the chips. */
 export function PillSelect<T extends string>({ value, onChange, options, label, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string; className?: string }) {
   return (
-    <label className={cn("press glass-pill relative inline-flex h-10 items-center rounded-full pl-4 pr-9 text-[13.5px] font-medium hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)] focus-within:ring-2 focus-within:ring-[var(--ring)]", className)}>
-      <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="cursor-pointer appearance-none bg-transparent outline-none [&>option]:bg-background [&>option]:text-foreground">
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-    </label>
+    <Select value={value} onValueChange={(v) => onChange(v as T)}>
+      <SelectTrigger
+        aria-label={label}
+        className={cn(
+          "press glass-pill h-10 w-auto gap-2.5 rounded-full border-[var(--glass-border)] px-4 text-[13.5px] font-medium text-foreground shadow-none hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)] focus:ring-2 focus:ring-[var(--ring)] [&>svg]:h-3.5 [&>svg]:w-3.5 [&>svg]:text-muted-foreground [&>svg]:opacity-100",
+          className,
+        )}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="start">
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
