@@ -87,6 +87,8 @@ function useMe() {
 
 const pill = "press inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/[0.06] px-3 text-[13px] text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[transform,background-color,border-color,color] duration-150 hover:border-white/35 hover:bg-white/[0.12] [html.light_&]:border-white/95 [html.light_&]:bg-white/75 [html.light_&]:shadow-[inset_0_1.5px_0_#FFFFFF,0_0_0_1px_rgb(15_23_42/0.06),0_3px_10px_rgb(15_23_42/0.06)] [html.light_&]:hover:bg-white/95";
 const countBadge = "num rounded-full px-1.5 py-px font-mono text-[11px] font-medium";
+/** Inactive nav link: light grey (#D1D5DB) on the dark panel, white on hover. Light theme uses slate for 4.5:1+ on the white panel. */
+const INACTIVE_LINK = "text-[#D1D5DB] hover:text-white [html.light_&]:text-slate-600 [html.light_&]:hover:text-slate-900";
 
 function DraggableNav({ path, motionOk, renderItems }: {
   path: string;
@@ -96,6 +98,7 @@ function DraggableNav({ path, motionOk, renderItems }: {
   const ref = useRef<HTMLElement>(null);
   const navigate = useNavigate();
   const [bubbleReady, setBubbleReady] = useState(false);
+  const [hasActive, setHasActive] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [hoverTarget, setHoverTarget] = useState<string | null>(null);
 
@@ -126,6 +129,7 @@ function DraggableNav({ path, motionOk, renderItems }: {
     const el = ref.current;
     if (!el || drag.current.active) return;
     const activeEl = el.querySelector<HTMLElement>('[aria-current="page"], [data-nav-active="true"]');
+    setHasActive(!!activeEl);
     if (!activeEl || activeEl.offsetWidth === 0) return;
 
     const targetLeft = activeEl.offsetLeft;
@@ -308,16 +312,14 @@ function DraggableNav({ path, motionOk, renderItems }: {
         dragging ? "cursor-grabbing" : "cursor-grab",
       )}
     >
-      {bubbleReady && (
+      {bubbleReady && hasActive && (
         <motion.span
           aria-hidden
           className={cn(
-            "liquid-lens pointer-events-none absolute top-0.5 bottom-0.5 left-0 z-0 overflow-hidden rounded-full border transition-shadow duration-200",
-            "border-white/35 bg-[linear-gradient(180deg,rgb(255_255_255/0.20)_0%,rgb(255_255_255/0.08)_100%)]",
-            "[html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.96)_0%,rgb(241_245_249/0.86)_100%)]",
+            "pointer-events-none absolute top-0.5 bottom-0.5 left-0 z-0 overflow-hidden rounded-full border border-emerald-400/40 bg-emerald-700 transition-shadow duration-200",
             dragging
-              ? "shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.65),0_6px_20px_-4px_rgb(0_0_0/0.45)]"
-              : "shadow-[inset_0_1.5px_1.5px_rgb(255_255_255/0.52),0_3px_12px_-3px_rgb(0_0_0/0.35)] [html.light_&]:shadow-[inset_0_2px_1.5px_#FFFFFF,0_0_0_1px_rgb(15_23_42/0.07),0_5px_14px_-3px_rgb(15_23_42/0.12)]",
+              ? "shadow-[0_6px_18px_-4px_rgb(4_120_87/0.7)]"
+              : "shadow-[0_3px_10px_-3px_rgb(4_120_87/0.55)]",
           )}
           style={{
             x,
@@ -328,14 +330,6 @@ function DraggableNav({ path, motionOk, renderItems }: {
             transformOrigin: "center center",
           }}
         >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-2 top-0.5 h-[44%] rounded-full bg-gradient-to-b from-white/50 to-transparent"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-3 bottom-0.5 h-[22%] rounded-full bg-gradient-to-t from-white/25 to-transparent"
-          />
         </motion.span>
       )}
       {renderItems({ bubbleReady, hoverTarget })}
@@ -361,13 +355,13 @@ function Tab({ item, path, badge, bubbleReady, hovered }: {
       data-nav-to={item.to}
       className={cn(
         "press relative z-10 inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
-        lit ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-        active && !bubbleReady && "bg-white/15 [html.light_&]:bg-white",
+        lit ? "text-white" : INACTIVE_LINK,
+        active && !bubbleReady && "bg-emerald-700",
         active && "cursor-grab active:cursor-grabbing",
       )}
     >
       {item.label}
-      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", lit ? "bg-emerald-500/15 text-emerald-800 dark:bg-white/25 dark:text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
+      {badge != null && badge !== "" && <span className={cn(countBadge, "hidden xl:inline-block", lit ? "bg-white/25 text-white" : "bg-white/10 text-[#D1D5DB] [html.light_&]:bg-slate-900/10 [html.light_&]:text-slate-700")}>{badge}</span>}
     </Link>
   );
 }
@@ -391,12 +385,12 @@ function MenuTab({ label, groups, path, badge, bubbleReady, hovered }: {
         data-nav-active={active ? "true" : undefined}
         className={cn(
           "press relative z-10 inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring xl:gap-1.5 xl:px-3.5 xl:text-[13.5px]",
-          lit ? "text-foreground" : "text-muted-foreground hover:text-foreground data-[state=open]:text-foreground",
-          active && !bubbleReady && "bg-white/15 [html.light_&]:bg-white",
+          lit ? "text-white" : cn(INACTIVE_LINK, "data-[state=open]:text-white"),
+          active && !bubbleReady && "bg-emerald-700",
         )}
       >
         {current ? current.label : label}
-        {badge != null && badge > 0 && <span className={cn(countBadge, lit ? "bg-emerald-500/15 text-emerald-800 dark:bg-white/25 dark:text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
+        {badge != null && badge > 0 && <span className={cn(countBadge, lit ? "bg-white/25 text-white" : "bg-white/10 text-[#D1D5DB] [html.light_&]:bg-slate-900/10 [html.light_&]:text-slate-700")}>{badge}</span>}
         <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={12} className="glass-popover max-h-[70vh] w-[328px] overflow-y-auto rounded-[22px] p-1.5">
@@ -609,7 +603,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NorthernLightsCanvas fixed />
         <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
           <header className="sticky top-0 z-30 px-3 pt-4 pb-2 sm:px-5 lg:px-8">
-            <div className="relative mx-auto flex max-w-[1320px] min-w-0 items-center gap-4 overflow-visible px-2 py-2 sm:px-4">
+            <div className="relative mx-auto flex max-w-[1320px] min-w-0 items-center gap-3 overflow-visible rounded-2xl border border-white/15 bg-[#0B100D]/85 px-3.5 py-2 shadow-[0_14px_36px_-14px_rgb(0_0_0/0.65)] backdrop-blur-xl [html.light_&]:border-slate-900/10 [html.light_&]:bg-white/85 [html.light_&]:shadow-[0_14px_36px_-14px_rgb(15_23_42/0.18)]">
               <Link to="/" className="press shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
               <div className="hidden min-w-0 flex-1 justify-center lg:flex">
@@ -618,7 +612,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   motionOk={motionOk}
                   renderItems={({ bubbleReady, hoverTarget }) => (
                     <>
-                      {TABS.map((t) => (
+                      {TABS.filter((t) => t.to !== "/").map((t) => (
                         <Tab
                           key={t.to}
                           item={t}
@@ -654,9 +648,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <UserMenu onShortcuts={openHelp} />
                 <Link
                   to="/"
-                  className="press ml-1 hidden shrink-0 items-center rounded-full bg-white px-6 py-2.5 text-[13px] font-extrabold uppercase tracking-[0.08em] text-emerald-900 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)] ring-1 ring-black/10 transition-transform hover:-translate-y-0.5 md:inline-flex"
+                  aria-current={path === "/" ? "page" : undefined}
+                  className={cn(
+                    "press ml-1 hidden shrink-0 items-center rounded-full px-5 py-2 text-[13px] font-bold uppercase tracking-[0.08em] ring-1 transition-[transform,background-color] hover:-translate-y-0.5 md:inline-flex",
+                    path === "/"
+                      ? "bg-emerald-700 text-white ring-emerald-400/50"
+                      : "bg-white text-emerald-900 ring-black/10 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)] hover:bg-emerald-50",
+                  )}
                 >
-                  Upload data
+                  Upload Data
                 </Link>
                 <button onClick={() => setMobile(true)} className={cn(pill, "w-9 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
               </div>

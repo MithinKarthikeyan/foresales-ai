@@ -69,7 +69,9 @@ describe("Top navbar tab navigation", () => {
 
     for (const t of targets) {
       const nav = screen.getByRole("navigation", { name: "Main" });
-      const link = within(nav).getByRole("link", { name: new RegExp(`^${t.label}`) });
+      const link = t.label === "Upload"
+        ? screen.getByRole("link", { name: "Upload Data" })
+        : within(nav).getByRole("link", { name: new RegExp(`^${t.label}`) });
       fireEvent.click(link);
       await waitFor(
         () => {

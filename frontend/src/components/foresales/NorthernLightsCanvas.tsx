@@ -133,6 +133,8 @@ void main() {
 
   float vig = smoothstep(1.28, 0.28, length(p * vec2(0.88, 1.04)));
   darkCol *= mix(0.48, 1.04, vig);
+  // Keep the glow calm behind the navbar: fade the top band, let the colour live lower on the page
+  darkCol *= mix(1.0, 0.38, smoothstep(0.66, 0.97, uv.y));
 
   // Luminous Porcelain-White Silk Light Theme (inspired by flowing pearlescent silk in white light)
   vec3 porcelainTop = vec3(0.992, 0.996, 1.000);
