@@ -251,36 +251,37 @@ def build_data_context():
     return "\n".join(lines)
 
 
-def generate_answer(question: str) -> str:
-    """Answer an open question with Gemini, grounded in the sales data."""
-    if not GOOGLE_API_KEY:
-        raise RuntimeError("GOOGLE_API_KEY is not configured.")
+GEMINI_TOOLS = [
+    {
+        "name": "sales_summary",
+        "description": "Get overall total sales, total orders, average daily sales, best/worst day, and date range.",
+        "parameters": {"type": "OBJECT", "properties": {}},
+    },
+    {
+        "name": "category_breakdown",
+        "description": "Get revenue, percentage share, rank, orders, and units sold for every product category.",
+        "parameters": {"type": "OBJECT", "properties": {}},
+    },
+    {
+        "name": "forecast_sales",
+        "description": "Forecast daily sales for the next 1 to 30 days.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "days": {
+                    "type": "INTEGER",
+                    "description": "Number of days to forecast (1 to 30).",
+                }
+            },
+            "required": ["days"],
+        },
+    },
+]
 
-    payload = {
-        "systemInstruction": {
-            "parts": [{
-                "text": (
-                    "You are the ForeSales AI assistant for an online clothing store. "
-                    "Answer using only the sales data below. Never invent figures. "
-                    "If the data cannot answer the question, say so. "
-                    "Be concise: a one-sentence answer, then short bullet points if useful.\n\n"
-                    f"SALES DATA\n{build_data_context()}"
-                )
-            }]
-        },
-        "contents": [
-            {
-                "role": "user",
-                "parts": [{"text": question}],
-            }
-        ],
-        "generationConfig": {
-            "maxOutputTokens": MAX_NEW_TOKENS,
-            "temperature": 0,
-        },
-    }
+
+def _call_gemini(payload: dict) -> dict:
+    """Call Gemini with model fallback on HTTP 404."""
     models = [GOOGLE_MODEL] + [m for m in GOOGLE_FALLBACK_MODELS if m != GOOGLE_MODEL]
-    result = None
 
     for i, model in enumerate(models):
         request = Request(
@@ -294,8 +295,7 @@ def generate_answer(question: str) -> str:
         )
         try:
             with urlopen(request, timeout=60) as response:
-                result = json.loads(response.read().decode("utf-8"))
-            break
+                return json.loads(response.read().decode("utf-8"))
         except HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
             # A 404 means the model is gone: try the next one.
@@ -305,10 +305,81 @@ def generate_answer(question: str) -> str:
         except URLError as exc:
             raise RuntimeError(f"Could not connect to Google Gemini API: {exc.reason}") from exc
 
+    raise RuntimeError("No Gemini model was available.")
+
+
+def _execute_tool_call(call: dict) -> dict:
+    """Run one approved read-only analytics tool requested by Gemini."""
+    name = call.get("name", "")
+    args = call.get("args") or {}
+    if not isinstance(args, dict):
+        args = {}
+    if name == "forecast_sales" and "days" in args:
+        try:
+            args = {**args, "days": int(args["days"])}
+        except (TypeError, ValueError):
+            pass
     try:
-        return result["candidates"][0]["content"]["parts"][0]["text"].strip()
-    except (KeyError, IndexError, TypeError, AttributeError) as exc:
-        raise RuntimeError("Google Gemini API returned an unexpected response.") from exc
+        return {"result": run_tool(name, **args)}
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+def generate_answer(question: str) -> str:
+    """Answer an open question with Gemini, grounded in tools and sales data."""
+    if not GOOGLE_API_KEY:
+        raise RuntimeError("GOOGLE_API_KEY is not configured.")
+
+    contents = [{"role": "user", "parts": [{"text": question}]}]
+    base_payload = {
+        "systemInstruction": {
+            "parts": [{
+                "text": (
+                    "You are the ForeSales AI assistant for an online clothing store. "
+                    "Answer using only the sales data below or the analytics tools. Never invent figures. "
+                    "If the data cannot answer the question, say so. "
+                    "Be concise: a one-sentence answer, then short bullet points if useful.\n\n"
+                    f"SALES DATA\n{build_data_context()}"
+                )
+            }]
+        },
+        "tools": [{"functionDeclarations": GEMINI_TOOLS}],
+        "generationConfig": {
+            "maxOutputTokens": MAX_NEW_TOKENS,
+            "temperature": 0,
+        },
+    }
+
+    for _ in range(3):
+        result = _call_gemini({**base_payload, "contents": contents})
+        try:
+            content = result["candidates"][0]["content"]
+            parts = content["parts"]
+        except (KeyError, IndexError, TypeError, AttributeError) as exc:
+            raise RuntimeError("Google Gemini API returned an unexpected response.") from exc
+
+        tool_calls = [p["functionCall"] for p in parts if isinstance(p, dict) and "functionCall" in p]
+        if not tool_calls:
+            texts = [p["text"].strip() for p in parts if isinstance(p, dict) and p.get("text")]
+            if texts:
+                return "\n".join(texts)
+            raise RuntimeError("Google Gemini API returned an unexpected response.")
+
+        contents.append({"role": "model", "parts": parts})
+        contents.append({
+            "role": "user",
+            "parts": [
+                {
+                    "functionResponse": {
+                        "name": call.get("name", ""),
+                        "response": _execute_tool_call(call),
+                    }
+                }
+                for call in tool_calls
+            ],
+        })
+
+    raise RuntimeError("Google Gemini API exceeded maximum tool call rounds.")
 
 
 # ------------------------------------------------------------ answers

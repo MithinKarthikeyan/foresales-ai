@@ -63,6 +63,41 @@ class FallbackModelTests(unittest.TestCase):
         self.assertIn("new-model", calls[1])
 
 
+class ToolCallingTests(unittest.TestCase):
+    def test_gemini_function_call_executes_tool_and_returns_answer(self):
+        payloads = []
+        responses = [
+            b'{"candidates":[{"content":{"parts":[{"functionCall":{"name":"forecast_sales","args":{"days":5}}}]}}]}',
+            b'{"candidates":[{"content":{"parts":[{"text":"Next 5 days total is 100."}]}}]}',
+        ]
+
+        class Resp:
+            def __init__(self, body): self.body = body
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return self.body
+
+        def fake_urlopen(request, timeout=0):
+            payloads.append(json.loads(request.data.decode("utf-8")))
+            return Resp(responses[len(payloads) - 1])
+
+        import json
+        with patch.object(ai_agent, "GOOGLE_API_KEY", "k"), \
+             patch.object(ai_agent, "build_data_context", return_value=""), \
+             patch.object(ai_agent, "run_tool", return_value={"total_predicted_sales": 100}) as mock_tool, \
+             patch.object(ai_agent, "urlopen", fake_urlopen):
+            answer = ai_agent.generate_answer("Compare categories with 5-day forecast")
+
+        self.assertEqual(answer, "Next 5 days total is 100.")
+        mock_tool.assert_called_once_with("forecast_sales", days=5)
+        self.assertEqual(len(payloads), 2)
+        self.assertIn("functionResponse", payloads[1]["contents"][-1]["parts"][0])
+
+    def test_unknown_tool_call_returns_error_payload_safely(self):
+        out = ai_agent._execute_tool_call({"name": "drop_table", "args": {}})
+        self.assertIn("error", out)
+
+
 class ForecastEdgeCaseTests(unittest.TestCase):
     def test_days_limits_are_enforced_by_the_route(self):
         from fastapi.testclient import TestClient
