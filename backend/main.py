@@ -17,6 +17,21 @@ import sales_data
 
 log = logging.getLogger("foresales")
 
+
+def _init_sentry() -> None:
+    """Enable Sentry error monitoring when SENTRY_DSN is set."""
+    dsn = os.getenv("SENTRY_DSN", "").strip()
+    if not dsn:
+        return
+    try:
+        import sentry_sdk
+        sentry_sdk.init(dsn=dsn, traces_sample_rate=0.1)
+    except ImportError:
+        log.warning("SENTRY_DSN is set, but sentry-sdk is not installed.")
+
+
+_init_sentry()
+
 # Extra allowed origins (e.g. a deployed frontend), comma-separated.
 CORS_ORIGINS = [
     "http://localhost:8080",
