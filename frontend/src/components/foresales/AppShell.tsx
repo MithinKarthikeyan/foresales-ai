@@ -34,6 +34,8 @@ export const TABS: Item[] = [
   { to: "/orders", label: "Orders", icon: ShoppingBag, key: "r" },
   { to: "/products", label: "Products", icon: Package, key: "p" },
   { to: "/regions", label: "Regions", icon: Map, key: "g" },
+  { to: "/analyst", label: "AI Analyst", icon: MessageSquareText, key: "n" },
+  { to: "/insights", label: "Insights", icon: Sparkles, key: "i" },
 ];
 /** Sample/demo pages shown ONLY inside the expanded More menu. */
 export const DEMO_ITEMS: Item[] = [
@@ -58,11 +60,9 @@ const DEMO_ROUTES = new Set([
   "/explorer",
   "/reports",
 ]);
-/** Pages that work on a file you uploaded (sub-pages inside More; Upload & Dashboard are main tabs). */
+/** Pages that work on a file you uploaded (sub-pages inside More; main tabs are in TABS). */
 export const YOUR_DATA: Item[] = [
   { to: "/dataset", label: "Dataset & quality", icon: Table2, hint: "Preview, column mapping, quality" },
-  { to: "/insights", label: "AI insights", icon: Sparkles, hint: "Written from your statistics" },
-  { to: "/analyst", label: "AI analyst", icon: MessageSquareText, hint: "Ask questions about your file" },
   { to: "/predict", label: "Forecast & ML", icon: BrainCircuit, hint: "Forecast, anomalies, segments" },
   { to: "/report", label: "Dataset report", icon: FileText, hint: "PDF or Excel of your file" },
 ];
