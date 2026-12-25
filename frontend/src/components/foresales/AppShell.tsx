@@ -34,8 +34,7 @@ export const TABS: Item[] = [
   { to: "/orders", label: "Orders", icon: ShoppingBag, key: "r" },
   { to: "/products", label: "Breakdown", icon: Package, key: "p" },
   { to: "/predict", label: "Forecast", icon: BrainCircuit, key: "f" },
-  { to: "/analyst", label: "AI Analyst", icon: MessageSquareText, key: "n" },
-  { to: "/insights", label: "Insights", icon: Sparkles, key: "i" },
+  { to: "/analyst", label: "AI", icon: Sparkles, key: "n" },
 ];
 /** Sample/demo pages shown ONLY inside the expanded More menu. */
 export const DEMO_ITEMS: Item[] = [

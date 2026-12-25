@@ -1,23 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { AlertTriangle, ArrowRight, BrainCircuit, FileDown, MapPin, Package, Sparkles } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AlertTriangle, ArrowRight, BrainCircuit, FileDown, FileSpreadsheet, MapPin, Package, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatedMeter, Reveal } from "@/components/foresales/motion";
+import { PieWithLegend } from "@/components/foresales/charts";
 import { PageHeader, Loading, ErrorState, Glass, GhostButton, StatusPill } from "@/components/foresales/ui";
 import { Badge, DatasetGuard, FilterBar, KpiTile, SpecChart } from "@/components/foresales/workspace";
-import { useAnomalies, useCharts, useDataset, useDatasetRegions, useFilterOptions, useKpis, useProducts } from "@/hooks/use-workspace";
+import { useAnomalies, useCharts, useDataset, useDatasetRegions, useFilterOptions, useInsights, useKpis, useProducts } from "@/hooks/use-workspace";
 import { ws, type Filters } from "@/services/workspace";
 import { fmtNum, shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — ForeSales" }, { name: "description", content: "KPIs and interactive charts built from your uploaded sales data." }] }),
+  head: () => ({ meta: [{ title: "Dashboard — ForeSales" }, { name: "description", content: "KPIs, pie charts and trends built from your uploaded sales data." }] }),
   component: () => <DatasetGuard>{(id) => <Dashboard id={id} />}</DatasetGuard>,
 });
 
 function Dashboard({ id }: { id: string }) {
   const [filters, setFilters] = useState<Filters>({});
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<"pdf" | "xlsx" | null>(null);
   const meta = useDataset();
   const opts = useFilterOptions(id);
   const kpis = useKpis(id, filters);
@@ -25,19 +26,38 @@ function Dashboard({ id }: { id: string }) {
   const products = useProducts(id);
   const regions = useDatasetRegions(id);
   const anomalies = useAnomalies(id);
+  const quickInsights = useInsights(id, false);
   const shown = charts.data?.charts.filter((c) => c.available) ?? [];
   const hidden = charts.data?.charts.filter((c) => !c.available) ?? [];
   const anomalyList = anomalies.data?.available ? (anomalies.data.anomalies ?? []) : [];
 
-  const exportPdf = async () => {
-    setExporting(true);
+  const summaryLines = useMemo(() => (quickInsights.data?.insights ?? []).slice(0, 2), [quickInsights.data]);
+
+  const pieBlock = useMemo(() => {
+    if (regions.data?.available && regions.data.rows.length > 0) {
+      const top = regions.data.rows.slice(0, 5).map((r) => ({ label: r.region, value: r.revenue }));
+      const rest = regions.data.rows.slice(5).reduce((s, r) => s + r.revenue, 0);
+      if (rest > 0) top.push({ label: "Other regions", value: rest });
+      return { title: "Where sales come from (by region)", subtitle: "Percentage of total revenue from each location.", data: top };
+    }
+    if (products.data?.available && products.data.products.length > 0) {
+      const top = products.data.products.slice(0, 5).map((p) => ({ label: p.product, value: p.revenue }));
+      const rest = products.data.products.slice(5).reduce((s, p) => s + p.revenue, 0);
+      if (rest > 0) top.push({ label: "Other products", value: rest });
+      return { title: "Where sales come from (by product)", subtitle: "Percentage of total revenue from your top items.", data: top };
+    }
+    return null;
+  }, [regions.data, products.data]);
+
+  const exportFile = async (ext: "pdf" | "xlsx") => {
+    setExporting(ext);
     try {
-      await ws.downloadReport(id, "pdf", false);
-      toast.success("Downloaded PDF report");
+      await ws.downloadReport(id, ext, false);
+      toast.success(`Downloaded ${ext.toUpperCase()} report`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not download PDF");
+      toast.error(e instanceof Error ? e.message : `Could not download ${ext.toUpperCase()}`);
     } finally {
-      setExporting(false);
+      setExporting(null);
     }
   };
 
@@ -50,21 +70,40 @@ function Dashboard({ id }: { id: string }) {
             : "WORKSPACE · LIVE ANALYTICS"
         }
         title="Sales dashboard"
-        subtitle="Executive overview, trends and top drivers computed directly from your uploaded file."
+        subtitle="Clear overview of your revenue, trends and top drivers — calculated directly from your file."
       >
         <div className="flex flex-wrap items-center gap-2">
           {kpis.data && <StatusPill tone="ok" dot>{kpis.data.rows.toLocaleString()} rows</StatusPill>}
           <Link to="/predict" className="press glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-foreground hover:border-[var(--glass-border-strong)]">
             <BrainCircuit className="h-3.5 w-3.5 text-ember" aria-hidden /> Forecast
           </Link>
-          <Link to="/insights" className="press glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-foreground hover:border-[var(--glass-border-strong)]">
-            <Sparkles className="h-3.5 w-3.5 text-ember" aria-hidden /> Insights
+          <Link to="/analyst" className="press glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-foreground hover:border-[var(--glass-border-strong)]">
+            <Sparkles className="h-3.5 w-3.5 text-ember" aria-hidden /> Ask AI
           </Link>
-          <GhostButton onClick={() => void exportPdf()} disabled={exporting} className="h-9 px-3.5 text-[13px]">
-            <FileDown className="h-3.5 w-3.5" aria-hidden /> {exporting ? "Exporting…" : "PDF"}
+          <GhostButton onClick={() => void exportFile("pdf")} disabled={exporting !== null} className="h-9 px-3.5 text-[13px]">
+            <FileDown className="h-3.5 w-3.5" aria-hidden /> {exporting === "pdf" ? "Exporting…" : "PDF"}
+          </GhostButton>
+          <GhostButton onClick={() => void exportFile("xlsx")} disabled={exporting !== null} className="h-9 px-3.5 text-[13px]">
+            <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden /> {exporting === "xlsx" ? "Exporting…" : "Excel"}
           </GhostButton>
         </div>
       </PageHeader>
+
+      {summaryLines.length > 0 && (
+        <Glass className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-ember" aria-hidden />
+            <div className="space-y-0.5">
+              {summaryLines.map((s, i) => (
+                <p key={i} className={i === 0 ? "font-medium text-foreground" : "text-xs text-muted-foreground"}>{s.text}</p>
+              ))}
+            </div>
+          </div>
+          <Link to="/insights" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-ember hover:underline">
+            Read all insights <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </Glass>
+      )}
 
       {anomalyList.length > 0 && (
         <Glass className="mb-4 flex flex-wrap items-center justify-between gap-3 border-warn-ink/25 bg-warn-soft/50 px-4 py-3 text-sm">
@@ -77,8 +116,8 @@ function Dashboard({ id }: { id: string }) {
               </span>
             </div>
           </div>
-          <Link to="/predict" className="inline-flex items-center gap-1 text-xs font-semibold text-ember hover:underline">
-            Inspect anomalies <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <Link to="/products" search={{ tab: "anomalies" }} className="inline-flex items-center gap-1 text-xs font-semibold text-ember hover:underline">
+            View unusual days <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </Glass>
       )}
@@ -117,6 +156,20 @@ function Dashboard({ id }: { id: string }) {
               <SpecChart spec={c} height={i === 0 ? 310 : 265} />
             </Reveal>
           ))}
+        {pieBlock && (
+          <Reveal i={6} className="min-w-0 lg:col-span-2">
+            <Glass className="p-5">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em]">{pieBlock.title}</h2>
+                <Link to="/products" className="inline-flex items-center gap-1 text-xs font-medium text-ember hover:underline">
+                  Full breakdown <ArrowRight className="h-3 w-3" aria-hidden />
+                </Link>
+              </div>
+              <p className="mb-4 text-xs text-muted-foreground">{pieBlock.subtitle}</p>
+              <PieWithLegend data={pieBlock.data} height={210} />
+            </Glass>
+          </Reveal>
+        )}
       </div>
 
       {hidden.length > 0 && (
@@ -135,7 +188,7 @@ function Dashboard({ id }: { id: string }) {
                   <Package className="h-4 w-4 text-ember" aria-hidden />
                   <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em]">Top products</h2>
                 </div>
-                <Link to="/products" className="inline-flex items-center gap-1 text-xs font-medium text-ember hover:underline">
+                <Link to="/products" search={{ tab: "products" }} className="inline-flex items-center gap-1 text-xs font-medium text-ember hover:underline">
                   Full breakdown <ArrowRight className="h-3 w-3" aria-hidden />
                 </Link>
               </div>

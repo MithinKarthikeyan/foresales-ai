@@ -127,3 +127,29 @@ export function Donut({ data, height = 240 }: { data: Point[]; height?: number }
     </div>
   );
 }
+
+/** Plain-English Pie/Donut chart paired with a readable colored legend (label, amount, %). */
+export function PieWithLegend({ data, height = 220 }: { data: Point[]; height?: number }) {
+  const total = data.reduce((s, d) => s + d.value, 0) || 1;
+  return (
+    <div className="grid items-center gap-4 sm:grid-cols-[190px_1fr]">
+      <Donut data={data} height={height} />
+      <ul className="space-y-2 text-xs">
+        {data.map((d, i) => {
+          const pct = (d.value / total) * 100;
+          return (
+            <li key={d.label} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-accent/50">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: PALETTE[i % PALETTE.length] }} aria-hidden />
+                <span className="truncate font-medium text-foreground" title={d.label}>{d.label}</span>
+              </div>
+              <span className="num shrink-0 font-mono text-muted-foreground">
+                {fmtNum(d.value, true)} <span className="text-foreground/90">({pct.toFixed(1)}%)</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

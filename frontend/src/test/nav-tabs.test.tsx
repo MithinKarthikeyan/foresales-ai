@@ -62,8 +62,7 @@ describe("Top navbar tab navigation", () => {
     const targets = [
       { label: "Breakdown", path: "/products", heading: null },
       { label: "Forecast", path: "/predict", heading: null },
-      { label: "AI Analyst", path: "/analyst", heading: null },
-      { label: "Insights", path: "/insights", heading: null },
+      { label: "AI", path: "/analyst", heading: null },
       { label: "Upload", path: "/", heading: "Upload your sales data and get instant insights" },
       { label: "Dashboard", path: "/dashboard", heading: null },
       { label: "Orders", path: "/orders", heading: null },
