@@ -83,8 +83,13 @@ export function UploadLanding() {
           <ShieldCheck className="h-3.5 w-3.5 text-ember" aria-hidden />
           Private to this browser session · CSV, XLSX &amp; XLS
         </div>
-        <h1 className="font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.036em] text-[var(--hero-text)] sm:text-[52px] md:text-[60px]">
-          Upload your sales data and get instant insights
+        <h1 className="font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.036em] sm:text-[52px] md:text-[60px]">
+          <span
+            className="gradient-glow-text"
+            data-text="Upload your sales data and get instant insights"
+          >
+            Upload your sales data and get instant insights
+          </span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-[var(--hero-muted)]">
           Drop in a spreadsheet to map columns, audit data quality, explore your dashboard and forecast upcoming demand.

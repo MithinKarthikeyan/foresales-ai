@@ -740,3 +740,57 @@ html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation:
 .tile-saree { background: linear-gradient(140deg, #FB7185 0%, #E11D48 55%, #9F1239 100%); }
 .tile-dupatta { background: linear-gradient(140deg, #A3E635 0%, #65A30D 55%, #3F6212 100%); }
 .tile-other { background: linear-gradient(140deg, #94A3B8 0%, #64748B 55%, #334155 100%); }
+
+/* ---- Animated white/silver hero text with soft emerald/cyan glow ---- */
+@keyframes gradient-text-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gradient-glow-text {
+  position: relative;
+  display: inline-block;
+  background-image: linear-gradient(90deg, #ffffff, #e2e8f0, #d1fae5, #cffafe, #ffffff);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-text-shift 8s ease-in-out infinite;
+}
+
+.gradient-glow-text::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(90deg, #10b981, #22d3ee, #6ee7b7, #38bdf8, #10b981);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: blur(16px);
+  opacity: 0.48;
+  animation: inherit;
+  pointer-events: none;
+}
+
+html.light .gradient-glow-text {
+  background-image: none;
+  color: var(--hero-text);
+  -webkit-text-fill-color: var(--hero-text);
+  animation: none;
+}
+
+html.light .gradient-glow-text::before {
+  opacity: 0.16;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-glow-text,
+  .gradient-glow-text::before {
+    animation: none;
+  }
+}
