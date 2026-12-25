@@ -4,10 +4,10 @@ import { AlertTriangle, ArrowRight, BrainCircuit, FileDown, FileSpreadsheet, Map
 import { toast } from "sonner";
 import { AnimatedMeter, Reveal } from "@/components/foresales/motion";
 import { PieWithLegend } from "@/components/foresales/charts";
-import { PageHeader, Loading, ErrorState, Glass, GhostButton, StatusPill } from "@/components/foresales/ui";
+import { PageHeader, Loading, ErrorState, Glass, GhostButton, PillSelect, StatusPill } from "@/components/foresales/ui";
 import { Badge, DatasetGuard, FilterBar, KpiTile, SpecChart } from "@/components/foresales/workspace";
-import { useAnomalies, useCharts, useDataset, useDatasetRegions, useFilterOptions, useInsights, useKpis, useProducts } from "@/hooks/use-workspace";
-import { ws, type Filters } from "@/services/workspace";
+import { useAnomalies, useCharts, useDataset, useDatasetRegions, useDatasets, useFilterOptions, useInsights, useKpis, useProducts } from "@/hooks/use-workspace";
+import { setActiveDataset, ws, type Filters } from "@/services/workspace";
 import { fmtNum, shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,7 @@ function Dashboard({ id }: { id: string }) {
   const [filters, setFilters] = useState<Filters>({});
   const [exporting, setExporting] = useState<"pdf" | "xlsx" | null>(null);
   const meta = useDataset();
+  const list = useDatasets();
   const opts = useFilterOptions(id);
   const kpis = useKpis(id, filters);
   const charts = useCharts(id, filters);
@@ -73,6 +74,15 @@ function Dashboard({ id }: { id: string }) {
         subtitle="Clear overview of your revenue, trends and top drivers — calculated directly from your file."
       >
         <div className="flex flex-wrap items-center gap-2">
+          {(list.data?.length ?? 0) > 1 && (
+            <PillSelect
+              label="Switch dataset"
+              value={id}
+              onChange={(nextId) => setActiveDataset(nextId)}
+              options={(list.data ?? []).map((d) => ({ value: d.id, label: d.filename }))}
+              className="h-9 max-w-[200px] text-[13px]"
+            />
+          )}
           {kpis.data && <StatusPill tone="ok" dot>{kpis.data.rows.toLocaleString()} rows</StatusPill>}
           <Link to="/predict" className="press glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-foreground hover:border-[var(--glass-border-strong)]">
             <BrainCircuit className="h-3.5 w-3.5 text-ember" aria-hidden /> Forecast

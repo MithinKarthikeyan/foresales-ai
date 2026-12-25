@@ -55,7 +55,7 @@ describe("Top navbar tab navigation", () => {
     render(<RouterProvider router={router} />);
 
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "No dataset open" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Orders" })).toBeInTheDocument();
     });
     expect(router.state.location.pathname).toBe("/orders");
 

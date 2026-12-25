@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BarChart3,
   Bot,
+  Download,
   FileCheck2,
   FileWarning,
   ShieldCheck,
@@ -14,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { downloadCsv } from "@/lib/format";
 import { Dropzone } from "@/components/foresales/Dropzone";
 import { useHeroAnchor } from "@/components/foresales/hero";
 import { Reveal } from "@/components/foresales/motion";
@@ -79,9 +81,9 @@ export function UploadLanding() {
   return (
     <div className="space-y-8 pb-10">
       <section ref={heroRef} className="mx-auto max-w-3xl pb-2 pt-4 text-center md:pb-3 md:pt-7">
-        <div className="glass-pill mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-medium text-foreground/90">
-          <ShieldCheck className="h-3.5 w-3.5 text-ember" aria-hidden />
-          Private to this browser session · CSV, XLSX &amp; XLS
+        <div className="glass-pill mb-4 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11.5px] font-medium text-foreground/90 sm:px-4 sm:text-[12.5px]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-ember" aria-hidden />
+          Private session · CSV, XLSX &amp; XLS
         </div>
         <h1 className="font-display text-[36px] font-semibold leading-[1.04] tracking-[-0.036em] sm:text-[48px] md:text-[56px]">
           <span
@@ -142,15 +144,40 @@ export function UploadLanding() {
             </div>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[14px] text-muted-foreground">
-            <span>Just exploring?</span>
-            <Link
-              to="/demo"
-              className="group inline-flex items-center gap-1 font-medium text-ember underline-offset-4 transition-colors hover:underline"
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-[13.5px] text-muted-foreground">
+            <div className="inline-flex items-center gap-1.5">
+              <span>Just exploring?</span>
+              <Link
+                to="/demo"
+                className="group inline-flex items-center gap-1 font-medium text-ember underline-offset-4 transition-colors hover:underline"
+              >
+                Try the demo data.
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+            </div>
+            <span className="hidden text-border sm:inline" aria-hidden>·</span>
+            <button
+              type="button"
+              onClick={() => {
+                const cats = ["Electronics", "Apparel", "Home", "Accessories"];
+                const regs = ["North", "South", "East", "West"];
+                const prods = ["Wireless Earbuds", "Cotton Kurta", "Desk Lamp", "Leather Tote"];
+                const sample = Array.from({ length: 24 }, (_, i) => ({
+                  order_id: `ORD-${1001 + i}`,
+                  date: `2025-01-${String((i % 24) + 1).padStart(2, "0")}`,
+                  product: prods[i % prods.length]!,
+                  category: cats[i % cats.length]!,
+                  region: regs[i % regs.length]!,
+                  qty: (i % 4) + 1,
+                  revenue: 450 + ((i * 137) % 900),
+                }));
+                downloadCsv("foresales-sample.csv", sample);
+                toast.success("Sample CSV downloaded");
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-foreground/85 underline-offset-4 transition-colors hover:text-foreground hover:underline"
             >
-              Try the demo data.
-              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
-            </Link>
+              <Download className="h-3.5 w-3.5 text-ember" aria-hidden /> Download sample CSV
+            </button>
           </div>
         </Glass>
       </section>

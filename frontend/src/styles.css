@@ -418,12 +418,15 @@ html.light .liquid-lens {
 
 /* Floating overlay surface for dropdowns, modals, sheets & popovers. */
 @utility glass-popover {
-  background-color: var(--popover);
+  background-color: rgb(13 16 21 / 0.96);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.08) 0%, transparent 45%);
-  backdrop-filter: blur(26px) saturate(160%);
-  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-popover);
+}
+html.light .glass-popover {
+  background-color: rgb(255 255 255 / 0.96);
 }
 
 /* Clean 3D translucent interactive pill (navbar controls, ghost buttons, filter chips, selects) — 0px blur. */

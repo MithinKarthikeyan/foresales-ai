@@ -380,7 +380,6 @@ function MenuTab({ label, groups, path, badge, bubbleReady, hovered }: {
   hovered: boolean;
 }) {
   const active = groups.some((g) => g.items.some((i) => isActive(i.to, path)));
-  const current = groups.flatMap((g) => g.items).find((i) => isActive(i.to, path));
   const lit = hovered || active;
   return (
     <DropdownMenu modal={false}>
@@ -394,7 +393,7 @@ function MenuTab({ label, groups, path, badge, bubbleReady, hovered }: {
           active && !bubbleReady && "bg-white/15 [html.light_&]:bg-white",
         )}
       >
-        {current ? current.label : label}
+        {label}
         {badge != null && badge > 0 && <span className={cn(countBadge, lit ? "bg-emerald-500/15 text-emerald-800 dark:bg-white/25 dark:text-white" : "bg-surface text-muted-foreground")}>{badge}</span>}
         <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
@@ -469,7 +468,7 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
   const role = me.data?.role === "admin" ? "Admin" : email ? "Member" : getToken() ? "Signed in" : "Local mode";
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger className={cn(pill, "h-9 shrink-0 gap-2 pl-1 pr-2.5")} aria-label="Account menu">
+      <DropdownMenuTrigger className={cn(pill, "h-9 shrink-0 gap-2 pl-1 pr-1 sm:pr-2.5")} aria-label="Account menu">
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/25 bg-[linear-gradient(180deg,#2D333D_0%,#181B22_100%)] text-[11px] font-semibold text-white [html.light_&]:border-slate-900/10 [html.light_&]:bg-[linear-gradient(180deg,#1E293B_0%,#0F172A_100%)]">{initials(email)}</span>
         <span className="hidden max-w-[10rem] text-left leading-tight 2xl:block">
           <span className="block truncate text-[13px] font-medium text-foreground">{name}</span>
@@ -611,7 +610,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <NorthernLightsCanvas fixed />
         <div ref={frame} className="relative z-10 mx-auto min-h-screen max-w-[1520px]">
           <header className="sticky top-0 z-30 px-3 pt-4 pb-2 sm:px-5 lg:px-8">
-            <div className="liquid-bar relative mx-auto flex max-w-[1180px] min-w-0 items-center gap-3 overflow-visible rounded-full border border-white/25 bg-[linear-gradient(180deg,rgb(26_30_36/0.68)_0%,rgb(14_17_22/0.76)_100%)] px-3.5 py-1.5 shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.45),inset_0_-1.5px_2px_rgb(255_255_255/0.12),0_20px_44px_-14px_rgb(0_0_0/0.55)] [html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.82)_0%,rgb(245_249_253/0.72)_100%)] [html.light_&]:shadow-[0_18px_42px_-14px_rgb(15_23_42/0.12),0_4px_12px_-2px_rgb(15_23_42/0.05),0_0_0_1px_rgb(15_23_42/0.06),inset_0_2px_1px_0_#FFFFFF,inset_0_-1.5px_2px_0_rgb(255_255_255/0.8)]">
+            <div className="liquid-bar relative mx-auto flex max-w-[1180px] min-w-0 items-center gap-3 overflow-visible rounded-full border border-white/25 bg-[linear-gradient(180deg,rgb(12_15_20/0.88)_0%,rgb(9_11_15/0.93)_100%)] px-3.5 py-1.5 backdrop-blur-xl shadow-[inset_0_1.5px_1px_rgb(255_255_255/0.40),inset_0_-1.5px_2px_rgb(255_255_255/0.10),0_20px_44px_-14px_rgb(0_0_0/0.65)] [html.light_&]:border-white/95 [html.light_&]:bg-[linear-gradient(180deg,rgb(255_255_255/0.94)_0%,rgb(245_249_253/0.90)_100%)] [html.light_&]:shadow-[0_18px_42px_-14px_rgb(15_23_42/0.14),0_4px_12px_-2px_rgb(15_23_42/0.06),0_0_0_1px_rgb(15_23_42/0.07),inset_0_2px_1px_0_#FFFFFF,inset_0_-1.5px_2px_0_rgb(255_255_255/0.85)]">
               <span aria-hidden className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
               <Link to="/" className="press shrink-0 rounded-full pr-1" aria-label="ForeSales home"><Wordmark /></Link>
 
@@ -662,19 +661,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button onClick={() => setMobile(true)} className={cn(pill, "w-9 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
               </div>
             </div>
-            {isDemo && (
-              <div className="mt-2 flex justify-center px-1">
-                <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-warn-ink/20 bg-warn-soft px-3 py-1 text-center text-[11.5px] font-medium leading-snug text-warn-ink shadow-card sm:rounded-full sm:px-3.5 sm:text-[12px]">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warn-ink" aria-hidden />
-                  <span>Demo data — viewing the built-in {prefs.dataset === "favorita" ? "Favorita" : "Amazon"} sample dataset.</span>
-                  <Link to="/" className="font-semibold underline underline-offset-2 hover:opacity-80">Upload your own file</Link>
-                </div>
-              </div>
-            )}
           </header>
 
+          {isDemo && (
+            <div className="mb-2 flex justify-center px-3 sm:px-5 lg:px-8">
+              <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-warn-ink/25 bg-warn-soft/90 px-3.5 py-1.5 text-center text-[12px] font-medium leading-snug text-warn-ink shadow-card sm:rounded-full">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warn-ink" aria-hidden />
+                <span>Demo data — viewing the built-in {prefs.dataset === "favorita" ? "Favorita" : "Amazon"} sample dataset.</span>
+                <Link to="/" className="font-semibold underline underline-offset-2 hover:opacity-80">Upload your own file</Link>
+              </div>
+            </div>
+          )}
+
           <Sheet open={mobile} onOpenChange={setMobile}>
-            <SheetContent side="right" className="glass-popover w-[86vw] max-w-sm overflow-y-auto p-5 pt-12">
+            <SheetContent side="right" className="glass-popover scroll-thin w-[86vw] max-w-[340px] overflow-y-auto p-5 pt-12">
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <div className="glass-well relative mb-5 flex flex-wrap items-center gap-2 overflow-hidden rounded-2xl p-3">
                 <AiPill compact />

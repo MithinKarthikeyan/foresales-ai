@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Check, ChevronDown, Info, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,15 +37,30 @@ export function DatasetGuard({ children }: { children: (id: string) => ReactNode
   return <>{children(id)}</>;
 }
 
+const EMPTY_COPY: Record<string, { title: string; hint: string }> = {
+  "/dashboard": { title: "Sales dashboard", hint: "Upload a CSV or Excel file to unlock live KPIs, trend graphs, pie charts and one-click PDF/Excel reports." },
+  "/orders": { title: "Orders", hint: "Upload your sales file to search orders, filter by category or region, and inspect order line items." },
+  "/products": { title: "Breakdown", hint: "Upload your file to view top products, regional share pie charts, unusual sales days and customer groups." },
+  "/regions": { title: "Breakdown", hint: "Upload your file to view top products, regional share pie charts, unusual sales days and customer groups." },
+  "/predict": { title: "Sales forecast", hint: "Upload dated sales history to train and test demand forecasts for the next 7 to 30 days." },
+  "/analyst": { title: "AI analyst & insights", hint: "Upload your file to ask plain-English questions and read verified business insights." },
+  "/insights": { title: "AI analyst & insights", hint: "Upload your file to ask plain-English questions and read verified business insights." },
+};
+
 function NoDataset({ expired, onClear }: { expired?: boolean; onClear?: () => void }) {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const copy = EMPTY_COPY[path] ?? { title: "Your data", hint: "Upload a CSV or Excel file to unlock analytics on your own data." };
   return (
     <>
-    <PageHeader eyebrow="Your data" title={expired ? "Dataset expired" : "No dataset open"} subtitle="These pages work on a CSV or Excel file you upload. Your file stays private to this browser session." />
+    <PageHeader eyebrow="Your data" title={expired ? "Dataset expired" : copy.title} subtitle="These pages work on a CSV or Excel file you upload. Your file stays private to this browser session." />
     <Glass className="liquid-hero card-lift mx-auto max-w-lg p-8 text-center animate-rise">
       <div className="icon-3d mx-auto grid h-12 w-12 place-items-center rounded-full bg-fire"><Upload className="h-5 w-5 text-white" /></div>
-      <h2 className="mt-4 text-lg font-semibold">{expired ? "That dataset is no longer available" : "No dataset selected"}</h2>
-      <p className="mt-1.5 text-sm text-muted-foreground">{expired ? "Uploaded data is kept for a limited time. Upload it again to continue." : "Upload a CSV or Excel file (or try the demo) to see your analytics."}</p>
-      <FireButton asChild className="mt-5"><Link to="/" onClick={onClear}>Go to upload</Link></FireButton>
+      <h2 className="mt-4 text-lg font-semibold">{expired ? "That dataset is no longer available" : "No dataset open yet"}</h2>
+      <p className="mt-1.5 text-sm text-muted-foreground">{expired ? "Uploaded data is kept for a limited time. Upload it again to continue." : copy.hint}</p>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <FireButton asChild><Link to="/" onClick={onClear}>Go to upload</Link></FireButton>
+        <Link to="/demo" className="press glass-pill inline-flex h-10 items-center justify-center rounded-full px-4 text-[13.5px] font-medium text-foreground hover:border-[var(--glass-border-strong)] hover:bg-[var(--glass-pill-hover)]">Try demo data</Link>
+      </div>
     </Glass>
     </>
   );
