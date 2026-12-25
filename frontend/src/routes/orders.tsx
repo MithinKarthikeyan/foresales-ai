@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowUpRight, Download, MapPin, Package, ShoppingBag, User } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, CalendarDays, Download, Filter, MapPin, Package, ShoppingBag, TrendingUp, User, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Drawer } from "@/components/foresales/Drawer";
 import { LedNumber } from "@/components/foresales/Led";
-import { Empty, ErrorState, GhostButton, Glass, Loading, PageHeader, PillSelect, SearchPill, StatusPill } from "@/components/foresales/ui";
+import { Empty, ErrorState, FilterChip, GhostButton, Glass, Kpi, Loading, PageHeader, PillSelect, SearchPill, StatusPill } from "@/components/foresales/ui";
 import { DatasetGuard } from "@/components/foresales/workspace";
-import { useDatasetOrders } from "@/hooks/use-workspace";
+import { useDatasetOrders, useFilterOptions } from "@/hooks/use-workspace";
 import { downloadCsv, fmtDate, fmtNum, shortDate } from "@/lib/format";
 import type { DatasetOrderRow } from "@/services/workspace";
 
@@ -23,10 +23,23 @@ function UploadedOrders({ id }: { id: string }) {
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<DatasetOrderRow | null>(null);
 
+  const opts = useFilterOptions(id);
   const res = useDatasetOrders(id, { q: q.trim(), sort, limit: PAGE_SIZE, offset: page * PAGE_SIZE });
   const data = res.data;
   const rows = data?.rows ?? [];
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const avgOrder = data && data.revenue != null && data.total > 0 ? data.revenue / data.total : null;
+
+  const quickChips = useMemo(() => {
+    const cats = (opts.data?.["category"]?.values ?? []).slice(0, 3);
+    const regs = (opts.data?.["region"]?.values ?? []).slice(0, 2);
+    return Array.from(new Set([...cats, ...regs]));
+  }, [opts.data]);
+
+  const applyChip = (val: string) => {
+    setQ(val);
+    setPage(0);
+  };
 
   const exportCsv = () => {
     if (!rows.length) return;
@@ -60,6 +73,24 @@ function UploadedOrders({ id }: { id: string }) {
         title="Orders"
         led={data ? { label: data.has_order_id ? "Total orders" : "Total rows", text: data.total.toLocaleString(), loading: res.isLoading } : undefined}
       />
+
+      {data && (
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <Kpi icon={ShoppingBag} label={data.has_order_id ? "Orders in view" : "Rows in view"} value={data.total.toLocaleString()} hint={q ? `Filtered by "${q}"` : "Full dataset"} />
+          <Kpi icon={Wallet} label="Revenue" value={data.revenue != null ? fmtNum(data.revenue, true) : "—"} hint="Sum of matched orders" />
+          <Kpi icon={TrendingUp} label="Avg order value" value={avgOrder != null ? fmtNum(avgOrder) : "—"} hint="Revenue per order" />
+          <Kpi icon={CalendarDays} label="Date range" value={data.range ? `${shortDate(data.range.first)} – ${shortDate(data.range.last)}` : "—"} hint="Order period" />
+        </div>
+      )}
+
+      {quickChips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterChip label="All" active={!q} onClick={() => applyChip("")} />
+          {quickChips.map((c) => (
+            <FilterChip key={c} label={c} active={q.toLowerCase() === c.toLowerCase()} onClick={() => applyChip(q.toLowerCase() === c.toLowerCase() ? "" : c)} />
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <SearchPill
@@ -164,6 +195,11 @@ function UploadedOrders({ id }: { id: string }) {
                 <StatusPill tone="ok" dot>{open.lines} line{open.lines === 1 ? "" : "s"}</StatusPill>
               </div>
               <LedNumber text={open.total != null ? fmtNum(open.total) : "—"} label="Order total" className="mt-3 text-[44px]" />
+              {avgOrder != null && open.total != null && avgOrder > 0 && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground">{(open.total / avgOrder).toFixed(1)}×</span> the average order ({fmtNum(avgOrder)})
+                </p>
+              )}
             </Glass>
             <Glass className="space-y-2.5 p-4 text-sm">
               {(open.customer_name || open.customer_id) && (
@@ -174,6 +210,20 @@ function UploadedOrders({ id }: { id: string }) {
               )}
               {open.payment_method && (
                 <div className="flex items-center gap-2.5"><ShoppingBag className="h-4 w-4 text-ember" /><span>{open.payment_method}</span></div>
+              )}
+              {(open.product || open.region || open.country) && (
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {open.product && (
+                    <GhostButton className="h-8 px-3 text-xs" onClick={() => { applyChip(open.product!); setOpen(null); }}>
+                      <Filter className="h-3 w-3" /> Filter by product
+                    </GhostButton>
+                  )}
+                  {(open.region || open.country) && (
+                    <GhostButton className="h-8 px-3 text-xs" onClick={() => { applyChip((open.region ?? open.country)!); setOpen(null); }}>
+                      <Filter className="h-3 w-3" /> Filter by region
+                    </GhostButton>
+                  )}
+                </div>
               )}
             </Glass>
             {open.items.length > 0 && (

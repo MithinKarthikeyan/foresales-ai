@@ -121,18 +121,18 @@ void main() {
   vec3 burntCopper = vec3(0.46, 0.17, 0.025);
   vec3 warmAmber = vec3(0.92, 0.46, 0.07);
 
-  darkCol += deepGreen * smoothstep(0.06, 0.78, emCore) * 0.92;
-  darkCol += neonEmerald * pow(clamp(emCore, 0.0, 1.15), 1.55) * 0.70;
-  darkCol += silkHighlight * clamp(emCrest, 0.0, 1.0) * 0.34;
+  darkCol += deepGreen * smoothstep(0.06, 0.78, emCore) * 0.78;
+  darkCol += neonEmerald * pow(clamp(emCore, 0.0, 1.15), 1.65) * 0.44;
+  darkCol += silkHighlight * clamp(emCrest, 0.0, 1.0) * 0.16;
 
   float valley = smoothstep(0.18, 0.72, r.y * (1.0 - ridge1 * 0.75));
-  darkCol *= mix(1.0, 0.32, valley * 0.65);
+  darkCol *= mix(1.0, 0.28, valley * 0.72);
 
-  darkCol += burntCopper * ambCore * 0.95;
-  darkCol += warmAmber * pow(clamp(ambCore, 0.0, 1.0), 1.9) * 0.62;
+  darkCol += burntCopper * ambCore * 0.72;
+  darkCol += warmAmber * pow(clamp(ambCore, 0.0, 1.0), 1.9) * 0.42;
 
-  float vig = smoothstep(1.28, 0.28, length(p * vec2(0.88, 1.04)));
-  darkCol *= mix(0.48, 1.04, vig);
+  float vig = smoothstep(1.28, 0.26, length(p * vec2(0.88, 1.04)));
+  darkCol *= mix(0.45, 0.96, vig);
 
   // Luminous Porcelain-White Silk Light Theme (inspired by flowing pearlescent silk in white light)
   vec3 porcelainTop = vec3(0.992, 0.996, 1.000);

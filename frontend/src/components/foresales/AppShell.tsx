@@ -32,8 +32,8 @@ export const TABS: Item[] = [
   { to: "/", label: "Upload", icon: UploadCloud, key: "u" },
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: "d" },
   { to: "/orders", label: "Orders", icon: ShoppingBag, key: "r" },
-  { to: "/products", label: "Products", icon: Package, key: "p" },
-  { to: "/regions", label: "Regions", icon: Map, key: "g" },
+  { to: "/products", label: "Breakdown", icon: Package, key: "p" },
+  { to: "/predict", label: "Forecast", icon: BrainCircuit, key: "f" },
   { to: "/analyst", label: "AI Analyst", icon: MessageSquareText, key: "n" },
   { to: "/insights", label: "Insights", icon: Sparkles, key: "i" },
 ];
@@ -63,7 +63,6 @@ const DEMO_ROUTES = new Set([
 /** Pages that work on a file you uploaded (sub-pages inside More; main tabs are in TABS). */
 export const YOUR_DATA: Item[] = [
   { to: "/dataset", label: "Dataset & quality", icon: Table2, hint: "Preview, column mapping, quality" },
-  { to: "/predict", label: "Forecast & ML", icon: BrainCircuit, hint: "Forecast, anomalies, segments" },
   { to: "/report", label: "Dataset report", icon: FileText, hint: "PDF or Excel of your file" },
 ];
 /** Everything else about the built-in data, plus system pages. */
@@ -639,7 +638,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                         bubbleReady={bubbleReady}
                         hovered={hoverTarget === "__more__"}
                         badge={isAdmin ? pending.data?.counts?.pending : datasets.data?.length || undefined}
-                        groups={[{ title: "Your data", items: YOUR_DATA }, { title: "Sample (Demo)", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]}
+                        groups={
+                          isDemo
+                            ? [{ title: "Your data", items: YOUR_DATA }, { title: "Demo workspace", items: [...DEMO_ITEMS, ...more.slice(0, -1)] }, { title: "System", items: more.slice(-1) }]
+                            : [{ title: "Your data", items: YOUR_DATA }, { title: "Explore Demo", items: [DEMO_ITEMS[0]!] }, { title: "System", items: more.slice(-1) }]
+                        }
                       />
                     </>
                   )}

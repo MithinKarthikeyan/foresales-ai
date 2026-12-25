@@ -77,13 +77,13 @@ export function UploadLanding() {
   const busy = upload.isPending;
 
   return (
-    <div className="space-y-10 pb-10">
-      <section ref={heroRef} className="mx-auto max-w-3xl pb-4 pt-8 text-center md:pb-6 md:pt-12">
-        <div className="glass-pill mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-medium text-foreground/90">
+    <div className="space-y-8 pb-10">
+      <section ref={heroRef} className="mx-auto max-w-3xl pb-2 pt-4 text-center md:pb-3 md:pt-7">
+        <div className="glass-pill mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12.5px] font-medium text-foreground/90">
           <ShieldCheck className="h-3.5 w-3.5 text-ember" aria-hidden />
           Private to this browser session · CSV, XLSX &amp; XLS
         </div>
-        <h1 className="font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.036em] sm:text-[52px] md:text-[60px]">
+        <h1 className="font-display text-[36px] font-semibold leading-[1.04] tracking-[-0.036em] sm:text-[48px] md:text-[56px]">
           <span
             className="gradient-glow-text"
             data-text="Upload your sales data and get instant insights"
@@ -91,7 +91,7 @@ export function UploadLanding() {
             Upload your sales data and get instant insights
           </span>
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-[var(--hero-muted)]">
+        <p className="mx-auto mt-3 max-w-xl text-[15.5px] leading-relaxed text-[var(--hero-muted)]">
           Drop in a spreadsheet to map columns, audit data quality, explore your dashboard and forecast upcoming demand.
         </p>
       </section>
