@@ -152,32 +152,34 @@ def facts_to_text(facts: dict) -> str:
     return "\n".join(L)
 
 
-_NUM = re.compile(r"\d[\d,]*\.?\d*")
+_NUM = re.compile(r"(\d[\d,]*\.?\d*)\s*([KMB])?(?![a-zA-Z])")
+_UNIT = {"K": 1e3, "M": 1e6, "B": 1e9}
 
 
-def _numbers(text: str) -> set[str]:
-    return {n.replace(",", "").rstrip(".") for n in _NUM.findall(text)}
+def _numbers(text: str) -> list[tuple[str, float]]:
+    out = []
+    for raw, unit in _NUM.findall(text):
+        clean = raw.replace(",", "").rstrip(".")
+        try:
+            val = float(clean) * _UNIT.get(unit, 1.0)
+            out.append((clean, val))
+        except ValueError:
+            pass
+    return out
 
 
 def grounded(answer: str, facts_text: str) -> tuple[bool, list[str]]:
-    allowed = _numbers(facts_text)
-    allowed_f = []
-    for a in allowed:
-        try:
-            allowed_f.append(float(a))
-        except ValueError:
-            pass
+    allowed_pairs = _numbers(facts_text)
+    allowed_raw = {raw for raw, _ in allowed_pairs}
+    allowed_f = [abs(val) for _, val in allowed_pairs]
     bad = []
-    for n in _numbers(answer):
-        try:
-            x = float(n)
-        except ValueError:
+    for raw, x in _numbers(answer):
+        ax = abs(x)
+        if raw in allowed_raw or (ax == int(ax) and ax <= 12):
             continue
-        if n in allowed or (x == int(x) and x <= 12):
+        if any(abs(ax - a) <= max(0.06, a * 0.015) for a in allowed_f):
             continue
-        if any(abs(x - a) <= max(0.0051, abs(a) * 0.0005) for a in allowed_f):
-            continue
-        bad.append(n)
+        bad.append(raw)
     return (not bad), bad
 
 

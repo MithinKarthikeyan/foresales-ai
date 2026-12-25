@@ -199,5 +199,19 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(k["total_orders"]["value"], 102224)
 
 
+class InsightsGroundingTests(unittest.TestCase):
+    def test_accepts_scaled_units_and_rounded_percentages_rejects_invented(self):
+        from ai.insights import grounded
+
+        facts = "Total revenue: 5,019,265\ngrowth: {'value': -16.034}\ntop: [{'name': '1099', 'revenue': 101774.2, 'share': 2.0276}]"
+        ok, bad = grounded("Revenue reached 5.02M, down 16% MoM; product 1099 led with 101.8K (2.0%).", facts)
+        self.assertTrue(ok, f"Unexpected rejected numbers: {bad}")
+
+        ok2, bad2 = grounded("Revenue reached 9.99M with 42.5% growth.", facts)
+        self.assertFalse(ok2)
+        self.assertIn("9.99", bad2)
+        self.assertIn("42.5", bad2)
+
+
 if __name__ == "__main__":
     unittest.main()
