@@ -40,8 +40,8 @@ describe("theme default", () => {
     expect(parsePrefs(JSON.stringify({ theme: "light", fx3d: false })).fx3d).toBe(false);
     expect(parsePrefs(JSON.stringify({ theme: "light", v: 4 })).theme).toBe("dark");
   });
-  it("keeps dark and light when chosen on the current version", () => {
+  it("always stays dark even if light was saved", () => {
     expect(parsePrefs(JSON.stringify({ theme: "dark", v: PREFS_VERSION })).theme).toBe("dark");
-    expect(parsePrefs(JSON.stringify({ theme: "light", v: PREFS_VERSION })).theme).toBe("light");
+    expect(parsePrefs(JSON.stringify({ theme: "light", v: PREFS_VERSION })).theme).toBe("dark");
   });
 });

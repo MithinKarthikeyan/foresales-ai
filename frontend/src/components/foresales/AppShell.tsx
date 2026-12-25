@@ -3,7 +3,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { animate, motion, useMotionValue, useSpring, useTransform, useVelocity } from "motion/react";
 import {
   BarChart3, Bot, Boxes, ChevronDown, Database, FileDown, Gauge, LayoutDashboard, Map, Menu, Package, Search, Settings, ShoppingBag,
-  TrendingUp, BrainCircuit, FileText, LogOut, Moon, Sun, ShieldCheck, MessageSquareText, Sparkles, Table2, UploadCloud, Keyboard,
+  TrendingUp, BrainCircuit, FileText, LogOut, ShieldCheck, MessageSquareText, Sparkles, Table2, UploadCloud, Keyboard,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,6 @@ import { setPrefs, usePrefs, type DatasetKey } from "@/lib/prefs";
 import { HeroCtx } from "./hero";
 import { BUBBLE_SPRING, useMotionOk } from "./motion";
 import { NorthernLightsCanvas } from "./NorthernLightsCanvas";
-import { ThemeToggle } from "./ThemeToggle";
 import { threadCount } from "@/lib/threads";
 
 type Item = { to: string; label: string; icon: React.ElementType; hint?: string; key?: string };
@@ -462,7 +461,6 @@ function initials(email?: string | null) {
 function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
   const me = useMe();
   const qc = useQueryClient();
-  const prefs = usePrefs();
   const email = me.data?.email;
   const name = email ? email.split("@")[0]!.replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "ForeSales";
   const role = me.data?.role === "admin" ? "Admin" : email ? "Member" : getToken() ? "Signed in" : "Local mode";
@@ -482,9 +480,6 @@ function UserMenu({ onShortcuts }: { onShortcuts: () => void }) {
         <DropdownMenuItem asChild className="rounded-lg"><Link to="/settings"><Settings className="mr-2 h-4 w-4" />Settings</Link></DropdownMenuItem>
         <DropdownMenuItem asChild className="rounded-lg"><Link to="/model"><Gauge className="mr-2 h-4 w-4" />Model info</Link></DropdownMenuItem>
         {me.data?.role === "admin" && <DropdownMenuItem asChild className="rounded-lg"><Link to="/admin"><ShieldCheck className="mr-2 h-4 w-4" />Admin</Link></DropdownMenuItem>}
-        <DropdownMenuItem className="rounded-lg" onSelect={() => setPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" })}>
-          {prefs.theme === "dark" ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}{prefs.theme === "dark" ? "White Liquid Glass theme" : "Dark theme"}
-        </DropdownMenuItem>
         <DropdownMenuItem className="rounded-lg" onSelect={onShortcuts}><Keyboard className="mr-2 h-4 w-4" />Keyboard shortcuts<kbd className="ml-auto rounded bg-muted px-1.5 text-[11px]">?</kbd></DropdownMenuItem>
         {getToken() && <><DropdownMenuSeparator /><DropdownMenuItem className="rounded-lg" onSelect={() => { setToken(null); qc.clear(); }}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem></>}
       </DropdownMenuContent>
@@ -655,7 +650,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <kbd className="rounded bg-white/10 px-1.5 py-px font-mono text-[10px] text-muted-foreground [html.light_&]:bg-black/[0.06]">{mac ? "⌘K" : "Ctrl K"}</kbd>
                 </button>
                 <button onClick={openPalette} aria-label="Search" className={cn(pill, "w-9 shrink-0 justify-center px-0 xl:hidden")}><Search className="h-4 w-4" /></button>
-                <ThemeToggle className="hidden sm:inline-flex" />
                 <BellMenu className={cn(pill, "w-9 shrink-0 justify-center px-0")} />
                 <UserMenu onShortcuts={openHelp} />
                 <button onClick={() => setMobile(true)} className={cn(pill, "w-9 shrink-0 justify-center px-0 lg:hidden")} aria-label="Open navigation"><Menu className="h-4 w-4" /></button>
@@ -679,7 +673,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="glass-well relative mb-5 flex flex-wrap items-center gap-2 overflow-hidden rounded-2xl p-3">
                 <AiPill compact />
                 <DatasetPill />
-                <ThemeToggle />
               </div>
               <MobileNav path={path} onNavigate={() => setMobile(false)}
                 items={[{ title: "Main", list: TABS }, { title: "Demo", list: DEMO_ITEMS }, { title: "Analysis", list: more }, { title: "Your data", list: YOUR_DATA }]} />

@@ -78,10 +78,6 @@ function SettingsPage() {
             <span><span className="block font-medium">Motion</span><span className="text-xs text-muted-foreground">Page animations and count-up numbers</span></span>
             <Switch checked={prefs.motion} onCheckedChange={(v) => setPrefs({ motion: v })} aria-label="Motion" />
           </label>
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 p-3 text-sm">
-            <span><span className="block font-medium">Dark theme</span><span className="text-xs text-muted-foreground">Pure White Liquid Glass is the default; switch on for Northern Lights dark mode</span></span>
-            <Switch checked={prefs.theme === "dark"} onCheckedChange={(v) => setPrefs({ theme: v ? "dark" : "light" })} aria-label="Dark theme" />
-          </label>
         </div>
         <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">{gate.use3D ? "3D scenes are active on this device." : gate.reason}</p>
       </Panel>

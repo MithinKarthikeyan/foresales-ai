@@ -61,7 +61,6 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     { key: "dataset", label: `Switch to ${other === "amazon" ? "Amazon sales" : "Favorita grocery"}`, icon: Database, hint: "", run: () => { setPrefs({ dataset: other }); void qc.invalidateQueries(); close(); } },
     { key: "report", label: "Download the demo sales report", icon: Download, hint: "", run: () => go("/reports") },
     { key: "dsreport", label: "Dataset report (PDF / Excel)", icon: FileText, hint: "", run: () => go("/report") },
-    { key: "theme", label: prefs.theme === "dark" ? "Use the light theme" : "Use the dim theme", icon: Moon, hint: "", run: () => { setPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" }); close(); } },
   ];
   const pages = matchPages(q);
   const orderRows = searchOn ? orders.data?.rows ?? [] : [];

@@ -19,7 +19,7 @@ export function parsePrefs(raw: string | null): Prefs {
   try {
     const v = JSON.parse(raw) as Partial<Prefs> & { v?: number };
     return {
-      theme: v.v === PREFS_VERSION && v.theme === "light" ? "light" : "dark",
+      theme: "dark",
       fx3d: typeof v.fx3d === "boolean" ? v.fx3d : DEFAULT_PREFS.fx3d,
       motion: typeof v.motion === "boolean" ? v.motion : DEFAULT_PREFS.motion,
       dataset: v.dataset === "favorita" ? "favorita" : "amazon",
@@ -47,7 +47,7 @@ export function applyTheme(p: Prefs) {
 
 export function setPrefs(patch: Partial<Prefs>) {
   load();
-  state = { ...state, ...patch };
+  state = { ...state, ...patch, theme: "dark" };
   try { localStorage.setItem(KEY, JSON.stringify({ ...state, v: PREFS_VERSION })); } catch { /* private mode */ }
   applyTheme(state);
   listeners.forEach((l) => l());
